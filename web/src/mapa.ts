@@ -71,7 +71,7 @@ function estilo(): StylesheetJson {
         "text-halign": "center",
         shape: "round-rectangle",
         width: "data(w)",
-        height: ALTURA,
+        height: "data(h)",
         "background-color": superficie,
         "border-width": 2,
         "border-color": "data(cor)",
@@ -257,11 +257,18 @@ export class Mapa {
     return `${this.avisos.has(id) && this.comAvisos ? "⚠ " : ""}${nome}`;
   }
 
-  private caixa(id: string, x: number, y: number, w: number, pai?: string): ElementDefinition {
+  /** Altura de uma caixa para o rótulo caber: linhas estimadas pela largura, com uma de folga para o número das etapas. */
+  private altura(id: string, w: number): number {
+    const porLinha = Math.max(8, Math.floor((w - 16) / (14 * 0.5)));
+    const linhas = this.rotulo(id, this.arq.nos[id]).split("\n").reduce((s, l) => s + Math.max(1, Math.ceil(l.length / porLinha)), 0);
+    return Math.max(ALTURA, (linhas + 1) * 17 + 12);
+  }
+
+  private caixa(id: string, x: number, y: number, w: number, pai?: string, h = ALTURA): ElementDefinition {
     const no = this.arq.nos[id];
     return {
       group: "nodes",
-      data: { id, parent: pai, rotulo: this.rotulo(id, no), base: this.rotulo(id, no), cor: corDoPoder(no.p), w, texto: `${w - 16}px` },
+      data: { id, parent: pai, rotulo: this.rotulo(id, no), base: this.rotulo(id, no), cor: corDoPoder(no.p), w, h, texto: `${w - 16}px` },
       position: { x, y },
       classes: [no.t, no.f ?? "", this.filhos.get(id)?.length ? "tem-filhos" : "", this.comAvisos && this.avisos.has(id) ? "com-aviso" : ""].join(" "),
     };
@@ -307,17 +314,25 @@ export class Mapa {
         const total = Object.values(this.arq.nos).filter((no) => no.r === regiao).length;
         if (!total) continue;
         const quadro = `regiao:${regiao}`;
-        els.push({ group: "nodes", data: { id: quadro, rotulo: NOME_REGIAO[regiao](), cor: corDoPoder(regiao), w, texto: `${w}px` }, classes: "quadro" });
+        els.push({ group: "nodes", data: { id: quadro, rotulo: NOME_REGIAO[regiao](), cor: corDoPoder(regiao), w, h: ALTURA, texto: `${w}px` }, classes: "quadro" });
         const x = MARGEM + coluna * (w + VAO_X + 72) + w / 2;
-        ids.forEach((id, i) => els.push(this.caixa(id, x, yLinha + 40 + i * (ALTURA + VAO_Y), w, quadro)));
+        let topo = yLinha + 40 - ALTURA / 2;
+        for (const id of ids) {
+          const h = this.altura(id, w);
+          els.push(this.caixa(id, x, topo + h / 2, w, quadro, h));
+          topo += h + VAO_Y;
+        }
         // "Ver tudo" só quando a parte tem mais do que o topo já mostra.
-        if (total > ids.length) els.push({
-          group: "nodes",
-          data: { id: `vertudo:${regiao}`, parent: quadro, rotulo: t("Ver tudo ({n})", { n: total }), cor: corDoPoder(regiao), w, texto: `${w - 16}px`, nivel: this.nivelDaRegiao(regiao) },
-          position: { x, y: yLinha + 40 + ids.length * (ALTURA + VAO_Y) },
-          classes: "ver-tudo",
-        });
-        alturaLinha = Math.max(alturaLinha, (ids.length + (total > ids.length ? 1 : 0)) * (ALTURA + VAO_Y) + 100);
+        if (total > ids.length) {
+          els.push({
+            group: "nodes",
+            data: { id: `vertudo:${regiao}`, parent: quadro, rotulo: t("Ver tudo ({n})", { n: total }), cor: corDoPoder(regiao), w, h: ALTURA, texto: `${w - 16}px`, nivel: this.nivelDaRegiao(regiao) },
+            position: { x, y: topo + ALTURA / 2 },
+            classes: "ver-tudo",
+          });
+          topo += ALTURA + VAO_Y;
+        }
+        alturaLinha = Math.max(alturaLinha, topo - yLinha + 100);
         if (++coluna >= colunas) {
           coluna = 0;
           yLinha += alturaLinha;
@@ -332,15 +347,18 @@ export class Mapa {
     const quadro = nivel;
     els.push({
       group: "nodes",
-      data: { id: quadro, rotulo: this.nomeDoNivel(nivel), base: this.nomeDoNivel(nivel), cor: corDoPoder(no?.p ?? nivel.slice(7)), w: 100, texto: "900px" },
+      data: { id: quadro, rotulo: this.nomeDoNivel(nivel), base: this.nomeDoNivel(nivel), cor: corDoPoder(no?.p ?? nivel.slice(7)), w: 100, h: ALTURA, texto: "900px" },
       classes: `quadro ${no ? `${no.t} ${no.f ?? ""}` : ""}`,
     });
+    // Linha a linha: todas as caixas de uma linha com a altura da mais alta.
     const { colunas, w } = this.grade(ids.length);
-    ids.forEach((id, i) => {
-      const x = MARGEM + (i % colunas) * (w + VAO_X) + w / 2;
-      const y = 40 + Math.floor(i / colunas) * (ALTURA + VAO_Y);
-      els.push(this.caixa(id, x, y, w, quadro));
-    });
+    let topo = 40 - ALTURA / 2;
+    for (let i = 0; i < ids.length; i += colunas) {
+      const linha = ids.slice(i, i + colunas);
+      const h = Math.max(...linha.map((id) => this.altura(id, w)));
+      linha.forEach((id, j) => els.push(this.caixa(id, MARGEM + j * (w + VAO_X) + w / 2, topo + h / 2, w, quadro, h)));
+      topo += h + VAO_Y;
+    }
     return els;
   }
 
@@ -492,7 +510,7 @@ export class Mapa {
         const idExt = `externo:${x.chave}`;
         novos.push({
           group: "nodes",
-          data: { id: idExt, rotulo: x.rotulo, cor: cor("--tinta-3"), w, texto: `${w - 16}px`, alvo: x.alvo, nivel: x.nivel },
+          data: { id: idExt, rotulo: x.rotulo, cor: cor("--tinta-3"), w, h: ALTURA, texto: `${w - 16}px`, alvo: x.alvo, nivel: x.nivel },
           position: aDireita ? { x: bb.x2 + 80 + w / 2, y: bb.y1 + 40 + i * (ALTURA + VAO_Y) } : { x: bb.x1 + 24 + w / 2, y: bb.y2 + 60 + ALTURA / 2 + i * (ALTURA + VAO_Y) },
           classes: "externo",
         });
