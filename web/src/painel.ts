@@ -1,7 +1,7 @@
 // Painel lateral: legenda, ficha da entidade selecionada, processo e etapas, lista de avisos.
 // Os textos longos ficam atrás do botão "i" (D25).
 import { Dados, GRUPOS_RELACAO, NOMES_TIPO, formatarData, numero, reais, type Entidade, type Etapa, type FonteRef, type Prazo, type Quorum, type Regime, type ValoresOrcamento } from "./dados.ts";
-import { TRACO_GRUPO, diametro } from "./mapa.ts";
+import { TRACO_GRUPO, diametro } from "./estilo-mapa.ts";
 import { LOCALE, emIngles, t } from "./i18n.ts";
 
 /** Em inglês, o painel avisa que detalhes e fontes ficam em português (D66). */

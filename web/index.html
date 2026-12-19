@@ -8,7 +8,7 @@
   </head>
   <body data-painel="sim">
     <header class="barra">
-      <a class="marca" href="#/mapa"><strong>br-grama</strong></a>
+      <a class="marca" href="#/"><strong>br-grama</strong></a>
       <div class="busca" role="search">
         <input id="busca" type="search" role="combobox" aria-expanded="false" aria-controls="busca-resultados" aria-autocomplete="list" placeholder="Buscar órgão, cargo, pessoa ou processo…" autocomplete="off" aria-label="Buscar órgão, cargo, pessoa ou processo" data-t-attr="placeholder aria-label" />
         <ul id="busca-resultados" role="listbox" aria-label="Resultados da busca" data-t-attr="aria-label" hidden></ul>
@@ -23,14 +23,16 @@
     <main>
       <div class="palco">
         <nav class="abas" role="tablist" aria-label="Seções" data-t-attr="aria-label">
-          <button role="tab" data-aba="mapa" aria-selected="true" data-t>Mapa</button>
+          <button role="tab" data-aba="inicio" aria-selected="true" data-t>Início</button>
+          <button role="tab" data-aba="mapa" aria-selected="false" data-t>Mapa</button>
           <button role="tab" data-aba="processos" aria-selected="false" data-t>Processos</button>
           <button role="tab" data-aba="matriz" aria-selected="false" data-t>Competências</button>
           <button role="tab" data-aba="dinheiro" aria-selected="false" data-t>Dinheiro</button>
           <button role="tab" data-aba="calendario" aria-selected="false" data-t>Calendário</button>
           <button role="tab" data-aba="sobre" aria-selected="false" data-t>Sobre</button>
         </nav>
-        <section id="aba-mapa" class="aba" aria-label="Mapa do Estado brasileiro" data-t-attr="aria-label">
+        <div id="inicio" class="aba" aria-label="Início" data-t-attr="aria-label"></div>
+        <section id="aba-mapa" hidden class="aba" aria-label="Mapa do Estado brasileiro" data-t-attr="aria-label">
           <div class="ferramentas" role="group" aria-label="Camadas do mapa" data-t-attr="aria-label">
             <label class="chave" title="Sem esta opção, as relações aparecem só ao clicar em um órgão ou cargo" data-t-attr="title"><input type="checkbox" id="todas-relacoes" /> <span data-t>Todas as relações</span></label>
             <details class="menu">

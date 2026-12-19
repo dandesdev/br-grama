@@ -342,6 +342,18 @@ body[data-painel="nao"] #folha { display: none; }
 
 /* ---------- Telas de leitura (Processos, Competências, Dinheiro, Calendário, Sobre) ---------- */
 #matriz, #dinheiro, #calendario, #sobre { overflow: auto; padding: var(--s4) var(--s4) var(--s5); }
+/* Início (D70): perguntas como cartões e a visão geral em blocos com a cor do Poder. */
+#inicio { overflow: auto; }
+.leitura.inicio { max-width: 1120px; }
+.inicio .perguntas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 0 0 var(--s4); padding: 0; list-style: none; }
+.inicio .blocos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--s3); }
+.bloco { padding: var(--s3); border: 1px solid var(--linha); border-top: 4px solid var(--neutro); border-radius: var(--raio); background: var(--superficie); }
+.bloco h3 { margin: 0 0 var(--s2) !important; font-size: var(--fs-2) !important; }
+.bloco ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.bloco-legislativo { border-top-color: var(--legislativo); }
+.bloco-executivo { border-top-color: var(--executivo); }
+.bloco-judiciario { border-top-color: var(--judiciario); }
+.bloco-funcoes { border-top-color: var(--tinta-3); }
 .leitura { max-width: 960px; padding: var(--s4) var(--s4) var(--s5); }
 .leitura h2, .matriz-topo h2, .dinheiro-topo h2, #sobre h2 { margin: 0 0 var(--s2); font-size: var(--fs-4); line-height: 1.2; letter-spacing: -0.01em; }
 .leitura h3, #dinheiro h3, #calendario h3, #sobre h3 { margin: var(--s4) 0 var(--s2); font-size: var(--fs-3); font-weight: 650; }

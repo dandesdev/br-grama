@@ -3,10 +3,8 @@
 import cytoscape, { type Core, type ElementDefinition, type StylesheetJson } from "cytoscape";
 import { Dados, reais, type Etapa, type Entidade, type ValoresOrcamento } from "./dados.ts";
 import { emIngles, t } from "./i18n.ts";
+import { TRACO_GRUPO, diametro } from "./estilo-mapa.ts";
 
-/** Camada "Orçamento" (D48): diâmetro do círculo de R$ 100 bilhões, em pixels do mapa. Área proporcional ao valor. */
-export const DIAMETRO_100_BI = 160;
-export const diametro = (valor: number) => DIAMETRO_100_BI * Math.sqrt(Math.max(0, valor) / 1e11);
 
 const NOMES_REGIAO: Record<string, string> = {
   povo: t("Povo"),
@@ -18,17 +16,6 @@ const NOMES_REGIAO: Record<string, string> = {
   objetos: t("Objetos de competência"),
 };
 
-// Estilo de linha por grupo de relação (D23). A cor das linhas é neutra; o grupo se lê pelo traço.
-export const TRACO_GRUPO: Record<string, { estilo: "solid" | "dashed" | "dotted"; seta: string; dash?: number[] }> = {
-  estrutura: { estilo: "solid", seta: "none" },
-  pessoas: { estilo: "solid", seta: "triangle" },
-  normas: { estilo: "dashed", seta: "triangle", dash: [6, 4] },
-  controle: { estilo: "dotted", seta: "diamond" },
-  "poderes-administrativos": { estilo: "dotted", seta: "tee" },
-  recursos: { estilo: "dashed", seta: "triangle-backcurve", dash: [2, 6] },
-  representacao: { estilo: "dashed", seta: "circle", dash: [10, 4] },
-  competencias: { estilo: "solid", seta: "square" },
-};
 
 const BORDA_CONFIANCA: Record<string, string> = {
   oficial: "solid",
