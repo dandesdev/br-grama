@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "validar": "tsx scripts/validar.ts",
-    "build:dados": "tsx scripts/build-dados.ts",
+    "build:dados": "tsx scripts/build-dados.ts && tsx scripts/paginas.ts pt && tsx scripts/paginas.ts en",
     "i18n:chaves": "tsx scripts/i18n-chaves.ts",
     "dev": "npm run build:dados && vite",
     "build": "npm run validar && npm run build:dados && vite build",

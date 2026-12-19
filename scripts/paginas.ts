@@ -1,0 +1,281 @@
+// Gera o núcleo e os arquivos de página do site (D70) e confere que cada página se desenha só com eles.
+//
+// Uso: tsx scripts/paginas.ts pt|en   (depois de scripts/build-dados.ts; o build roda os dois)
+//
+// Como funciona: o próprio painel do site (web/src/painel.ts) desenha, aqui em Node, cada página com o
+// grafo inteiro, através de uma fonte que grava cada consulta (as primitivas de web/src/dados.ts) e cada
+// campo lido de cada entidade. O arquivo da página leva essas respostas e esses campos. Depois, cada
+// página é desenhada de novo só com o núcleo e o arquivo dela, e o HTML tem de sair igual.
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+
+const idioma = process.argv[2];
+if (idioma !== "pt" && idioma !== "en") {
+  console.error("Uso: tsx scripts/paginas.ts pt|en");
+  process.exit(1);
+}
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DIR = join(RAIZ, "web", "public", "dados");
+
+// O build de dados deixa grafo.json e en.json em dados/; aqui eles vão para dados/<build>/.
+// O build é o hash do conteúdo, sem a hora de geração: os mesmos dados dão o mesmo build.
+const ler = (arq: string) => {
+  const solto = join(DIR, arq);
+  if (existsSync(solto)) return readFileSync(solto, "utf8");
+  // Segunda rodada (en): o arquivo já foi movido pela rodada pt.
+  const builds = readdirSync(DIR).filter((d) => /^b[0-9a-f]{10}$/.test(d) && existsSync(join(DIR, d, arq)));
+  if (builds.length !== 1) throw new Error(`${arq} não encontrado em ${DIR}`);
+  return readFileSync(join(DIR, builds[0], arq), "utf8");
+};
+const textoGrafo = ler("grafo.json");
+const textoEn = ler("en.json");
+const semHora = (s: string) => s.replace(/"gerado_em":"[^"]*"/, "");
+const build = "b" + createHash("sha1").update(semHora(textoGrafo)).update(semHora(textoEn)).digest("hex").slice(0, 10);
+const DIR_BUILD = join(DIR, build);
+
+const pacoteEn = JSON.parse(textoEn);
+// i18n.ts lê o pacote daqui fora do navegador; precisa estar definido antes de importar o site.
+(globalThis as Record<string, unknown>).brGramaPacote = idioma === "en" ? pacoteEn : null;
+
+const { Dados, FonteCompleta, FonteParcial, PRIMITIVAS, chaveResposta, aplicarTraducao, arquivoDaPagina, contagens } = await import("../web/src/dados.ts");
+type Entidade = import("../web/src/dados.ts").Entidade;
+type Fonte = import("../web/src/dados.ts").Fonte;
+type ArquivoPagina = import("../web/src/dados.ts").ArquivoPagina;
+type Registro = import("../web/src/dados.ts").Registro;
+type Nucleo = import("../web/src/dados.ts").Nucleo;
+type Grafo = import("../web/src/dados.ts").Grafo;
+const { Painel } = await import("../web/src/painel.ts");
+const { chavesDaBusca, TIPOS_DA_BUSCA } = await import("../web/src/busca.ts");
+
+const grafo = JSON.parse(textoGrafo) as Grafo;
+if (idioma === "en") aplicarTraducao(grafo, pacoteEn);
+const completa = new FonteCompleta(grafo);
+const geral = { data_referencia: grafo.data_referencia, vocabularios: grafo.vocabularios, cobertura: grafo.cobertura, contagens: contagens(Object.values(grafo.entidades)), exercicio: completa.exercicio };
+
+// ---------- Núcleo ----------
+// O bastante para um link, a busca, o Início, a lista de processos e as raias do fluxo.
+// O nome em português (inglês) só serve à busca: vai em busca.json, que chega na primeira tecla.
+const CAMPOS_REGISTRO = ["id", "tipo", "nome", "sigla", "contido_em", "orgao", "poder", "tipo_orgao", "esfera", "arquetipo"];
+const CAMPOS_PROCESSO = ["resumo", "forma"];
+const dadosCompletos = Dados.doGrafo(grafo);
+const registros: Registro[] = [];
+for (const tipo of TIPOS_DA_BUSCA)
+  for (const e of dadosCompletos.todas(tipo)) {
+    const r: Record<string, unknown> = {};
+    for (const c of [...CAMPOS_REGISTRO, ...(e.tipo === "processo" ? CAMPOS_PROCESSO : [])]) if (e[c] !== undefined) r[c] = e[c];
+    registros.push(r as Registro);
+  }
+const chaves = chavesDaBusca(dadosCompletos);
+for (const r of registros) r.b = chaves[r.id];
+const nucleo: Nucleo = { build, ...geral, registros };
+const porId = new Map(registros.map((r) => [r.id, r as Record<string, unknown>]));
+
+// ---------- Gravação ----------
+type Leitura = { campos: Set<string>; todos: boolean };
+let atual: { leituras: Map<string, Leitura>; respostas: Map<string, unknown> } | null = null;
+
+const proxies = new Map<string, Entidade>();
+function vigiada(e: Entidade): Entidade {
+  let p = proxies.get(e.id);
+  if (!p) {
+    const id = e.id;
+    const leitura = () => {
+      let l = atual!.leituras.get(id);
+      if (!l) atual!.leituras.set(id, (l = { campos: new Set(), todos: false }));
+      return l;
+    };
+    p = new Proxy(e, {
+      get(alvo, campo, rec) {
+        if (typeof campo === "string" && atual) leitura().campos.add(campo);
+        return Reflect.get(alvo, campo, rec);
+      },
+      has(alvo, campo) {
+        if (typeof campo === "string" && atual) leitura().campos.add(campo);
+        return Reflect.has(alvo, campo);
+      },
+      ownKeys(alvo) {
+        if (atual) leitura().todos = true;
+        return Reflect.ownKeys(alvo);
+      },
+    });
+    proxies.set(id, p);
+  }
+  if (atual && !atual.leituras.has(e.id)) atual.leituras.set(e.id, { campos: new Set(), todos: false });
+  return p;
+}
+
+/** Fonte que responde pela completa e grava cada resposta e cada entidade tocada. */
+const gravadora = new Proxy(completa as unknown as Fonte, {
+  get(alvo, nome) {
+    const metodo = Reflect.get(alvo, nome) as unknown;
+    if (typeof metodo !== "function") return metodo;
+    return (arg: string) => {
+      const r = (metodo as (a: string) => unknown).call(alvo, arg);
+      if (nome === "get") return r ? vigiada(r as Entidade) : r;
+      if (!(PRIMITIVAS as readonly string[]).includes(nome as string)) return r;
+      let guardar: unknown = r;
+      let devolver: unknown = r;
+      if (Array.isArray(r) && (r.length === 0 || (r[0] as Entidade).vigencia !== undefined || (r[0] as Entidade).tipo !== undefined) && nome !== "processosCom") {
+        guardar = (r as Entidade[]).map((e) => e.id);
+        devolver = (r as Entidade[]).map(vigiada);
+      } else if (r && typeof r === "object" && (r as Entidade).tipo !== undefined) {
+        guardar = (r as Entidade).id;
+        devolver = vigiada(r as Entidade);
+      } else if (r === undefined) guardar = null;
+      atual?.respostas.set(chaveResposta(nome as string, arg), guardar);
+      return devolver;
+    };
+  },
+});
+
+// Elemento falso: o painel só escreve innerHTML e lê scrollTop/querySelector.
+const elementoFalso = () => ({ innerHTML: "", scrollTop: 0, addEventListener() {}, querySelector: () => null }) as unknown as HTMLElement;
+const eventos = { selecionar() {}, selecionarEtapa() {}, alternarRegime() {} };
+
+/** Desenha tudo o que a página de um id pode mostrar; devolve o HTML concatenado. */
+function desenhar(dados: InstanceType<typeof Dados>, id: string): string {
+  const el = elementoFalso();
+  const painel = new Painel(el, dados, eventos);
+  const partes: string[] = [];
+  const e = dados.get(id);
+  if (!e) return "";
+  if (e.tipo === "processo") {
+    const regimes = [null, ...((e.regimes as { id: string }[] | undefined) ?? []).map((r) => r.id)];
+    for (const rg of regimes) {
+      painel.mostrarProcesso(dados.get(id)!, rg);
+      partes.push(el.innerHTML);
+      for (const et of e.etapas as { id: string }[]) {
+        painel.mostrarEtapa(dados.get(id)!, et.id, rg);
+        partes.push(el.innerHTML);
+      }
+    }
+  }
+  // Toda entidade abre também pela ficha (um processo, pelo link "←" das etapas ou pela busca no mapa).
+  painel.mostrar(id);
+  partes.push(el.innerHTML);
+  const adiadas = (painel as unknown as { adiadas: Map<string, () => string> }).adiadas;
+  for (const f of adiadas.values()) partes.push(f());
+  return partes.join("\n<!-- -->\n");
+}
+
+// Que páginas existem: tudo o que o painel abre, e tudo o que alguma página liga (data-id). Relações
+// "ocupa" não têm página (nenhuma tela as abre; Neon, revisão da D70).
+const TIPOS_COM_PAGINA = new Set(["orgao", "cargo", "objeto", "processo", "ente", "pessoa", "aviso", "variacao", "relacao"]);
+const temPagina = (e: Entidade) => TIPOS_COM_PAGINA.has(e.tipo) && !(e.tipo === "relacao" && e.relacao === "ocupa");
+const fila = Object.values(grafo.entidades)
+  .filter(temPagina)
+  .map((e) => e.id);
+const vistas = new Set(fila);
+
+const dadosGravando = Dados.doGrafo(grafo);
+dadosGravando.trocarFonte(gravadora);
+const arquivos = new Map<string, ArquivoPagina>();
+const htmlCompleto = new Map<string, string>();
+const linksSemPagina = new Map<string, string>();
+
+for (let i = 0; i < fila.length; i++) {
+  const id = fila[i];
+  atual = { leituras: new Map(), respostas: new Map() };
+  const html = desenhar(dadosGravando, id);
+  const gravado = atual;
+  atual = null;
+  htmlCompleto.set(id, html);
+  for (const m of html.matchAll(/data-id="([^"]+)"/g)) {
+    const alvo = m[1].replaceAll("&amp;", "&");
+    if (vistas.has(alvo)) continue;
+    const e = grafo.entidades[alvo];
+    // Um link para algo fora dos tipos com página (ex.: uma norma afetada por um aviso) também ganha página.
+    if (e) {
+      vistas.add(alvo);
+      fila.push(alvo);
+    } else linksSemPagina.set(alvo, id);
+  }
+  // Campos lidos de cada entidade; o que o núcleo já traz igual fica de fora.
+  const e: ArquivoPagina["e"] = {};
+  for (const [eid, l] of gravado.leituras) {
+    const original = grafo.entidades[eid] as Record<string, unknown>;
+    const reg = porId.get(eid);
+    const campos = l.todos ? Object.keys(original) : [...l.campos].filter((c) => c in original);
+    const falta: Record<string, unknown> = {};
+    for (const c of campos) if (c !== "id" && (!reg || JSON.stringify(reg[c]) !== JSON.stringify(original[c]))) falta[c] = original[c];
+    if (Object.keys(falta).length || !reg) e[eid] = falta;
+  }
+  arquivos.set(id, { e, r: Object.fromEntries(gravado.respostas) });
+}
+
+// ---------- Conferência de completude ----------
+let erros = 0;
+const amostraErros: string[] = [];
+for (const [id, arquivo] of arquivos) {
+  const parcial = new FonteParcial(nucleo.registros);
+  parcial.juntar(structuredClone(arquivo));
+  const dados = new Dados(parcial, geral, nucleo.registros);
+  const html = desenhar(dados, id);
+  if (html !== htmlCompleto.get(id) || parcial.faltas.length) {
+    erros++;
+    if (amostraErros.length < 8) {
+      const a = htmlCompleto.get(id)!;
+      let k = 0;
+      while (k < a.length && a[k] === html[k]) k++;
+      amostraErros.push(`${id}: ${parcial.faltas.length ? `consultas sem resposta: ${parcial.faltas.slice(0, 3).join(", ")}` : `difere em ${k}: «${a.slice(k, k + 80)}» × «${html.slice(k, k + 80)}»`}`);
+    }
+  }
+}
+if (erros) {
+  console.error(`paginas.ts (${idioma}): ${erros} páginas não se desenham iguais só com o núcleo e o arquivo delas.`);
+  for (const a of amostraErros) console.error(`  ${a}`);
+  process.exit(1);
+}
+
+// ---------- Gravação em disco ----------
+if (idioma === "pt") {
+  // Builds antigos saem; o grafo e as traduções inteiras vão para a pasta do build.
+  for (const d of readdirSync(DIR)) if (/^b[0-9a-f]{10}$/.test(d) && d !== build) rmSync(join(DIR, d), { recursive: true, force: true });
+  mkdirSync(DIR_BUILD, { recursive: true });
+  for (const arq of ["grafo.json", "en.json"]) if (existsSync(join(DIR, arq))) renameSync(join(DIR, arq), join(DIR_BUILD, arq));
+}
+const dirPaginas = join(DIR_BUILD, idioma, "e");
+rmSync(join(DIR_BUILD, idioma), { recursive: true, force: true });
+mkdirSync(dirPaginas, { recursive: true });
+let maior = { id: "", gz: 0 };
+let totalGz = 0;
+const LIMITE_GZ = 40 * 1024;
+const grandes: string[] = [];
+for (const [id, arquivo] of arquivos) {
+  const texto = JSON.stringify(arquivo);
+  writeFileSync(join(DIR_BUILD, idioma, arquivoDaPagina(id)), texto);
+  const gz = gzipSync(texto).length;
+  totalGz += gz;
+  if (gz > maior.gz) maior = { id, gz };
+  if (gz > LIMITE_GZ) grandes.push(`${id} (${(gz / 1024).toFixed(0)} KB)`);
+}
+
+// Unidades do SIORG para a busca (D63): as que já são nós do mapa ficam de fora.
+const unidades: [string, string, string, string, number, string, string][] = [];
+for (const est of dadosCompletos.todas("estrutura").length ? dadosCompletos.todas("estrutura") : Object.values(grafo.entidades).filter((x) => x.tipo === "estrutura")) {
+  const dono = grafo.entidades[est.de as string];
+  if (!dono) continue;
+  for (const u of est.unidades as { codigo: string; nome: string; sigla?: string; colegiada?: boolean; mapa?: string }[]) {
+    if (u.mapa) continue;
+    unidades.push([est.id, u.codigo, u.nome, u.sigla ?? "", u.colegiada ? 1 : 0, (dono.sigla as string) ?? dono.nome, dono.id]);
+  }
+}
+const nomesPt = Object.fromEntries(registros.map((r) => [r.id, grafo.entidades[r.id].nome_pt]).filter(([, n]) => n));
+writeFileSync(join(DIR_BUILD, idioma, "busca.json"), JSON.stringify({ unidades, nomes_pt: nomesPt }));
+
+const textoNucleo = JSON.stringify(nucleo);
+writeFileSync(join(DIR, idioma === "en" ? "nucleo-en.json" : "nucleo.json"), textoNucleo);
+const gzNucleo = gzipSync(textoNucleo).length;
+console.log(
+  `paginas.ts (${idioma}): build ${build}; núcleo ${registros.length} registros, ${(gzNucleo / 1024).toFixed(1)} KB comprimido; ${arquivos.size} páginas, todas conferidas; maior ${maior.id} ${(maior.gz / 1024).toFixed(1)} KB; média ${(totalGz / arquivos.size / 1024).toFixed(1)} KB; ${unidades.length} unidades do SIORG.`,
+);
+if (linksSemPagina.size) console.log(`  ${linksSemPagina.size} links para entidades sem página (ex.: ${[...linksSemPagina].slice(0, 3).map(([a, de]) => `${a} em ${de}`).join("; ")})`);
+if (grandes.length) console.log(`  aviso: ${grandes.length} páginas passam de 40 KB comprimidos: ${grandes.slice(0, 5).join(", ")}`);
+if (gzNucleo > 60 * 1024) {
+  console.error(`paginas.ts: o núcleo passou de 60 KB comprimidos (${(gzNucleo / 1024).toFixed(1)} KB; D67).`);
+  process.exit(1);
+}
+void statSync;

@@ -22,7 +22,7 @@ export class ListaProcessos {
   }
 
   private desenharListas() {
-    const todos = [...this.dados.todas("processo")].sort((a, b) => a.nome.localeCompare(b.nome));
+    const todos = [...this.dados.registrosDo("processo")].sort((a, b) => a.nome.localeCompare(b.nome));
     const linhas = todos.filter((p) => p.forma !== "ciclo");
     const ciclos = todos.filter((p) => p.forma === "ciclo");
     this.el.querySelector(".listas")!.innerHTML = `

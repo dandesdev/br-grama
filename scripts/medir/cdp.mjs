@@ -92,6 +92,8 @@ export async function abrir(perfil, { porta = 9400 + Math.floor(Math.random() * 
 
   return {
     cmd,
+    /** Recebe os eventos de um método do protocolo (ex.: Tracing.dataCollected). */
+    ouvir,
     avaliar,
     erros,
     /** Injeta um script antes de qualquer outro em cada página carregada. */

@@ -9,9 +9,9 @@ const REPO = "https://github.com/dandesdev/br-grama";
 const pctTexto = (s: string) => (emIngles ? s.replace(",", ".") : s);
 
 export function mostrarSobre(el: HTMLElement, dados: Dados) {
-  const todas = Object.values(dados.grafo.entidades);
-  const conta = (tipo: string) => todas.filter((e) => e.tipo === tipo).length;
-  const cob = (dados.grafo as unknown as { cobertura?: { cf: string | null; adct: string | null; leis: number; artigos_leis: number | null; leis_pct: string | null; verificadas?: number; total_entidades?: number } }).cobertura;
+  // Contagens e cobertura vêm prontas no núcleo (D70).
+  const conta = (tipo: string) => dados.contagens[tipo] ?? 0;
+  const cob = dados.cobertura;
   // A contagem vem pronta do build: o pacote do site não leva a verificação de cada entidade (D69 f).
   const verificadas = cob?.verificadas ?? 0;
   const pct = cob?.total_entidades ? pctTexto(((100 * verificadas) / cob.total_entidades).toFixed(1).replace(".", ",")) : "—";
@@ -29,7 +29,7 @@ export function mostrarSobre(el: HTMLElement, dados: Dados) {
     <ul>
       ${cob?.cf ? `<li>${t("Constituição: {cf} dos artigos cobertos ou fora do escopo de estrutura do Estado; ADCT: {adct}.", { cf: pctTexto(cob.cf), adct: pctTexto(cob.adct ?? "—") })}</li>` : ""}
       ${cob?.leis_pct ? `<li>${t("Leis estruturantes e regimentos: {leis} normas, {artigos} artigos classificados um a um, {pct} cobertos ou fora do escopo.", { leis: cob.leis, artigos: n(cob.artigos_leis ?? 0), pct: pctTexto(cob.leis_pct) })}</li>` : ""}
-      <li>${t("{pct}% das {total} entidades foram conferidas por um segundo agente contra a fonte primária; o resto aparece com a etiqueta de coletado.", { pct, total: n(todas.length) })}</li>
+      <li>${t("{pct}% das {total} entidades foram conferidas por um segundo agente contra a fonte primária; o resto aparece com a etiqueta de coletado.", { pct, total: n(cob?.total_entidades ?? 0) })}</li>
       <li>${t("Orçamento executado da União de 2023 a 2025, pela base \"Despesas e Transferências Totais da União\" do Tesouro Nacional.")}</li>
     </ul>
     <h3>${t("Como ler")}</h3>

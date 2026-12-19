@@ -53,7 +53,8 @@ function rotulo(dados: Dados, e: Entidade): string {
 }
 
 function elementos(dados: Dados): ElementDefinition[] {
-  const { layout, regioes, regiao_de } = dados.grafo;
+  // O mapa só é montado depois de carregar o grafo inteiro (D70).
+  const { layout, regioes, regiao_de } = dados.grafo!;
   const els: ElementDefinition[] = [];
 
   // Uma passada só para saber quem contém alguém e quais regiões têm um Poder como contêiner.

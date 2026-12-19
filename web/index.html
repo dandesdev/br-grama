@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-t>br-grama: como funciona o Estado brasileiro</title>
     <link rel="stylesheet" href="./src/estilo.css" />
+    <script>
+      // Começa a baixar o núcleo dos dados (e, em inglês, os textos da interface) antes do JavaScript
+      // do site chegar (D70). Mesma escolha de idioma de web/src/i18n.ts; o site reaproveita estes pedidos.
+      (function () {
+        var l = "pt";
+        try {
+          var q = new URLSearchParams(location.search).get("lang");
+          var g = localStorage.getItem("br-grama:idioma");
+          l = q === "en" || q === "pt" ? q : g === "en" ? "en" : "pt";
+        } catch (e) {}
+        var p = (window.brGramaPedidos = {});
+        var pedir = function (u) {
+          p[u] = fetch(u, { cache: "no-cache" });
+          p[u].catch(function () {});
+        };
+        pedir(l === "en" ? "./dados/nucleo-en.json" : "./dados/nucleo.json");
+        if (l === "en") pedir("./dados/en-interface.json");
+      })();
+    </script>
   </head>
   <body data-painel="sim">
     <header class="barra">
@@ -14,7 +33,7 @@
         <ul id="busca-resultados" role="listbox" aria-label="Resultados da busca" data-t-attr="aria-label" hidden></ul>
       </div>
       <button id="idioma" class="botao-texto" lang="en" title="English version" aria-label="English version">EN</button>
-      <button id="tema" class="botao-icone" title="Alternar tema claro/escuro" aria-label="Alternar tema" data-t-attr="title aria-label">◐</button>
+      <button id="tema" class="botao-icone" title="Alternar tema claro/escuro" aria-label="Alternar tema" data-t-attr="title aria-label"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
     </header>
     <p class="previa" role="note">
       <strong data-t>Versão 1.0, retrato de 01/10/2026.</strong> <span data-t>Não use como referência oficial: confira a fonte citada.</span>

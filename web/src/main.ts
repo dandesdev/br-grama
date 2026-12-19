@@ -1,4 +1,4 @@
-import { carregar, numero, reais, GRUPOS_RELACAO, type Entidade, type Etapa, type Regime } from "./dados.ts";
+import { Carga, numero, reais, GRUPOS_RELACAO, type Entidade, type Etapa, type Regime } from "./dados.ts";
 import type { Mapa } from "./mapa.ts";
 import type { Fluxo } from "./fluxo.ts";
 import { Inicio } from "./inicio.ts";
@@ -26,17 +26,30 @@ if (emIngles) {
 }
 botaoIdioma.addEventListener("click", trocarIdioma);
 
-const dados = await carregar().catch((erro: Error) => {
+const carga = await Carga.iniciar().catch((erro: Error) => {
   $("carregando").innerHTML = `<p>${esc(erro.message)}</p><button class="botao-texto" onclick="location.reload()">${t("Tentar de novo")}</button>`;
   throw erro;
 });
+const dados = carga.dados;
 
 // Mapa e fluxo (Cytoscape) só carregam quando uma tela precisa deles (D70): o Início abre sem eles.
 let mapa: Mapa | null = null;
 let fluxo: Fluxo | null = null;
 let graficos: Promise<void> | null = null;
 function carregarGraficos(): Promise<void> {
-  graficos ??= import("./graficos.ts").then((m) => {
+  if (graficos) return graficos;
+  // Enquanto chegam, o mapa e o fluxo mostram a espera (o grafo inteiro e o Cytoscape levam alguns segundos).
+  const esperas = ["mapa", "fluxo"].map((id) => {
+    const el = document.createElement("div");
+    el.className = "carregando";
+    el.setAttribute("role", "status");
+    el.innerHTML = `<span class="girador" aria-hidden="true"></span><span>${t("Carregando o mapa…")}</span>`;
+    $(id).append(el);
+    return el;
+  });
+  // O mapa precisa do grafo inteiro; o pedido dele e o do código correm juntos.
+  graficos = Promise.all([import("./graficos.ts"), carga.garantirTudo()]).then(([m]) => {
+    for (const el of esperas) el.remove();
     mapa = new m.Mapa($("mapa"), dados);
     fluxo = new m.Fluxo($("fluxo"), dados, (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime }));
     ligarGraficos(mapa, fluxo);
@@ -48,6 +61,10 @@ function carregarGraficos(): Promise<void> {
     if ($<HTMLInputElement>("todas-relacoes").checked) mapa.mostrarTodasRelacoes(true);
     centralizarNaProxima = true;
     aplicar(estado, true);
+  });
+  graficos.catch(() => {
+    graficos = null;
+    for (const el of esperas) el.innerHTML = `<p>${t("Não foi possível carregar esta página. Confira a conexão.")}</p>`;
   });
   return graficos;
 }
@@ -119,8 +136,7 @@ function ler(hash: string): Rota {
   rota.processo ??= params.get("p") ?? undefined;
   rota.etapa ??= params.get("etapa") ?? undefined;
   rota.regime = params.get("r") ?? undefined;
-  // Endereço com id que não existe (link antigo, erro de digitação): cai na aba, sem a entidade.
-  if (rota.entidade && !dados.get(rota.entidade)) rota.entidade = undefined;
+  // Uma entidade que não está no núcleo (aviso, relação, exceção) só se confere quando o arquivo dela chega (D70).
   if (rota.processo && dados.get(rota.processo)?.tipo !== "processo") rota.processo = rota.etapa = undefined;
   return rota;
 }
@@ -145,8 +161,7 @@ let hashAplicado: string | null = null;
 /** Abre uma entidade na aba atual (no mapa, se ela for um nó); um processo abre na aba Processos. */
 function abrirEntidade(id: string, centralizar = false) {
   const e = dados.get(id);
-  if (!e) return;
-  if (e.tipo === "processo") return ir({ aba: "processos", processo: id });
+  if (e?.tipo === "processo") return ir({ aba: "processos", processo: id });
   // Na aba Processos, a ficha abre ao lado do fluxo; o processo continua no endereço.
   ir({ aba: estado.aba, entidade: id, processo: estado.processo, etapa: estado.etapa, regime: estado.regime }, { centralizar });
 }
@@ -160,14 +175,50 @@ function mostrarAba(aba: Aba) {
   document.body.dataset.aba = aba;
   if (aba === "mapa") mapa?.cy.resize();
   else if (aba === "inicio") inicio.mostrar();
-  else if (aba === "matriz") matriz.mostrar();
-  else if (aba === "calendario") calendario.mostrar();
-  else if (aba === "dinheiro") dinheiro.mostrar();
+  else if (aba === "matriz") comTudo(aba, () => matriz.mostrar());
+  else if (aba === "calendario") comTudo(aba, () => calendario.mostrar());
+  else if (aba === "dinheiro") comTudo(aba, () => dinheiro.mostrar());
   else if (aba === "sobre" && !sobreMontado) {
     sobreMontado = true;
     mostrarSobre($("sobre"), dados);
   }
 }
+/** Abas que leem o grafo inteiro (Competências, Dinheiro, Calendário): mostram a espera até ele chegar (D70). */
+function comTudo(aba: Aba, mostrar: () => void) {
+  if (dados.completa) return mostrar();
+  const el = $(SECAO[aba]);
+  if (!el.querySelector(".esperando")) el.innerHTML = `<div class="esperando" role="status"><span class="girador" aria-hidden="true"></span>${t("Carregando os dados…")}</div>`;
+  carga.garantirTudo().then(
+    () => {
+      el.innerHTML = "";
+      mostrar();
+    },
+    () => {
+      el.innerHTML = `<p>${t("Não foi possível carregar esta página. Confira a conexão.")}</p><button class="botao-texto">${t("Tentar de novo")}</button>`;
+      el.querySelector("button")!.addEventListener("click", () => comTudo(aba, mostrar));
+    },
+  );
+}
+
+/**
+ * Painel que depende do arquivo de uma página (D70): se ele ainda não chegou, mostra a espera e
+ * desenha quando chegar, se o leitor ainda estiver na mesma rota.
+ */
+function comPagina(id: string, r: Rota, mostrar: () => void) {
+  if (carga.pronta(id)) return mostrar();
+  painel.mostrarCarregando();
+  carga.garantir(id).then(
+    (existe) => {
+      if (estado !== r) return;
+      if (existe) mostrar();
+      else painel.mostrarFalta();
+    },
+    () => {
+      if (estado === r) painel.mostrarErro(() => comPagina(id, r, mostrar));
+    },
+  );
+}
+
 for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) {
   b.addEventListener("click", () => {
     const aba = b.dataset.aba as Aba;
@@ -216,13 +267,16 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   const comPainel = !!r.entidade || r.aba === "mapa" || vendoFluxo;
   document.body.dataset.painel = comPainel ? "sim" : "nao";
   if (r.entidade) {
-    painel.mostrar(r.entidade);
-    if (r.aba === "mapa") mapa?.selecionar(dados.noDe(r.entidade) ?? null, centralizarNaProxima);
+    const id = r.entidade;
+    comPagina(id, r, () => painel.mostrar(id));
+    if (r.aba === "mapa") mapa?.selecionar(dados.noDe(id) ?? null, centralizarNaProxima);
   } else if (vendoFluxo) {
+    const pid = r.processo!;
     if (r.etapa) {
-      painel.mostrarEtapa(processo!, r.etapa, r.regime ?? null);
-      mapa?.focarEtapa((processo!.etapas as Etapa[]).find((e) => e.id === r.etapa) ?? null);
-    } else painel.mostrarProcesso(processo!, r.regime ?? null);
+      const etapa = r.etapa;
+      comPagina(pid, r, () => painel.mostrarEtapa(dados.get(pid)!, etapa, r.regime ?? null));
+      if (mapa) mapa.focarEtapa((processo!.etapas as Etapa[]).find((e) => e.id === etapa) ?? null);
+    } else comPagina(pid, r, () => painel.mostrarProcesso(dados.get(pid)!, r.regime ?? null));
     fluxo?.focarEtapa(r.etapa ?? null);
   } else if (r.aba === "mapa") {
     mapa?.selecionar(null);
@@ -284,7 +338,7 @@ $<HTMLInputElement>("orcamento").addEventListener("change", (ev) => {
 // ---------- Busca (D68) ----------
 const busca = $<HTMLInputElement>("busca");
 const resultados = $<HTMLUListElement>("busca-resultados");
-const indice = new Busca(dados);
+const indice = new Busca(dados.registros);
 let achados: Achado[] = [];
 let ativo = -1;
 
@@ -314,6 +368,12 @@ function escolher(a: Achado | undefined) {
 busca.addEventListener("input", () => {
   const q = busca.value.trim();
   if (!q) return fecharBusca();
+  // As unidades do SIORG (D63) e, em inglês, os nomes em português chegam na primeira tecla; quando chegam, a busca roda de novo.
+  if (!indice.temExtras)
+    void carga.extrasBusca().then((x) => {
+      indice.adicionarExtras(x);
+      if (busca.value.trim()) busca.dispatchEvent(new Event("input"));
+    });
   achados = indice.buscar(q);
   ativo = achados.length ? 0 : -1;
   resultados.innerHTML =
@@ -383,10 +443,12 @@ tituloAlca();
 
 (globalThis as Record<string, unknown>).brGrama = {
   dados,
+  carga,
   painel,
   get mapa() {
     return mapa;
   },
   carregarGraficos,
-  abrir: (id: string) => ir({ aba: "mapa", entidade: id }),
+  // Abre na aba atual, como a busca (no Início, sem o mapa).
+  abrir: (id: string) => abrirEntidade(id),
 };

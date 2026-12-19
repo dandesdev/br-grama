@@ -297,6 +297,8 @@ function juntarTraducoes(idioma: string) {
   }
 
   writeFileSync(join(dir, `${idioma}.json`), JSON.stringify({ idioma, gerado_em: saida.gerado_em, interface: interfaceTxt, vocabularios, entidades: traduzidas }));
+  // Só os textos da interface, para a primeira tela (D70): as traduções das entidades vão no núcleo e nas páginas.
+  writeFileSync(join(dir, `${idioma}-interface.json`), JSON.stringify({ idioma, interface: interfaceTxt, vocabularios: {}, entidades: {} }));
   const nosTraduzidos = nos.filter((n) => traduzidas[n.id]?.nome).length;
   const termos = Object.keys(vocabularios.relacoes).length + Object.keys(vocabularios.tipos_orgao).length + Object.values(vocabularios.gerais).reduce((s, v) => s + Object.keys(v).length, 0);
   console.log(`${idioma}.json: ${Object.keys(interfaceTxt).length} textos da interface, ${termos} termos de vocabulário, ${Object.keys(traduzidas).length} entidades (${nosTraduzidos} de ${nos.length} nós do mapa com nome traduzido; arquivos: ${arquivos.join(", ") || "nenhum"}).`);

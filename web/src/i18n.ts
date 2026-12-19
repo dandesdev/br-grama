@@ -36,23 +36,34 @@ function escolherIdioma(): Idioma {
   return "pt";
 }
 
+/**
+ * Textos da interface e vocabulários em inglês (en-interface.json, pequeno: as traduções das entidades
+ * vêm no núcleo e nos arquivos de página, D70). index.html já começa o pedido antes do JavaScript chegar.
+ */
 async function carregarPacote(pedido: Idioma): Promise<PacoteIdioma | null> {
   if (pedido === "pt") return null;
+  const url = `./dados/${pedido}-interface.json`;
+  const antecipados = (globalThis as { brGramaPedidos?: Record<string, Promise<Response>> }).brGramaPedidos ?? {};
   try {
-    const resp = await fetch(`./dados/${pedido}.json`);
+    const resp = await (antecipados[url] ?? fetch(url, { cache: "no-cache" }));
+    delete antecipados[url];
     return resp.ok ? ((await resp.json()) as PacoteIdioma) : null;
   } catch {
     return null;
   }
 }
 
-/** Traduções do idioma escolhido; null em português. Se en.json não carregar, o site fica todo em português. */
-export const pacote = await carregarPacote(escolherIdioma());
+/**
+ * Traduções do idioma escolhido; null em português. Se o arquivo não carregar, o site fica todo em português.
+ * Fora do navegador (o build grava as páginas em Node, D70), o pacote vem pronto em globalThis.brGramaPacote.
+ */
+const injetado = (globalThis as { brGramaPacote?: PacoteIdioma | null }).brGramaPacote;
+export const pacote = injetado !== undefined ? injetado : await carregarPacote(escolherIdioma());
 export const idioma: Idioma = pacote ? "en" : "pt";
 export const emIngles = idioma === "en";
 /** Localidade para números e datas. */
 export const LOCALE = emIngles ? "en-GB" : "pt-BR";
-if (emIngles) document.documentElement.lang = "en";
+if (emIngles && typeof document !== "undefined") document.documentElement.lang = "en";
 
 export function t(texto: string, variaveis?: Record<string, string | number>): string {
   const traduzido = pacote?.interface?.[texto] || texto;

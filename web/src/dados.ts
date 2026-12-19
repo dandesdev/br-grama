@@ -1,4 +1,4 @@
-// Carrega grafo.json (gerado por scripts/build-dados.ts) e oferece consultas sobre as entidades.
+// Dados do site: o núcleo, os arquivos de página e o grafo inteiro (gerados no build), e as consultas sobre eles.
 import { vigenteEm } from "../../scripts/lib/vigencia.ts";
 import { LOCALE, emIngles, pacote, t, type PacoteIdioma } from "./i18n.ts";
 
@@ -67,6 +67,7 @@ export interface Grafo {
   regiao_de: Record<string, string>;
   layout: Record<string, Caixa>;
   entidades: Record<string, Entidade>;
+  cobertura?: Cobertura;
 }
 
 export const GRUPOS_RELACAO: Record<string, string> = {
@@ -107,14 +108,59 @@ export interface ValoresOrcamento {
   dotacao_atualizada?: number;
 }
 
-export class Dados {
-  readonly data: string;
+// ---------- Fontes de dados (D70) ----------
+// Todas as consultas do site passam por estas primitivas. A fonte completa responde a partir do grafo
+// inteiro; a parcial, a partir do núcleo e dos arquivos de página já baixados. No build, uma fonte que
+// grava (scripts/paginas.ts) registra o que cada página consulta: é isso que vai no arquivo dela.
+
+/** Processo em que uma entidade age (número de etapas) ou que a produz. */
+export interface ProcessoCom { id: string; etapas: number; produz: boolean }
+
+export interface Fonte {
+  get(id: string): Entidade | undefined;
+  /** Entidades de um tipo em vigor na data de referência. */
+  todasDoTipo(tipo: string): Entidade[];
+  saindo(id: string): Entidade[];
+  chegando(id: string): Entidade[];
+  /** Relações "ocupa" exercidas no órgão (cargo agregado, D42). */
+  titulares(orgaoId: string): Entidade[];
+  avisos(id: string): Entidade[];
+  cargos(orgaoId: string): Entidade[];
+  serieOrcamento(id: string): Entidade[];
+  serieFluxo(relacaoId: string): Entidade[];
+  orcamento(id: string): Entidade | undefined;
+  fluxo(relacaoId: string): Entidade | undefined;
+  estrutura(id: string): Entidade | undefined;
+  ehNo(id: string): boolean;
+  processosCom(id: string): ProcessoCom[];
+  variacoesDe(id: string): Entidade[];
+}
+
+/** Nomes das primitivas, na ordem da interface: a gravação e a reprodução usam a mesma lista. */
+export const PRIMITIVAS = ["todasDoTipo", "saindo", "chegando", "titulares", "avisos", "cargos", "serieOrcamento", "serieFluxo", "orcamento", "fluxo", "estrutura", "ehNo", "processosCom", "variacoesDe"] as const;
+export type Primitiva = (typeof PRIMITIVAS)[number];
+
+/** Nó do mapa que melhor representa uma entidade (pessoa → cargo que ocupa; relação → origem). */
+function noDe(f: Fonte, id: string): string | undefined {
+  if (f.ehNo(id)) return id;
+  const e = f.get(id);
+  if (!e) return undefined;
+  if (e.tipo === "pessoa") {
+    const ocupa = f.saindo(id).find((r) => r.relacao === "ocupa");
+    return ocupa ? noDe(f, ocupa.para as string) : undefined;
+  }
+  if (e.tipo === "relacao") return noDe(f, e.de as string);
+  if (e.tipo === "variacao") return noDe(f, (e.instancia as string) ?? (e.difere_de as string));
+  return undefined;
+}
+
+/** O grafo inteiro, com índices montados uma vez (D69). */
+export class FonteCompleta implements Fonte {
   private porAlvo = new Map<string, Entidade[]>();
   private porOrigem = new Map<string, Entidade[]>();
   private orcamentos = new Map<string, Entidade>();
   private fluxos = new Map<string, Entidade>();
   private estruturas = new Map<string, Entidade>();
-  // Índices montados uma vez (D69): as consultas do painel e do Dinheiro não varrem mais o grafo inteiro.
   private porTipo = new Map<string, Entidade[]>();
   private seriesOrcamento = new Map<string, Entidade[]>();
   private seriesFluxo = new Map<string, Entidade[]>();
@@ -125,10 +171,10 @@ export class Dados {
   readonly exercicio: number | null;
 
   constructor(readonly grafo: Grafo) {
-    this.data = grafo.data_referencia;
+    const data = grafo.data_referencia;
     // Métricas e fluxos valem para o ano medido, não para a data de referência: o retrato usa o
     // último ano fechado (D26, D45).
-    const ano = Number(this.data.slice(0, 4));
+    const ano = Number(data.slice(0, 4));
     const ultimo = (mapa: Map<string, Entidade>, chave: string, e: Entidade) => {
       const atual = mapa.get(chave);
       if ((e.exercicio as number) < ano && (!atual || (atual.exercicio as number) < (e.exercicio as number))) mapa.set(chave, e);
@@ -148,7 +194,7 @@ export class Dados {
         if ((e.exercicio as number) < ano) juntar(this.seriesFluxo, e.repasse as string, e);
       }
       if (e.tipo === "estrutura") this.estruturas.set(e.de as string, e);
-      if (!vigenteEm(e, this.data)) continue;
+      if (!vigenteEm(e, data)) continue;
       juntar(this.porTipo, e.tipo, e);
       if (e.tipo === "relacao") {
         juntar(this.porOrigem, e.de as string, e);
@@ -163,19 +209,243 @@ export class Dados {
     this.exercicio = Math.max(0, ...[...this.orcamentos.values()].map((m) => m.exercicio as number)) || null;
   }
 
-  get(id: string): Entidade | undefined {
+  get(id: string) {
     return this.grafo.entidades[id];
+  }
+  todasDoTipo(tipo: string) {
+    return this.porTipo.get(tipo) ?? [];
+  }
+  saindo(id: string) {
+    return this.porOrigem.get(id) ?? [];
+  }
+  chegando(id: string) {
+    return this.porAlvo.get(id) ?? [];
+  }
+  titulares(orgaoId: string) {
+    return this.titularesPorOrgao.get(orgaoId) ?? [];
+  }
+  avisos(id: string) {
+    return this.avisosPorAlvo.get(id) ?? [];
+  }
+  cargos(orgaoId: string) {
+    return this.cargosPorOrgao.get(orgaoId) ?? [];
+  }
+  serieOrcamento(id: string) {
+    return this.seriesOrcamento.get(id) ?? [];
+  }
+  serieFluxo(relacaoId: string) {
+    return this.seriesFluxo.get(relacaoId) ?? [];
+  }
+  orcamento(id: string) {
+    return this.orcamentos.get(id);
+  }
+  fluxo(relacaoId: string) {
+    return this.fluxos.get(relacaoId);
+  }
+  estrutura(id: string) {
+    return this.estruturas.get(id);
+  }
+  ehNo(id: string) {
+    return id in this.grafo.layout && !!this.grafo.regiao_de[id];
+  }
+  processosCom(id: string): ProcessoCom[] {
+    const itens: ProcessoCom[] = [];
+    for (const p of this.todasDoTipo("processo")) {
+      const etapas = (p.etapas as Etapa[]).filter((et) => et.atores.some((a) => a === id || noDe(this, a) === id)).length;
+      if (etapas || p.produz === id) itens.push({ id: p.id, etapas, produz: p.produz === id });
+    }
+    return itens;
+  }
+  variacoesDe(id: string) {
+    return this.todasDoTipo("variacao").filter((v) => v.difere_de === id || v.instancia === id);
+  }
+  todosOrcamentos() {
+    return [...this.orcamentos.values()];
+  }
+  todosFluxos() {
+    return [...this.fluxos.values()];
+  }
+}
+
+/** Chaves de ordem da busca (D68): [destaque, arquétipo, profundidade, relações]. */
+export type ChavesBusca = [number, number, number, number];
+
+/** Registro de uma entidade no núcleo: o bastante para um link, a busca e o Início (D70); b = chaves da busca. */
+export type Registro = Pick<Entidade, "id" | "tipo" | "nome"> & Partial<Entidade> & { b?: ChavesBusca };
+
+/** O que um arquivo de página traz: as entidades (só os campos que a página lê) e as respostas das primitivas. */
+export interface ArquivoPagina {
+  e: Record<string, Partial<Entidade>>;
+  r: Record<string, unknown>;
+}
+
+/** Chave de uma resposta gravada: "saindo|org:stf". */
+export const chaveResposta = (metodo: string, arg: string) => `${metodo}|${arg}`;
+
+/** O núcleo mais os arquivos de página já baixados. Sem a resposta, devolve vazio (e avisa, se estrito). */
+export class FonteParcial implements Fonte {
+  private entidades = new Map<string, Entidade>();
+  private respostas = new Map<string, unknown>();
+  /** Na conferência do build, uma consulta sem resposta é erro; no site, só não mostra. */
+  faltas: string[] = [];
+
+  constructor(registros: Registro[]) {
+    for (const r of registros) this.entidades.set(r.id, { ...r } as Entidade);
+  }
+
+  /** Junta um arquivo de página: campos novos entram no objeto que já existe (get devolve sempre o mesmo). */
+  juntar(arquivo: ArquivoPagina) {
+    for (const [id, campos] of Object.entries(arquivo.e)) {
+      const atual = this.entidades.get(id);
+      if (atual) Object.assign(atual, campos);
+      else this.entidades.set(id, { id, ...campos } as Entidade);
+    }
+    for (const [k, v] of Object.entries(arquivo.r)) this.respostas.set(k, v);
+  }
+
+  private resposta<T>(metodo: Primitiva, arg: string, vazio: T): T {
+    const k = chaveResposta(metodo, arg);
+    if (this.respostas.has(k)) return this.respostas.get(k) as T;
+    this.faltas.push(k);
+    return vazio;
+  }
+  private lista(metodo: Primitiva, arg: string): Entidade[] {
+    return this.resposta<string[]>(metodo, arg, []).map((id) => this.get(id)!).filter(Boolean);
+  }
+  private uma(metodo: Primitiva, arg: string): Entidade | undefined {
+    const id = this.resposta<string | null>(metodo, arg, null);
+    return id ? this.get(id) : undefined;
+  }
+
+  get(id: string) {
+    return this.entidades.get(id);
+  }
+  todasDoTipo(tipo: string) {
+    return this.lista("todasDoTipo", tipo);
+  }
+  saindo(id: string) {
+    return this.lista("saindo", id);
+  }
+  chegando(id: string) {
+    return this.lista("chegando", id);
+  }
+  titulares(orgaoId: string) {
+    return this.lista("titulares", orgaoId);
+  }
+  avisos(id: string) {
+    return this.lista("avisos", id);
+  }
+  cargos(orgaoId: string) {
+    return this.lista("cargos", orgaoId);
+  }
+  serieOrcamento(id: string) {
+    return this.lista("serieOrcamento", id);
+  }
+  serieFluxo(relacaoId: string) {
+    return this.lista("serieFluxo", relacaoId);
+  }
+  orcamento(id: string) {
+    return this.uma("orcamento", id);
+  }
+  fluxo(relacaoId: string) {
+    return this.uma("fluxo", relacaoId);
+  }
+  estrutura(id: string) {
+    return this.uma("estrutura", id);
+  }
+  ehNo(id: string) {
+    return this.resposta("ehNo", id, false);
+  }
+  processosCom(id: string) {
+    return this.resposta<ProcessoCom[]>("processosCom", id, []);
+  }
+  variacoesDe(id: string) {
+    return this.lista("variacoesDe", id);
+  }
+}
+
+/** Informações gerais que vêm no núcleo e, no modo completo, do grafo. */
+export interface Geral {
+  data_referencia: string;
+  vocabularios: Grafo["vocabularios"];
+  cobertura?: Cobertura;
+  contagens: Record<string, number>;
+  exercicio: number | null;
+}
+
+export interface Cobertura { cf: string | null; adct: string | null; leis: number; artigos_leis: number | null; leis_pct: string | null; verificadas?: number; total_entidades?: number }
+
+/** Núcleo do site (D70): o build atual, as informações gerais, os registros e as chaves da busca. */
+export interface Nucleo extends Geral {
+  build: string;
+  registros: Registro[];
+}
+
+export function contagens(entidades: Iterable<Entidade>): Record<string, number> {
+  const c: Record<string, number> = {};
+  for (const e of entidades) c[e.tipo] = (c[e.tipo] ?? 0) + 1;
+  return c;
+}
+
+export class Dados {
+  readonly data: string;
+  readonly exercicio: number | null;
+  readonly cobertura?: Cobertura;
+  readonly contagens: Record<string, number>;
+  private vocabularios: Grafo["vocabularios"];
+  /** O grafo inteiro, quando já carregado (o mapa e as abas de vistas precisam dele). */
+  grafo: Grafo | null = null;
+  completa: FonteCompleta | null = null;
+
+  constructor(
+    private fonte: Fonte,
+    geral: Geral,
+    /** Registros do núcleo (links, busca, Início); vazio quando os dados vêm do grafo inteiro. */
+    readonly registros: Registro[] = [],
+  ) {
+    this.data = geral.data_referencia;
+    this.exercicio = geral.exercicio;
+    this.cobertura = geral.cobertura;
+    this.contagens = geral.contagens;
+    this.vocabularios = geral.vocabularios;
+    if (fonte instanceof FonteCompleta) this.usarGrafo(fonte);
+  }
+
+  static doGrafo(grafo: Grafo): Dados {
+    const f = new FonteCompleta(grafo);
+    return new Dados(f, { data_referencia: grafo.data_referencia, vocabularios: grafo.vocabularios, cobertura: grafo.cobertura, contagens: contagens(Object.values(grafo.entidades)), exercicio: f.exercicio });
+  }
+
+  /** Passa a responder pelo grafo inteiro (ao abrir o mapa ou uma aba de vista). */
+  usarGrafo(f: FonteCompleta) {
+    this.fonte = f;
+    this.completa = f;
+    this.grafo = f.grafo;
+    this.vocabularios = f.grafo.vocabularios;
+  }
+
+  /** Troca a fonte (a gravação do build usa isto). */
+  trocarFonte(f: Fonte) {
+    this.fonte = f;
+  }
+
+  get(id: string): Entidade | undefined {
+    return this.fonte.get(id);
   }
 
   /** Entidades de um tipo, em vigor na data de referência. */
-  todas(tipo?: string): Entidade[] {
-    if (tipo) return this.porTipo.get(tipo) ?? [];
-    return [...this.porTipo.values()].flat();
+  todas(tipo: string): Entidade[] {
+    return this.fonte.todasDoTipo(tipo);
+  }
+
+  /** Registros do núcleo de um tipo (listas e Início); sem núcleo, as entidades do grafo. */
+  registrosDo(tipo: string): Entidade[] {
+    return this.registros.length ? (this.registros.filter((r) => r.tipo === tipo).map((r) => this.get(r.id)!) as Entidade[]) : this.todas(tipo);
   }
 
   /** Cargos de um órgão, em vigor na data de referência. */
   cargosDe(orgaoId: string): Entidade[] {
-    return this.cargosPorOrgao.get(orgaoId) ?? [];
+    return this.fonte.cargos(orgaoId);
   }
 
   vigente(x: { vigencia?: Vigencia }): boolean {
@@ -183,15 +453,15 @@ export class Dados {
   }
 
   ehNo(id: string): boolean {
-    return id in this.grafo.layout && !!this.grafo.regiao_de[id];
+    return this.fonte.ehNo(id);
   }
 
   relacoesSaindo(id: string): Entidade[] {
-    return (this.porOrigem.get(id) ?? []).filter((r) => vigenteEm(r, this.data));
+    return this.fonte.saindo(id);
   }
 
   relacoesChegando(id: string): Entidade[] {
-    return (this.porAlvo.get(id) ?? []).filter((r) => vigenteEm(r, this.data));
+    return this.fonte.chegando(id);
   }
 
   /** Quem ocupa o cargo na data de referência, com o partido vigente. */
@@ -209,67 +479,70 @@ export class Dados {
 
   /** Quem exerce um cargo agregado neste órgão (ex.: o ministro de uma pasta). */
   titularesEm(orgaoId: string): { pessoa: Entidade; cargo: Entidade }[] {
-    return (this.titularesPorOrgao.get(orgaoId) ?? [])
+    return this.fonte
+      .titulares(orgaoId)
       .map((r) => ({ pessoa: this.get(r.de as string), cargo: this.get(r.para as string) }))
       .filter((t): t is { pessoa: Entidade; cargo: Entidade } => !!t.pessoa && !!t.cargo);
   }
 
   /** Orçamento executado da entidade no último ano fechado, se ela tiver unidade orçamentária própria. */
   orcamentoDe(id: string): Entidade | undefined {
-    return this.orcamentos.get(id);
+    return this.fonte.orcamento(id);
   }
 
   /** Série do orçamento executado da entidade, do exercício mais antigo ao último fechado (D57). */
   serieOrcamento(id: string): Entidade[] {
-    return this.seriesOrcamento.get(id) ?? [];
+    return this.fonte.serieOrcamento(id);
   }
 
   /** Série dos valores pagos por uma relação repassa-recursos (D57). */
   serieFluxo(relacaoId: string): Entidade[] {
-    return this.seriesFluxo.get(relacaoId) ?? [];
+    return this.fonte.serieFluxo(relacaoId);
   }
 
   /** Árvore de unidades internas do órgão no SIORG (D62), se houver. */
   estruturaDe(id: string): Entidade | undefined {
-    return this.estruturas.get(id);
-  }
-
-  todosOrcamentos(): Entidade[] {
-    return [...this.orcamentos.values()];
+    return this.fonte.estrutura(id);
   }
 
   /** Valores pagos no último ano fechado por uma relação repassa-recursos. */
   fluxoDe(relacaoId: string): Entidade | undefined {
-    return this.fluxos.get(relacaoId);
+    return this.fonte.fluxo(relacaoId);
+  }
+
+  /** Só com o grafo inteiro (aba Dinheiro e camada Orçamento do mapa). */
+  todosOrcamentos(): Entidade[] {
+    return this.completa?.todosOrcamentos() ?? [];
   }
 
   todosFluxos(): Entidade[] {
-    return [...this.fluxos.values()];
+    return this.completa?.todosFluxos() ?? [];
   }
 
   /** Avisos (lacunas e divergências das fontes) que apontam para a entidade. */
   avisosDe(id: string): Entidade[] {
-    return this.avisosPorAlvo.get(id) ?? [];
+    return this.fonte.avisos(id);
+  }
+
+  /** Processos em que a entidade age, ou que a produzem. */
+  processosCom(id: string): ProcessoCom[] {
+    return this.fonte.processosCom(id);
+  }
+
+  /** Exceções (D05) a esta entidade, ou das quais ela é a instância. */
+  variacoesDe(id: string): Entidade[] {
+    return this.fonte.variacoesDe(id);
   }
 
   /** Nó do mapa que melhor representa uma entidade (pessoa → cargo que ocupa; relação → origem). */
   noDe(id: string): string | undefined {
-    if (this.ehNo(id)) return id;
-    const e = this.get(id);
-    if (!e) return undefined;
-    if (e.tipo === "pessoa") {
-      const ocupa = this.relacoesSaindo(id).find((r) => r.relacao === "ocupa");
-      return ocupa ? this.noDe(ocupa.para as string) : undefined;
-    }
-    if (e.tipo === "relacao") return this.noDe(e.de as string);
-    if (e.tipo === "variacao") return this.noDe((e.instancia as string) ?? (e.difere_de as string));
-    return undefined;
+    return noDe(this.fonte, id);
   }
 
   termo(vocab: string, valor: string): Termo | undefined {
-    if (vocab === "relacao") return this.grafo.vocabularios.relacoes[valor];
-    if (vocab === "tipo_orgao") return this.grafo.vocabularios.tipos_orgao[valor];
-    return this.grafo.vocabularios.gerais[vocab]?.[valor];
+    if (vocab === "relacao") return this.vocabularios.relacoes[valor];
+    if (vocab === "tipo_orgao") return this.vocabularios.tipos_orgao[valor];
+    return this.vocabularios.gerais[vocab]?.[valor];
   }
 
   definicao(vocab: string, valor: string): string | undefined {
@@ -282,16 +555,130 @@ export class Dados {
   }
 
   grupoDe(relacao: string): string {
-    return this.grafo.vocabularios.relacoes[relacao]?.grupo ?? "estrutura";
+    return this.vocabularios.relacoes[relacao]?.grupo ?? "estrutura";
   }
 }
 
-export async function carregar(): Promise<Dados> {
-  const resp = await fetch("./dados/grafo.json");
-  if (!resp.ok) throw new Error(t("Não foi possível carregar os dados ({status}).", { status: resp.status }));
-  const grafo = (await resp.json()) as Grafo;
-  if (pacote) aplicarTraducao(grafo, pacote);
-  return new Dados(grafo);
+// ---------- Carga (D70) ----------
+// dados/nucleo.json (ou nucleo-en.json) vem sempre revalidado e diz qual é o build atual; o resto mora
+// em dados/<build>/: o grafo inteiro, as traduções e um arquivo por página (e/<id com ~ no lugar de :>.json).
+
+/** Pedidos que index.html já começou antes do JavaScript chegar (mesmas opções, para não pedir duas vezes). */
+const pedidosAntecipados = (globalThis as { brGramaPedidos?: Record<string, Promise<Response>> }).brGramaPedidos ?? {};
+
+async function buscarJson<T>(url: string, opcoes?: RequestInit): Promise<T> {
+  const resp = await (pedidosAntecipados[url] ?? fetch(url, opcoes));
+  delete pedidosAntecipados[url];
+  // Servidores que devolvem a página inicial para qualquer endereço (vite preview) contam como 404.
+  if (resp.ok && !(resp.headers.get("content-type") ?? "").includes("json")) throw Object.assign(new Error(t("Não foi possível carregar os dados ({status}).", { status: 404 })), { status: 404 });
+  if (!resp.ok) throw Object.assign(new Error(t("Não foi possível carregar os dados ({status}).", { status: resp.status })), { status: resp.status });
+  return (await resp.json()) as T;
+}
+
+export const urlNucleo = () => `./dados/${emIngles ? "nucleo-en" : "nucleo"}.json`;
+export const arquivoDaPagina = (id: string) => `e/${id.replaceAll(":", "~")}.json`;
+
+/** Dados do site: começa com o núcleo; páginas e o grafo inteiro chegam sob demanda. */
+export class Carga {
+  private paginas = new Map<string, Promise<boolean>>();
+  private tudo: Promise<void> | null = null;
+  private extras: Promise<ExtrasBusca> | null = null;
+
+  private constructor(
+    readonly dados: Dados,
+    private parcial: FonteParcial,
+    private build: string,
+  ) {}
+
+  static async iniciar(): Promise<Carga> {
+    const nucleo = await buscarJson<Nucleo>(urlNucleo(), { cache: "no-cache" });
+    const parcial = new FonteParcial(nucleo.registros);
+    const dados = new Dados(parcial, nucleo, nucleo.registros);
+    return new Carga(dados, parcial, nucleo.build);
+  }
+
+  private base() {
+    return `./dados/${this.build}`;
+  }
+
+  /** A página já pode ser mostrada sem esperar a rede? */
+  pronta(id: string): boolean {
+    return !!this.dados.completa || this.paginasProntas.has(id);
+  }
+  private paginasProntas = new Set<string>();
+
+  /**
+   * Baixa o arquivo da página, uma vez. Devolve false se ele não existe neste build (id antigo ou errado).
+   * Num 404, confere se o site mudou de build (deploy novo com a página aberta): se mudou, recarrega uma vez.
+   */
+  garantir(id: string): Promise<boolean> {
+    if (this.pronta(id)) return Promise.resolve(true);
+    let p = this.paginas.get(id);
+    if (!p) {
+      p = buscarJson<ArquivoPagina>(`${this.base()}/${emIngles ? "en" : "pt"}/${arquivoDaPagina(id)}`)
+        .then((arq) => {
+          this.parcial.juntar(arq);
+          this.paginasProntas.add(id);
+          return true;
+        })
+        .catch(async (erro: Error & { status?: number }) => {
+          this.paginas.delete(id); // um novo pedido tenta de novo
+          if (erro.status !== 404) throw erro;
+          await this.conferirBuild();
+          return false;
+        });
+      this.paginas.set(id, p);
+    }
+    return p;
+  }
+
+  /** Recarrega a página, no máximo uma vez por build, se o núcleo publicado for de outro build (D67, mudança 19). */
+  private async conferirBuild() {
+    const atual = await buscarJson<Nucleo>(urlNucleo(), { cache: "no-cache" }).catch(() => null);
+    if (!atual || atual.build === this.build) return;
+    const chave = `br-grama:recarregou:${atual.build}`;
+    try {
+      if (sessionStorage.getItem(chave)) return;
+      sessionStorage.setItem(chave, "1");
+    } catch {
+      return;
+    }
+    location.reload();
+    await new Promise(() => {}); // a página vai recarregar
+  }
+
+  /** O grafo inteiro (mapa, fluxo, Competências, Dinheiro, Calendário). */
+  garantirTudo(): Promise<void> {
+    this.tudo ??= Promise.all([buscarJson<Grafo>(`${this.base()}/grafo.json`), emIngles ? buscarJson<PacoteIdioma>(`${this.base()}/en.json`) : null])
+      .then(([grafo, en]) => {
+        if (en) aplicarTraducao(grafo, en);
+        this.dados.usarGrafo(new FonteCompleta(grafo));
+      })
+      .catch((erro) => {
+        this.tudo = null;
+        throw erro;
+      });
+    return this.tudo;
+  }
+
+  /** O que a busca só precisa depois da primeira tecla: as unidades do SIORG e, em inglês, os nomes em português. */
+  extrasBusca(): Promise<ExtrasBusca> {
+    this.extras ??= buscarJson<ExtrasBusca>(`${this.base()}/${emIngles ? "en" : "pt"}/busca.json`).catch(() => {
+      this.extras = null;
+      return { unidades: [], nomes_pt: {} };
+    });
+    return this.extras;
+  }
+}
+
+/** Unidade do SIORG na busca: [estrutura, código, nome, sigla, colegiada (0/1), sigla ou nome do órgão, id do órgão]. */
+export type UnidadeBusca = [string, string, string, string, number, string, string];
+
+/** Arquivo busca.json de cada idioma (D70). */
+export interface ExtrasBusca {
+  unidades: UnidadeBusca[];
+  /** Em inglês: nome original em português de cada registro traduzido, para a busca achar pelos dois (D66). */
+  nomes_pt: Record<string, string>;
 }
 
 /**
@@ -299,7 +686,7 @@ export async function carregar(): Promise<Dados> {
  * e a definição dos termos de vocabulário (D66). Detalhes, notas, fontes, normas, pessoas e avisos
  * ficam em português. O nome original fica em nome_pt, para a busca achar pelos dois.
  */
-function aplicarTraducao(grafo: Grafo, p: PacoteIdioma) {
+export function aplicarTraducao(grafo: Grafo, p: PacoteIdioma) {
   const trocar = (alvo: Record<string, Termo> | undefined, origem: Record<string, { nome?: string; definicao?: string }> | undefined) => {
     for (const [valor, tr] of Object.entries(origem ?? {})) {
       const termo = alvo?.[valor];

@@ -41,11 +41,14 @@ export class Painel {
   private realce: string | null = null; // unidade do SIORG achada pela busca (D63)
   /** Listas longas (ex.: os 513 deputados) só viram HTML quando o leitor abre o bloco (D69). */
   private adiadas = new Map<string, () => string>();
+  /** O que o botão "Tentar de novo" refaz, quando um arquivo não chegou (D70). */
+  private tentar: (() => void) | null = null;
 
   constructor(private el: HTMLElement, private dados: Dados, private eventos: Eventos) {
     el.addEventListener("click", (ev) => {
-      const alvo = (ev.target as HTMLElement).closest<HTMLElement>("[data-id],[data-mais],[data-etapa],[data-regime]");
+      const alvo = (ev.target as HTMLElement).closest<HTMLElement>("[data-id],[data-mais],[data-etapa],[data-regime],[data-tentar]");
       if (!alvo) return;
+      if (alvo.dataset.tentar !== undefined) return this.tentar?.();
       const d = alvo.dataset;
       if (d.mais) {
         if (this.aberto.has(d.mais)) this.aberto.delete(d.mais);
@@ -284,11 +287,10 @@ export class Painel {
 
   private processosDe(id: string): string {
     const itens: string[] = [];
-    for (const p of this.dados.todas("processo")) {
-      const etapas = (p.etapas as Etapa[]).filter((et) => et.atores.some((a) => a === id || this.dados.noDe(a) === id));
-      const vars = { processo: this.link(p.id), n: etapas.length };
-      if (etapas.length) itens.push(`<li>${etapas.length > 1 ? t("{processo}: {n} etapas", vars) : t("{processo}: {n} etapa", vars)}</li>`);
-      else if (p.produz === id) itens.push(`<li>${t("Produzido por {processo}", vars)}</li>`);
+    for (const p of this.dados.processosCom(id)) {
+      const vars = { processo: this.link(p.id), n: p.etapas };
+      if (p.etapas) itens.push(`<li>${p.etapas > 1 ? t("{processo}: {n} etapas", vars) : t("{processo}: {n} etapa", vars)}</li>`);
+      else if (p.produz) itens.push(`<li>${t("Produzido por {processo}", vars)}</li>`);
     }
     return itens.length ? `<h3>${t("Processos")}</h3><ul>${itens.join("")}</ul>` : "";
   }
@@ -433,7 +435,7 @@ export class Painel {
     partes.push(this.blocoMais(e));
     if (["orgao", "cargo", "objeto"].includes(e.tipo)) {
       partes.push(this.relacoes(id));
-      const variacoes = this.dados.todas("variacao").filter((v) => v.difere_de === id || v.instancia === id);
+      const variacoes = this.dados.variacoesDe(id);
       if (variacoes.length) partes.push(`<h3>${t("Exceções")}</h3><ul>${variacoes.map((v) => `<li>${this.link(v.id)}</li>`).join("")}</ul>`);
       partes.push(this.processosDe(id));
     }
@@ -493,6 +495,22 @@ export class Painel {
         .map((s) => `<li><button class="link" data-etapa="${esc(s.para)}" data-processo="${esc(p.id)}">→ ${numero.get(s.para)}. ${esc(etapas.find((e) => e.id === s.para)?.acao)}</button>${s.quando ? `<br><span class="dispositivo">${t("se {condicao}", { condicao: esc(s.quando) })}</span>` : ""}</li>`)
         .join("")}</ul>` : `<p class="intro">${t("Fim do processo.")}</p>`}`;
     this.el.scrollTop = 0;
+  }
+
+  /** Enquanto o arquivo da página chega (D70). */
+  mostrarCarregando() {
+    this.el.innerHTML = `<div class="esperando" role="status"><span class="girador" aria-hidden="true"></span>${t("Carregando…")}</div>`;
+  }
+
+  /** O endereço aponta para algo que não existe nesta versão do site (D67, mudança 19). */
+  mostrarFalta() {
+    this.el.innerHTML = `<h2>${t("Não encontrado")}</h2><p>${t("Este endereço não corresponde a nada nesta versão do site. Procure pelo nome na busca, no alto da página.")}</p>`;
+  }
+
+  /** Falha de rede: mostra o erro e um botão que tenta de novo. */
+  mostrarErro(tentar: () => void) {
+    this.tentar = tentar;
+    this.el.innerHTML = `<p>${t("Não foi possível carregar esta página. Confira a conexão.")}</p><button class="botao-texto" data-tentar>${t("Tentar de novo")}</button>`;
   }
 
   mostrarAvisos() {

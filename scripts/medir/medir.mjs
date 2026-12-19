@@ -188,7 +188,7 @@ async function abas(perfilNome) {
 
 /** Endereços: um link compartilhado abre a entidade; Voltar retorna à anterior. */
 async function rotas() {
-  const b = await abrir(PERFIS.desktop);
+  let b = await abrir(PERFIS.desktop);
   const res = {};
   try {
     await b.antesDeCarregar(SONDA);
@@ -199,6 +199,25 @@ async function rotas() {
     await b.avaliar(ABRIR("org:senado-federal"));
     await b.avaliar(`(async () => { history.back(); await new Promise((r) => setTimeout(r, 800)); })()`);
     res.voltar = await b.avaliar(`[...document.querySelectorAll("h1, h2")].some((h) => h.offsetParent !== null && h.textContent.trim().startsWith(brGrama.dados.get("org:stf").nome)) && location.href.startsWith(${JSON.stringify(URL_BASE)})`);
+    // Arquivo de página que falta (D70): id inexistente mostra "não encontrado"; falha de rede mostra "tentar de novo", que funciona.
+    if (await b.avaliar(`!!globalThis.brGrama?.carga`)) {
+      // Página nova: a anterior ainda monta o mapa e ocupa o processador.
+      await b.fechar();
+      b = await abrir(PERFIS.desktop);
+      await b.antesDeCarregar(SONDA);
+      await b.navegar(URL_BASE + "#/inicio/e/org:nao-existe");
+      await esperarPronto(b);
+      await espera(1500);
+      res.id_inexistente = await b.avaliar(`document.querySelector("#painel h2")?.textContent.trim() === ${JSON.stringify("Não encontrado")}`);
+      await b.cmd("Network.setBlockedURLs", { urls: ["*org~senado-federal.json"] });
+      await b.avaliar(`location.hash = "#/inicio/e/org:senado-federal"`);
+      await espera(1500);
+      const comBotao = await b.avaliar(`!!document.querySelector("#painel [data-tentar]")`);
+      await b.cmd("Network.setBlockedURLs", { urls: [] });
+      await b.avaliar(`document.querySelector("#painel [data-tentar]")?.click()`);
+      await espera(1500);
+      res.falha_de_rede = comBotao && (await b.avaliar(`document.querySelector("#painel h2")?.textContent.trim().startsWith(brGrama.dados.get("org:senado-federal").nome) === true`));
+    }
   } finally {
     await b.fechar();
   }
@@ -213,11 +232,15 @@ async function interacao() {
       const med = (v) => v.sort((a, b) => a - b)[Math.floor((v.length - 1) / 2)];
       const out = {};
       if (brGrama.painel) {
+        // Desde a fase B, o arquivo da página chega antes (D70); mede-se só o desenho.
+        await brGrama.carga?.garantir("cargo:presidente-da-republica");
         const v = [];
         for (let i = 0; i < 5; i++) { const t0 = performance.now(); brGrama.painel.mostrar("cargo:presidente-da-republica"); await P(); v.push(performance.now() - t0); }
         out.painel_presidente_ms = Math.round(med(v));
       }
       const aba = document.querySelector('[data-aba="dinheiro"]');
+      // O grafo inteiro chega antes (D70): mede-se o desenho da aba, não o download.
+      await brGrama.carga?.garantirTudo();
       let t0 = performance.now(); aba.click(); await P(); out.dinheiro_abrir_ms = Math.round(performance.now() - t0);
       const campo = document.getElementById("dinheiro-busca");
       if (campo) {
@@ -254,7 +277,7 @@ if (relatorio.busca) {
 for (const e of relatorio.entidade ?? []) l.push(`- abrir entidade (${e.perfil}): ${e.entidades.map((x) => `${x.id} ${x.ms} ms${x.achou ? "" : " (NÃO ABRIU)"}, altura ${x.altura} px`).join("; ")}`);
 for (const a of relatorio.abas ?? []) l.push(`- abas (${a.perfil}): ${a.abas.filter((x) => x.existe && !x.desabilitada).map((x) => `${x.aba} ${x.ms} ms${x.transborda ? ` (${x.transborda} elementos transbordam)` : ""}`).join("; ")}`);
 if (relatorio.interacao) l.push(`- interação (desktop): ${Object.entries(relatorio.interacao).map(([k, v]) => `${k} ${v}`).join("; ")}`);
-if (relatorio.rotas) l.push(`- endereços: link compartilhado ${relatorio.rotas.link_compartilhado ? "abre" : "NÃO abre"}; Voltar ${relatorio.rotas.voltar ? "funciona" : "NÃO funciona"}`);
+if (relatorio.rotas) l.push(`- endereços: link compartilhado ${relatorio.rotas.link_compartilhado ? "abre" : "NÃO abre"}; Voltar ${relatorio.rotas.voltar ? "funciona" : "NÃO funciona"}${"id_inexistente" in relatorio.rotas ? `; id inexistente ${relatorio.rotas.id_inexistente ? "mostra não encontrado" : "NÃO mostra não encontrado"}; falha de rede ${relatorio.rotas.falha_de_rede ? "tem tentar de novo, que funciona" : "SEM recuperação"}` : ""}`);
 writeFileSync(join(saida, "resumo.md"), l.join("\n") + "\n");
 console.log(l.join("\n"));
 console.log(`\nRelatório: ${join(saida, "relatorio.json")}`);

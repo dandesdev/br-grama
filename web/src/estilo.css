@@ -95,7 +95,7 @@ body {
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 4px; }
 button, input, select { font: inherit; color: inherit; }
-h2, h3 { text-wrap: balance; }
+h2 { text-wrap: balance; }
 
 /* ---------- Barra ---------- */
 .barra {
@@ -179,7 +179,7 @@ main { flex: 1; display: flex; min-height: 0; }
 .abas button[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--destaque); }
 .aba { flex: 1; min-height: 0; background: var(--superficie); }
 #aba-mapa, #aba-processos { display: flex; flex-direction: column; }
-#mapa, #fluxo { flex: 1; min-height: 0; background: var(--superficie); }
+#mapa, #fluxo { position: relative; flex: 1; min-height: 0; background: var(--superficie); }
 #processo-vista { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .processo-topo { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; padding: 12px var(--s3); border-bottom: 1px solid var(--linha); }
 .processo-topo h2 { margin: 0; font-size: var(--fs-3); line-height: 1.3; }
@@ -241,6 +241,9 @@ main { flex: 1; display: flex; min-height: 0; }
 .girador { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--linha); border-top-color: var(--tinta-2); animation: girar 0.9s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .girador { animation: none; } }
+/* Espera dentro de uma área (painel ou aba) enquanto um arquivo de dados chega (D70). */
+.esperando { display: flex; align-items: center; gap: 12px; padding: var(--s4) 0; color: var(--tinta-2); }
+.esperando .girador { width: 20px; height: 20px; border-width: 2px; }
 
 /* ---------- Painel ---------- */
 body[data-painel="nao"] #folha { display: none; }
