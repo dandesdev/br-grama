@@ -2,7 +2,6 @@
 // ou no painel ao lado do mapa. Primeiro o resumo (o que é, quem ocupa, os fatos principais, cada um
 // com a fonte ao lado), depois as seções. Definições e fontes abrem num balão ao toque (D25 revista).
 import { Dados, GRUPOS_RELACAO, NOMES_TIPO, formatarData, numero, reais, type Entidade, type Etapa, type FonteRef, type Prazo, type Quorum, type Regime, type ValoresOrcamento } from "./dados.ts";
-import { TRACO_GRUPO, diametro } from "./estilo-mapa.ts";
 import { LOCALE, emIngles, t } from "./i18n.ts";
 
 /** Em inglês, o painel avisa que detalhes e fontes ficam em português (D66). */
@@ -37,13 +36,6 @@ const NORMA = /^(Lei Complementar|Lei Delegada|Lei|Decreto-Lei|Decreto Legislati
 function nomeCurtoNorma(nome: string): string | null {
   const m = NORMA.exec(nome);
   return m ? `${ABREVIA[m[1]] ?? m[1]}${m[2] ?? ""} ${m[3]}/${m[4]}` : null;
-}
-
-/** Amostra SVG do traço de um grupo de relação (também usada na barra de filtros). */
-export function amostraTraco(grupo: string): string {
-  const t = TRACO_GRUPO[grupo];
-  const dash = t.estilo === "dotted" ? "1.5 3" : t.dash ? t.dash.join(" ") : "";
-  return `<svg width="28" height="10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ""}/></svg>`;
 }
 
 interface Eventos {
@@ -808,24 +800,6 @@ export class Painel {
         .join("") || `<li>${t("Nenhum aviso registrado.")}</li>`}</ul>`;
   }
 
-  /** Legenda da camada "Orçamento": escala dos círculos e o que fica de fora (D47, D48). */
-  mostrarLegendaOrcamento() {
-    this.novaTela();
-    const ano = this.dados.exercicio;
-    const circulo = (valor: number) => {
-      const d = diametro(valor) * 0.35;
-      return `<div class="legenda-item"><span class="circulo" style="width:${d}px;height:${d}px"></span>${reais(valor)}</div>`;
-    };
-    this.el.innerHTML = `
-      <h2>${t("Orçamento em {ano}", { ano: String(ano) })}</h2>
-      <p class="intro">${t("O círculo atrás de cada órgão tem área proporcional ao que ele pagou em {ano}, inclusive restos a pagar de anos anteriores. O valor aparece no rótulo; clique no órgão para ver a dotação e como o número foi calculado.", { ano: String(ano) })}</p>
-      <h3>${t("Escala (reduzida aqui; no mapa, com o zoom)")}</h3>
-      ${circulo(1e12)}${circulo(1e11)}${circulo(1e10)}
-      <h3>${t("O que fica de fora")}</h3>
-      <p>${t("Órgãos sem unidade orçamentária própria (secretarias, conselhos, a maior parte dos colegiados) ficam sem círculo. Estatais que não dependem do Tesouro, como Caixa, Banco do Brasil e Petrobras, também: elas entram só no orçamento de investimento (CF, art. 165, § 5º, II), que esta base não traz. Encargos financeiros, aposentadorias e pensões civis, transferências a estados e municípios, operações de crédito e a dívida aparecem à parte, na aba Dinheiro.")}</p>
-      <p><span class="dispositivo">${t("Fonte: Tesouro Nacional, Despesas e Transferências Totais da União.")}</span></p>`;
-  }
-
   mostrarLegenda() {
     this.novaTela();
     const poderes = [
@@ -836,7 +810,7 @@ export class Painel {
     ];
     this.el.innerHTML = `
       <h2>${t("Como funciona o Estado brasileiro")}</h2>
-      <p class="intro">${t("Retrato de {data}. Clique em um órgão ou cargo para ver o que ele faz, com quem se relaciona e a base legal de cada informação.", { data: formatarData(this.dados.data) })}</p>${avisoIdioma()}
+      <p class="intro">${t("Retrato de {data}. Toque em um órgão ou cargo para ver o que ele faz, com quem se relaciona e a base legal de cada informação.", { data: formatarData(this.dados.data) })}</p>${avisoIdioma()}
       <h3>${t("Cores: Poder")}</h3>
       ${poderes.map(([v, n]) => `<div class="legenda-item"><span class="amostra" style="border-color:var(--${v});background:color-mix(in srgb, var(--${v}) 8%, transparent)"></span>${n}</div>`).join("")}
       <h3>${t("Formas")}</h3>
@@ -844,13 +818,9 @@ export class Painel {
       <div class="legenda-item"><span class="amostra cargo" style="border-color:var(--tinta-2)"></span>${t("Cargo")}</div>
       <div class="legenda-item"><span class="amostra" style="border-color:var(--tinta-2);clip-path:polygon(25% 0,75% 0,100% 30%,100% 70%,75% 100%,25% 100%,0 70%,0 30%)"></span>${t("Tribunal")}</div>
       <div class="legenda-item"><span class="amostra objeto"></span>${t("Objeto de competência: o ato, a lei ou as contas sobre os quais os órgãos agem")}</div>
-      <h3>${t("Linhas: tipo de relação")}</h3>
-      ${Object.entries(GRUPOS_RELACAO).map(([g, n]) => `<div class="legenda-item">${amostraTraco(g)}${esc(n)}</div>`).join("")}
-      <h3>${t("Borda: confiança da informação")}</h3>
-      <div class="legenda-item"><span class="amostra" style="border-color:var(--tinta-2)"></span>${t("Fonte oficial")}</div>
-      <div class="legenda-item"><span class="amostra" style="border-color:var(--tinta-2);border-style:dashed"></span>${t("Fonte não oficial ou inferido")}</div>
-      <div class="legenda-item"><span class="amostra" style="border-color:var(--tinta-2);border-style:double;border-width:4px"></span>${t("Fontes oficiais divergem")}</div>
-      <div class="legenda-item"><span class="amostra" style="border-color:var(--tinta-2);border-style:dotted"></span>${t("Sem fonte disponível")}</div>
+      <h3>${t("Como andar no mapa")}</h3>
+      <p>${t("O mapa mostra uma parte de cada vez. Uma caixa com ▸ contém outras: toque nela para entrar. O caminho no alto do mapa leva de volta.")}</p>
+      <p>${t("Ao tocar numa caixa, aparecem as relações dela. Quando a outra ponta está em outra parte do mapa, a linha vai para uma caixa tracejada com o nome dessa parte; toque nela para ir até lá.")}</p>
       <div class="legenda-item"><span class="amostra" style="border-color:var(--alerta)"></span>⚠ ${t("Aviso: lacuna ou divergência nas fontes (camada \"Avisos\")")}</div>`;
   }
 }

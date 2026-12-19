@@ -1,12 +1,12 @@
 import { Carga, numero, reais, GRUPOS_RELACAO, type Entidade, type Etapa, type Regime } from "./dados.ts";
 import type { Mapa } from "./mapa.ts";
 import type { Fluxo } from "./fluxo.ts";
-import { Inicio } from "./inicio.ts";
+import { BLOCOS, Inicio } from "./inicio.ts";
 import { Matriz } from "./matriz.ts";
 import { Dinheiro } from "./dinheiro.ts";
 import { Calendario } from "./calendario.ts";
 import { mostrarSobre } from "./sobre.ts";
-import { Painel, amostraTraco } from "./painel.ts";
+import { Painel } from "./painel.ts";
 import { Busca, type Achado } from "./busca.ts";
 import { ListaProcessos } from "./processos.ts";
 import { emIngles, t, traduzirHtml, trocarIdioma } from "./i18n.ts";
@@ -48,18 +48,20 @@ function carregarGraficos(): Promise<void> {
     $(id).append(el);
     return el;
   });
-  // O mapa precisa do grafo inteiro; o pedido dele e o do código correm juntos.
-  graficos = Promise.all([import("./graficos.ts"), carga.garantirTudo()]).then(([m]) => {
+  // O mapa por níveis (D73) precisa só de mapa.json, não do grafo inteiro; o pedido dele e o do código correm juntos.
+  graficos = Promise.all([import("./graficos.ts"), carga.mapa()]).then(([m, arq]) => {
     for (const el of esperas) el.remove();
-    mapa = new m.Mapa($("mapa"), dados);
-    fluxo = new m.Fluxo($("fluxo"), dados, (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime, raias: estado.raias }));
-    ligarGraficos(mapa, fluxo);
+    mapa = new m.Mapa($("mapa"), $("mapa-trilha"), dados, arq, {
+      ir: (entidade, nivel) => ir({ aba: "mapa", entidade: entidade ?? undefined, nivel: nivel ?? undefined, processo: estado.processo }),
+    }, BLOCOS);
+    fluxo = new m.Fluxo($("fluxo"), dados, arq, (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime, raias: estado.raias }));
+    fluxo.cy.on("tap", (ev) => {
+      if (ev.target === fluxo!.cy && estado.processo) ir({ aba: "processos", processo: estado.processo, regime: estado.regime });
+    });
     // Mostra de novo a rota atual, agora com o mapa e o fluxo: processo, seleção, camadas e enquadramento.
     processoNoMapa = undefined;
     mapa.mostrarAvisos(camadaAvisos);
-    mapa.mostrarOrcamento(camadaOrcamento);
     for (const input of filtros.querySelectorAll<HTMLInputElement>("input[data-grupo]")) if (!input.checked) mapa.mostrarGrupo(input.dataset.grupo!, false);
-    if ($<HTMLInputElement>("todas-relacoes").checked) mapa.mostrarTodasRelacoes(true);
     centralizarNaProxima = true;
     aplicar(estado, true);
   });
@@ -101,6 +103,8 @@ interface Rota {
   regime?: string;
   /** No celular, o processo em raias em vez da lista de etapas (D72). */
   raias?: boolean;
+  /** Nível do mapa (D73), quando não é o de costume. */
+  nivel?: string;
 }
 const SLUG: Record<Aba, string> = { inicio: "inicio", mapa: "mapa", processos: "processos", matriz: "competencias", dinheiro: "dinheiro", calendario: "calendario", sobre: "sobre" };
 const ABA_DO_SLUG = Object.fromEntries(Object.entries(SLUG).map(([a, s]) => [s, a as Aba])) as Record<string, Aba>;
@@ -118,6 +122,7 @@ function formatar(r: Rota): string {
   }
   if (r.regime && r.processo) params.set("r", r.regime);
   if (r.raias && r.processo) params.set("v", "raias");
+  if (r.nivel && r.aba === "mapa") params.set("n", r.nivel);
   const q = params.toString().replace(/%3A/gi, ":");
   return `#/${caminho}${q ? `?${q}` : ""}`;
 }
@@ -144,6 +149,7 @@ function ler(hash: string): Rota {
   rota.etapa ??= params.get("etapa") ?? undefined;
   rota.regime = params.get("r") ?? undefined;
   if (params.get("v") === "raias") rota.raias = true;
+  if (rota.aba === "mapa") rota.nivel = params.get("n") ?? undefined;
   // Uma entidade que não está no núcleo (aviso, relação, exceção) só se confere quando o arquivo dela chega (D70).
   if (rota.processo && dados.get(rota.processo)?.tipo !== "processo") rota.processo = rota.etapa = undefined;
   return rota;
@@ -237,7 +243,6 @@ for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) {
 
 // ---------- Mostrar uma rota ----------
 let camadaAvisos = false;
-let camadaOrcamento = false;
 let processoNoMapa: string | undefined;
 
 function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
@@ -250,14 +255,20 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   // O mapa e o fluxo chegam depois; ao chegar, carregarGraficos() chama aplicar de novo.
   if (!mapa && (r.aba === "mapa" || (vendoFluxo && !soLista))) void carregarGraficos();
 
-  // Processo: estações no mapa e raias na aba Processos.
+  // Processo: estações no mapa e raias na aba Processos. As etapas vêm do arquivo da página do processo.
   if (processo) $("processo-titulo").textContent = processo.nome;
-  if (mapa && fluxo && r.processo !== processoNoMapa) {
+  const processoPronto = !processo || carga.pronta(processo.id);
+  if (!processoPronto)
+    carga.garantir(processo!.id).then(
+      () => estado === r && aplicar(r, true),
+      () => {},
+    );
+  if (mapa && fluxo && processoPronto && r.processo !== processoNoMapa) {
     processoNoMapa = r.processo;
     mapa.mostrarProcesso(processo);
     if (processo) fluxo.mostrar(processo);
   }
-  if (fluxo && processo && (graficosAcabaramDeChegar || r.regime !== antes.regime || r.processo !== antes.processo)) {
+  if (fluxo && processo && processoPronto && (graficosAcabaramDeChegar || r.regime !== antes.regime || r.processo !== antes.processo)) {
     const regime = ((processo.regimes as Regime[] | undefined) ?? []).find((x) => x.id === r.regime) ?? null;
     fluxo.destacarRegime(regime);
   }
@@ -267,7 +278,7 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   $("processo-vista").hidden = !vendoFluxo;
   if (r.aba === "processos" && !processo) listaProcessos.mostrar();
   // Reenquadra só ao abrir a aba ou trocar de processo: clicar numa etapa não perde o zoom.
-  if (vendoFluxo && (graficosAcabaramDeChegar || antes.aba !== "processos" || r.processo !== antes.processo || !antes.processo)) fluxo?.enquadrar();
+  if (vendoFluxo && processoPronto && (graficosAcabaramDeChegar || antes.aba !== "processos" || r.processo !== antes.processo || !antes.processo)) fluxo?.enquadrar();
   // No mapa, o processo ativo aparece como etiqueta que se pode fechar.
   const chip = $("processo-ativo");
   chip.hidden = !processo || r.aba !== "mapa";
@@ -284,21 +295,33 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   $<HTMLAnchorElement>("ver-lista").href = formatar({ ...r, raias: undefined });
   if (r.entidade) {
     const id = r.entidade;
-    comPagina(id, r, () => painel.mostrar(id));
-    if (r.aba === "mapa") mapa?.selecionar(dados.noDe(id) ?? null, centralizarNaProxima);
+    const centralizar = centralizarNaProxima;
+    comPagina(id, r, () => {
+      painel.mostrar(id);
+      // Uma entidade que não é nó (pessoa, relação) aparece no nó dela quando a página chega.
+      if (r.aba === "mapa" && mapa && !mapa.ehNo(id)) mapa.mostrar(r.nivel ?? null, dados.noDe(id) ?? null, centralizar);
+    });
+    if (r.aba === "mapa" && mapa) mapa.mostrar(r.nivel ?? null, mapa.ehNo(id) ? id : carga.pronta(id) ? (dados.noDe(id) ?? null) : null, centralizar);
   } else if (vendoFluxo) {
     const pid = r.processo!;
     if (r.etapa) {
       const etapa = r.etapa;
       comPagina(pid, r, () => painel.mostrarEtapa(dados.get(pid)!, etapa, r.regime ?? null));
-      if (mapa) mapa.focarEtapa((processo!.etapas as Etapa[]).find((e) => e.id === etapa) ?? null);
+      if (mapa && processoPronto) mapa.focarEtapa(((processo!.etapas as Etapa[] | undefined) ?? []).find((e) => e.id === etapa) ?? null);
     } else comPagina(pid, r, () => painel.mostrarProcesso(dados.get(pid)!, r.regime ?? null));
     fluxo?.focarEtapa(r.etapa ?? null);
   } else if (r.aba === "mapa") {
-    mapa?.selecionar(null);
-    if (camadaAvisos) painel.mostrarAvisos();
-    else if (camadaOrcamento) painel.mostrarLegendaOrcamento();
-    else painel.mostrarLegenda();
+    mapa?.mostrar(r.nivel ?? null, null);
+    if (!camadaAvisos) painel.mostrarLegenda();
+    // A lista de avisos lê o grafo inteiro: chega depois.
+    else if (dados.completa) painel.mostrarAvisos();
+    else {
+      painel.mostrarCarregando();
+      carga.garantirTudo().then(
+        () => estado === r && aplicar(r),
+        () => estado === r && painel.mostrarErro(() => aplicar(estado)),
+      );
+    }
   }
   centralizarNaProxima = false;
 }
@@ -310,32 +333,18 @@ addEventListener("hashchange", () => {
 });
 
 // ---------- Mapa ----------
-function ligarGraficos(mapa: Mapa, fluxo: Fluxo) {
-  mapa.cy.on("tap", "node", (ev) => ir({ aba: "mapa", entidade: ev.target.id(), processo: estado.processo }));
-  mapa.cy.on("tap", (ev) => {
-    if (ev.target === mapa.cy) ir({ aba: "mapa", processo: estado.processo });
-  });
-  mapa.cy.on("tap", "edge.rel, edge.variacao", (ev) => ir({ aba: "mapa", entidade: ev.target.id(), processo: estado.processo }));
-  fluxo.cy.on("tap", (ev) => {
-    if (ev.target === fluxo.cy && estado.processo) ir({ aba: "processos", processo: estado.processo, regime: estado.regime });
-  });
-}
-
-// Relações: todas, e quais grupos.
+// Tipos de relação que a seleção mostra.
 const filtros = $("filtro-grupos");
 for (const [grupo, nome] of Object.entries(GRUPOS_RELACAO)) {
   const label = document.createElement("label");
-  label.innerHTML = `<input type="checkbox" checked data-grupo="${grupo}">${amostraTraco(grupo)}${nome}`;
+  label.innerHTML = `<input type="checkbox" checked data-grupo="${grupo}">${nome}`;
   filtros.append(label);
 }
 filtros.addEventListener("change", (ev) => {
   const input = ev.target as HTMLInputElement;
   mapa?.mostrarGrupo(input.dataset.grupo!, input.checked);
 });
-$<HTMLInputElement>("todas-relacoes").addEventListener("change", (ev) => {
-  mapa?.mostrarTodasRelacoes((ev.target as HTMLInputElement).checked);
-});
-// Avisos e Orçamento: a legenda da camada aparece no painel do mapa enquanto nada está selecionado.
+// Avisos: a lista aparece no painel do mapa enquanto nada está selecionado.
 function trocarCamada() {
   if (estado.aba === "mapa" && !estado.entidade) aplicar(estado);
   else ir({ aba: "mapa", processo: estado.processo });
@@ -343,11 +352,6 @@ function trocarCamada() {
 $<HTMLInputElement>("avisos").addEventListener("change", (ev) => {
   camadaAvisos = (ev.target as HTMLInputElement).checked;
   mapa?.mostrarAvisos(camadaAvisos);
-  trocarCamada();
-});
-$<HTMLInputElement>("orcamento").addEventListener("change", (ev) => {
-  camadaOrcamento = (ev.target as HTMLInputElement).checked;
-  mapa?.mostrarOrcamento(camadaOrcamento);
   trocarCamada();
 });
 

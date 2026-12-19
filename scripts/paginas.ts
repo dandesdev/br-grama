@@ -33,7 +33,12 @@ const ler = (arq: string) => {
 const textoGrafo = ler("grafo.json");
 const textoEn = ler("en.json");
 const semHora = (s: string) => s.replace(/"gerado_em":"[^"]*"/, "");
-const build = "b" + createHash("sha1").update(semHora(textoGrafo)).update(semHora(textoEn)).digest("hex").slice(0, 10);
+// O build muda com os dados e com o código que desenha as páginas e o mapa: um arquivo de página
+// com o mesmo endereço e outro conteúdo poderia vir de um cache antigo.
+const hashBuild = createHash("sha1").update(semHora(textoGrafo)).update(semHora(textoEn));
+for (const arq of [...readdirSync(join(RAIZ, "web", "src")).filter((a) => a.endsWith(".ts")).sort().map((a) => join(RAIZ, "web", "src", a)), fileURLToPath(import.meta.url)])
+  hashBuild.update(readFileSync(arq));
+const build = "b" + hashBuild.digest("hex").slice(0, 10);
 const DIR_BUILD = join(DIR, build);
 
 const pacoteEn = JSON.parse(textoEn);
@@ -47,6 +52,8 @@ type ArquivoPagina = import("../web/src/dados.ts").ArquivoPagina;
 type Registro = import("../web/src/dados.ts").Registro;
 type Nucleo = import("../web/src/dados.ts").Nucleo;
 type Grafo = import("../web/src/dados.ts").Grafo;
+type NoMapa = import("../web/src/dados.ts").NoMapa;
+type ArquivoMapa = import("../web/src/dados.ts").ArquivoMapa;
 const { Painel } = await import("../web/src/painel.ts");
 const { chavesDaBusca, TIPOS_DA_BUSCA } = await import("../web/src/busca.ts");
 
@@ -295,11 +302,51 @@ for (const est of dadosCompletos.todas("estrutura").length ? dadosCompletos.toda
 const nomesPt = Object.fromEntries(registros.map((r) => [r.id, grafo.entidades[r.id].nome_pt]).filter(([, n]) => n));
 writeFileSync(join(DIR_BUILD, idioma, "busca.json"), JSON.stringify({ unidades, nomes_pt: nomesPt }));
 
+// ---------- Mapa por níveis (D73) ----------
+// Cada nó com o que o mapa desenha; as relações entre nós; os nós com aviso. O cliente monta um
+// nível de cada vez (no máximo umas 150 caixas) e não precisa do grafo inteiro.
+const regiaoDe = grafo.regiao_de;
+const ehNoMapa = (id: string) => id in regiaoDe;
+const nosMapa: Record<string, NoMapa> = {};
+for (const id of Object.keys(regiaoDe)) {
+  const e = grafo.entidades[id];
+  const pai = (e.tipo === "cargo" ? e.orgao : e.contido_em) as string | undefined;
+  const orgao = e.tipo === "cargo" ? grafo.entidades[e.orgao as string] : e;
+  const no: NoMapa = { n: e.nome, t: e.tipo, r: regiaoDe[id] };
+  if (e.sigla) no.s = e.sigla as string;
+  if (e.tipo_orgao) no.f = e.tipo_orgao as string;
+  if (orgao?.poder) no.p = orgao.poder as string;
+  if (pai && ehNoMapa(pai)) no.pai = pai;
+  if (e.tipo === "cargo") {
+    const q = e.quantidade as number | null;
+    if (q && q > 1) no.q = q;
+    const ocup = dadosCompletos.ocupantes(id);
+    if (q === 1 && ocup.length === 1) no.o = `${ocup[0].pessoa.nome}${ocup[0].partido?.sigla ? ` (${ocup[0].partido.sigla})` : ""}`;
+  }
+  nosMapa[id] = no;
+}
+const relMapa: ArquivoMapa["rel"] = [];
+for (const r of dadosCompletos.todas("relacao"))
+  if (r.relacao !== "ocupa" && ehNoMapa(r.de as string) && ehNoMapa(r.para as string)) relMapa.push([r.id, r.de as string, r.para as string, r.relacao as string]);
+for (const v of dadosCompletos.todas("variacao")) {
+  const de = v.instancia as string | undefined;
+  if (de && ehNoMapa(de) && ehNoMapa(v.difere_de as string)) relMapa.push([v.id, de, v.difere_de as string, "variacao"]);
+}
+const avisosMapa = new Set<string>();
+for (const a of dadosCompletos.todas("aviso"))
+  for (const alvo of a.afeta as string[]) {
+    const no = dadosCompletos.noDe(alvo);
+    if (no) avisosMapa.add(no);
+  }
+const textoMapa = JSON.stringify({ nos: nosMapa, rel: relMapa, avisos: [...avisosMapa] } satisfies ArquivoMapa);
+writeFileSync(join(DIR_BUILD, idioma, "mapa.json"), textoMapa);
+const gzMapa = gzipSync(textoMapa).length;
+
 const textoNucleo = JSON.stringify(nucleo);
 writeFileSync(join(DIR, idioma === "en" ? "nucleo-en.json" : "nucleo.json"), textoNucleo);
 const gzNucleo = gzipSync(textoNucleo).length;
 console.log(
-  `paginas.ts (${idioma}): build ${build}; núcleo ${registros.length} registros, ${(gzNucleo / 1024).toFixed(1)} KB comprimido; ${arquivos.size} páginas, todas conferidas; maior ${maior.id} ${(maior.gz / 1024).toFixed(1)} KB; média ${(totalGz / arquivos.size / 1024).toFixed(1)} KB; ${unidades.length} unidades do SIORG.`,
+  `paginas.ts (${idioma}): build ${build}; núcleo ${registros.length} registros, ${(gzNucleo / 1024).toFixed(1)} KB comprimido; ${arquivos.size} páginas, todas conferidas; maior ${maior.id} ${(maior.gz / 1024).toFixed(1)} KB; média ${(totalGz / arquivos.size / 1024).toFixed(1)} KB; ${unidades.length} unidades do SIORG; mapa ${Object.keys(nosMapa).length} nós e ${relMapa.length} ligações, ${(gzMapa / 1024).toFixed(1)} KB comprimido.`,
 );
 if (linksSemPagina.size) console.log(`  ${linksSemPagina.size} links para entidades sem página (ex.: ${[...linksSemPagina].slice(0, 3).map(([a, de]) => `${a} em ${de}`).join("; ")})`);
 if (grandes.length) console.log(`  aviso: ${grandes.length} páginas passam de 40 KB comprimidos: ${grandes.slice(0, 5).join(", ")}`);

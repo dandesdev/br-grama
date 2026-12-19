@@ -3,7 +3,7 @@
 // conjuntas); os demais, na raia do seu Poder. Etapas com atores de raias diferentes vão para
 // a raia "Vários atores", no topo.
 import cytoscape, { type Core, type ElementDefinition, type StylesheetJson } from "cytoscape";
-import { Dados, type Entidade, type Etapa, type Regime } from "./dados.ts";
+import { Dados, type ArquivoMapa, type Entidade, type Etapa, type Regime } from "./dados.ts";
 import { t } from "./i18n.ts";
 
 const LARGURA_ETAPA = 190;
@@ -19,7 +19,18 @@ const cor = (v: string) => getComputedStyle(document.documentElement).getPropert
 const corDoPoder = (poder: string) =>
   ["executivo", "legislativo", "judiciario"].includes(poder) ? cor(`--${poder}`) : cor("--neutro");
 
-function raiaDe(dados: Dados, atorId: string): Raia {
+function raiaDe(dados: Dados, arq: ArquivoMapa, atorId: string): Raia {
+  // Atores que são nós do mapa: a cadeia vem de mapa.json (D73), sem precisar do grafo inteiro.
+  const no = arq.nos[atorId];
+  if (no) {
+    const cadeia: { id: string; n: string; f?: string; p?: string }[] = [];
+    for (let id: string | undefined = no.t === "cargo" ? no.pai : atorId; id && arq.nos[id] && !cadeia.some((c) => c.id === id); id = arq.nos[id].pai)
+      cadeia.push({ id, ...arq.nos[id] });
+    const poder = no.p ?? cadeia.find((o) => o.p)?.p ?? "";
+    const casa = cadeia.find((o) => o.f === "legislativo-casa") ?? cadeia.find((o) => o.f === "legislativo-parlamento");
+    if (casa) return { chave: casa.id, nome: casa.n, poder };
+    return { chave: `poder:${poder}`, nome: poder === "povo" ? t("Povo") : `${dados.nomeDe("poder", poder)}`, poder };
+  }
   const ator = dados.get(atorId);
   if (!ator) return { chave: atorId, nome: atorId, poder: "" };
   // Sobe a cadeia cargo → órgão → órgão que o contém.
@@ -134,7 +145,7 @@ export class Fluxo {
   readonly cy: Core;
   private processo: Entidade | null = null;
 
-  constructor(container: HTMLElement, private dados: Dados, aoTocarEtapa: (etapaId: string) => void) {
+  constructor(container: HTMLElement, private dados: Dados, private arq: ArquivoMapa, aoTocarEtapa: (etapaId: string) => void) {
     this.cy = cytoscape({ container, style: estilo(), minZoom: 0.15, maxZoom: 2.5, autoungrabify: true, boxSelectionEnabled: false });
     this.cy.on("tap", "node.etapa", (ev) => aoTocarEtapa(ev.target.data("etapa")));
   }
@@ -162,7 +173,7 @@ export class Fluxo {
     const VARIOS: Raia = { chave: "varios", nome: t("Vários atores"), poder: "" };
     const raias: Raia[] = [];
     const raiaDaEtapa = etapas.map((e) => {
-      const rs = [...new Map(e.atores.map((a) => raiaDe(this.dados, a)).map((r) => [r.chave, r])).values()];
+      const rs = [...new Map(e.atores.map((a) => raiaDe(this.dados, this.arq, a)).map((r) => [r.chave, r])).values()];
       const r = rs.length === 1 ? rs[0] : rs.length === 0 ? raias[raias.length - 1] ?? VARIOS : VARIOS;
       if (!raias.some((x) => x.chave === r.chave)) raias.push(r);
       return r;
@@ -197,7 +208,7 @@ export class Fluxo {
 
     etapas.forEach((e, i) => {
       const r = raiaDaEtapa[i];
-      const cores = e.atores.map((a) => raiaDe(this.dados, a).poder);
+      const cores = e.atores.map((a) => raiaDe(this.dados, this.arq, a).poder);
       const marca = e.tipo_etapa === "decisao" ? "◆ " : e.tipo_etapa === "decurso-de-prazo" ? "⏳ " : "";
       els.push({
         data: {

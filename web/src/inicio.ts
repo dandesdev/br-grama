@@ -14,7 +14,7 @@ interface Bloco {
 }
 
 // Os principais órgãos e cargos de cada parte; o resto se acha pela busca ou dentro de cada página.
-const BLOCOS: Bloco[] = [
+export const BLOCOS: Bloco[] = [
   { titulo: () => t("Povo"), classe: "povo", ids: ["org:eleitorado-nacional", "org:partidos-politicos"] },
   { titulo: () => t("Poder Legislativo"), classe: "legislativo", ids: ["org:congresso-nacional", "org:camara-dos-deputados", "org:senado-federal", "cargo:deputado-federal", "cargo:senador", "org:tcu"] },
   { titulo: () => t("Poder Executivo"), classe: "executivo", ids: ["cargo:presidente-da-republica", "cargo:vice-presidente-da-republica", "org:presidencia-da-republica", "org:poder-executivo-federal", "org:cgu", "org:banco-central", "org:agencias-reguladoras-federais", "org:empresas-estatais-federais"] },

@@ -186,6 +186,10 @@ main { flex: 1; display: flex; min-height: 0; }
 #processos-lista { flex: 1; min-height: 0; overflow: auto; }
 
 /* Barra de ferramentas do mapa (D69 b) */
+.trilha { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); padding: var(--s2) var(--s3) 0; background: var(--superficie); font-size: var(--fs-2); line-height: 1.4; }
+.trilha:empty { display: none; }
+.trilha [aria-current] { font-weight: 650; }
+.trilha .sep { color: var(--tinta-3); }
 .ferramentas { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--linha); background: var(--superficie); font-size: var(--fs-1); }
 .chave {
   display: inline-flex;

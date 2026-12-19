@@ -661,6 +661,16 @@ export class Carga {
     return this.tudo;
   }
 
+  private arquivoMapa: Promise<ArquivoMapa> | null = null;
+  /** O mapa por níveis (D73). */
+  mapa(): Promise<ArquivoMapa> {
+    this.arquivoMapa ??= buscarJson<ArquivoMapa>(`${this.base()}/${emIngles ? "en" : "pt"}/mapa.json`).catch((erro) => {
+      this.arquivoMapa = null;
+      throw erro;
+    });
+    return this.arquivoMapa;
+  }
+
   /** O que a busca só precisa depois da primeira tecla: as unidades do SIORG e, em inglês, os nomes em português. */
   extrasBusca(): Promise<ExtrasBusca> {
     this.extras ??= buscarJson<ExtrasBusca>(`${this.base()}/${emIngles ? "en" : "pt"}/busca.json`).catch(() => {
@@ -669,6 +679,32 @@ export class Carga {
     });
     return this.extras;
   }
+}
+
+/** Um nó do mapa por níveis em mapa.json (D73). */
+export interface NoMapa {
+  /** Nome, sigla, tipo e tipo de órgão. */
+  n: string;
+  s?: string;
+  t: string;
+  f?: string;
+  /** Poder, para a cor (o do órgão; num cargo, o do órgão dele). */
+  p?: string;
+  /** Nó que o contém e região do mapa. */
+  pai?: string;
+  r: string;
+  /** Cargo de uma vaga com um ocupante: "Nome (PARTIDO)". Vagas, quando passam de uma. */
+  o?: string;
+  q?: number;
+}
+
+/** Arquivo mapa.json de cada idioma (D73): o mapa por níveis sem o grafo inteiro. */
+export interface ArquivoMapa {
+  nos: Record<string, NoMapa>;
+  /** Relações entre nós: [id, de, para, relação]; as exceções (variações) levam "variacao". */
+  rel: [string, string, string, string][];
+  /** Nós com aviso. */
+  avisos: string[];
 }
 
 /** Unidade do SIORG na busca: [estrutura, código, nome, sigla, colegiada (0/1), sigla ou nome do órgão, id do órgão]. */

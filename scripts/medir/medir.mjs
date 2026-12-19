@@ -1,6 +1,6 @@
 // Mede a interface publicada por um servidor local (ex.: `npx vite preview --port 4173`).
 // Uso: node scripts/medir/medir.mjs [--url http://127.0.0.1:4173/] [--n 5] [--perfis celular,desktop]
-//        [--so carga,busca,entidade,abas,rotas] [--rotulo nome]
+//        [--so carga,busca,entidade,abas,rotas,interacao,mapa] [--rotulo nome]
 // Grava relatorio.json, resumo.md e capturas em .medicoes/<rotulo>/ (fora do git).
 //
 // Contrato com o site (ver web/src/main.ts): globalThis.brGrama aparece quando a tela inicial está
@@ -21,7 +21,7 @@ const args = Object.fromEntries(
 const URL_BASE = args.url ?? "http://127.0.0.1:4173/";
 const N = Number(args.n ?? 5);
 const PERFIS_USADOS = (args.perfis ?? "celular,desktop").split(",");
-const CENARIOS = new Set((args.so ?? "carga,busca,entidade,abas,rotas,interacao").split(","));
+const CENARIOS = new Set((args.so ?? "carga,busca,entidade,abas,rotas,interacao,mapa").split(","));
 let rotulo = args.rotulo;
 if (!rotulo) {
   try {
@@ -258,6 +258,57 @@ async function interacao() {
   );
 }
 
+/**
+ * Fase E (D73): tempo até o mapa aparecer ao abrir #/mapa (desde o início da navegação, com a rede e o
+ * processador do perfil); na primeira rodada, também a seleção, a troca de nível, o maior nível e o menor
+ * corpo de letra no zoom inicial.
+ */
+async function mapa(perfilNome) {
+  const rodadas = [];
+  let detalhes = null;
+  for (let i = 0; i < N; i++) {
+    const b = await abrir(PERFIS[perfilNome]);
+    try {
+      await b.antesDeCarregar(SONDA);
+      await b.navegar(URL_BASE + "#/mapa");
+      const ms = await b.avaliar(`(async () => {
+        for (let i = 0; i < 6000 && !globalThis.brGrama?.mapa?.cy.nodes().length; i++) await new Promise((r) => setTimeout(r, 20));
+        ${PINTOU}
+        return Math.round(performance.now());
+      })()`, 180000);
+      rodadas.push(ms);
+      if (i === 0) {
+        await b.captura(join(saida, `mapa-${perfilNome}.png`));
+        detalhes = await b.avaliar(`(async () => {
+          const P = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+          const med = (v) => v.sort((a, b) => a - b)[Math.floor((v.length - 1) / 2)];
+          const m = brGrama.mapa;
+          const tempo = async (f) => { const t0 = performance.now(); f(); await P(); return Math.round(performance.now() - t0); };
+          const selecao = [];
+          for (const id of ["cargo:presidente-da-republica", "org:stf", "org:congresso-nacional", "org:tcu", "cargo:senador"]) selecao.push(await tempo(() => m.mostrar("topo", id)));
+          const nivel = [];
+          for (const n of ["org:poder-executivo-federal", "org:presidencia-da-republica", "org:justica-estadual", "topo"]) nivel.push(await tempo(() => m.mostrar(n, null)));
+          // Todos os níveis: o maior em caixas e o menor corpo de letra (14 px vezes o zoom inicial).
+          const niveis = ["topo", ...[...m.filhos.keys()]];
+          let maior = ["", 0], menorLetra = ["", 99];
+          for (const n of niveis) {
+            m.mostrar(n, null);
+            const k = m.cy.nodes().length;
+            if (k > maior[1]) maior = [n, k];
+            const letra = 14 * m.cy.zoom();
+            if (letra < menorLetra[1]) menorLetra = [n, +letra.toFixed(1)];
+          }
+          m.mostrar("topo", null);
+          return { selecao_ms: med(selecao), nivel_ms: med(nivel), niveis: niveis.length, maior_nivel: maior, menor_letra_px: menorLetra };
+        })()`, 180000);
+      }
+    } finally {
+      await b.fechar();
+    }
+  }
+  return { perfil: perfilNome, pronto_ms: mediana(rodadas), rodadas, ...detalhes };
+}
+
 const relatorio = { rotulo, url: URL_BASE, data: new Date().toISOString(), n: N };
 if (CENARIOS.has("carga")) {
   relatorio.carga = [];
@@ -268,6 +319,10 @@ if (CENARIOS.has("entidade")) relatorio.entidade = await Promise.all(PERFIS_USAD
 if (CENARIOS.has("abas")) relatorio.abas = await Promise.all(PERFIS_USADOS.map((p) => abas(p)));
 if (CENARIOS.has("rotas")) relatorio.rotas = await rotas();
 if (CENARIOS.has("interacao")) relatorio.interacao = await interacao();
+if (CENARIOS.has("mapa")) {
+  relatorio.mapa = [];
+  for (const p of PERFIS_USADOS) relatorio.mapa.push(await mapa(p));
+}
 writeFileSync(join(saida, "relatorio.json"), JSON.stringify(relatorio, null, 2));
 
 // Resumo legível
@@ -281,6 +336,8 @@ if (relatorio.busca) {
 }
 for (const e of relatorio.entidade ?? []) l.push(`- abrir entidade (${e.perfil}): ${e.entidades.map((x) => `${x.id} ${x.ms} ms (cache ${x.ms_cache} ms)${x.achou ? "" : " (NÃO ABRIU)"}, altura ${x.altura} px`).join("; ")}`);
 for (const a of relatorio.abas ?? []) l.push(`- abas (${a.perfil}): ${a.abas.filter((x) => x.existe && !x.desabilitada).map((x) => `${x.aba} ${x.ms} ms${x.transborda ? ` (${x.transborda} elementos transbordam)` : ""}`).join("; ")}`);
+for (const m of relatorio.mapa ?? [])
+  l.push(`- mapa (${m.perfil}): pronto ${m.pronto_ms} ms (rodadas ${m.rodadas.join(", ")}); seleção ${m.selecao_ms} ms; troca de nível ${m.nivel_ms} ms; ${m.niveis} níveis, o maior ${m.maior_nivel[0]} com ${m.maior_nivel[1]} caixas; menor letra ${m.menor_letra_px[1]} px (${m.menor_letra_px[0]})`);
 if (relatorio.interacao) l.push(`- interação (desktop): ${Object.entries(relatorio.interacao).map(([k, v]) => `${k} ${v}`).join("; ")}`);
 if (relatorio.rotas) l.push(`- endereços: link compartilhado ${relatorio.rotas.link_compartilhado ? "abre" : "NÃO abre"}; Voltar ${relatorio.rotas.voltar ? "funciona" : "NÃO funciona"}${"id_inexistente" in relatorio.rotas ? `; id inexistente ${relatorio.rotas.id_inexistente ? "mostra não encontrado" : "NÃO mostra não encontrado"}; falha de rede ${relatorio.rotas.falha_de_rede ? "tem tentar de novo, que funciona" : "SEM recuperação"}` : ""}`);
 writeFileSync(join(saida, "resumo.md"), l.join("\n") + "\n");
