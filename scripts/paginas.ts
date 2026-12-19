@@ -140,24 +140,28 @@ function desenhar(dados: InstanceType<typeof Dados>, id: string): string {
   const el = elementoFalso();
   const painel = new Painel(el, dados, eventos);
   const partes: string[] = [];
+  // O conteúdo dos balões (definições e fontes) também entra na conferência.
+  const tela = () => partes.push(el.innerHTML, ...(painel as unknown as { pops: string[] }).pops);
   const e = dados.get(id);
   if (!e) return "";
   if (e.tipo === "processo") {
     const regimes = [null, ...((e.regimes as { id: string }[] | undefined) ?? []).map((r) => r.id)];
     for (const rg of regimes) {
       painel.mostrarProcesso(dados.get(id)!, rg);
-      partes.push(el.innerHTML);
+      tela();
       for (const et of e.etapas as { id: string }[]) {
         painel.mostrarEtapa(dados.get(id)!, et.id, rg);
-        partes.push(el.innerHTML);
+        tela();
       }
     }
   }
   // Toda entidade abre também pela ficha (um processo, pelo link "←" das etapas ou pela busca no mapa).
   painel.mostrar(id);
-  partes.push(el.innerHTML);
   const adiadas = (painel as unknown as { adiadas: Map<string, () => string> }).adiadas;
-  for (const f of adiadas.values()) partes.push(f());
+  // As partes adiadas criam balões: desenha todas antes de juntar o conteúdo deles.
+  const resto = [...adiadas.values()].map((f) => f());
+  tela();
+  partes.push(...resto);
   return partes.join("\n<!-- -->\n");
 }
 

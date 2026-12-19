@@ -73,6 +73,7 @@ const painel = new Painel($("painel"), dados, {
   selecionar: (id) => abrirEntidade(id, true),
   selecionarEtapa: (processo, etapaId) => ir({ aba: "processos", processo, etapa: etapaId, regime: estado.regime }),
   alternarRegime: (processo, regimeId) => ir({ aba: "processos", processo, etapa: estado.etapa, regime: regimeId ?? undefined }),
+  voltar: () => ir({ aba: estado.aba }),
 });
 const matriz = new Matriz($("matriz"), dados, (id) => ir({ aba: "matriz", entidade: id }));
 const dinheiro = new Dinheiro($("dinheiro"), dados, (id) => ir({ aba: "dinheiro", entidade: id }));
@@ -266,6 +267,10 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   // Painel (D69 d): pertence à aba. Mapa: ficha ou legenda; Processos: processo, etapa ou ficha; outras abas: só ficha.
   const comPainel = !!r.entidade || r.aba === "mapa" || vendoFluxo;
   document.body.dataset.painel = comPainel ? "sim" : "nao";
+  // Fora do Mapa (e do fluxo), a entidade abre em página inteira, com o link de volta para a aba (D71).
+  const leitura = !!r.entidade && r.aba !== "mapa" && !vendoFluxo;
+  document.body.dataset.leitura = leitura ? "sim" : "nao";
+  painel.voltarPara = leitura ? (document.querySelector<HTMLElement>(`.abas button[data-aba="${r.aba}"]`)?.textContent ?? null) : null;
   if (r.entidade) {
     const id = r.entidade;
     comPagina(id, r, () => painel.mostrar(id));
@@ -418,7 +423,7 @@ alca.addEventListener("click", () => {
 const tituloAlca = () => ($("alca-titulo").textContent = $("painel").querySelector("h2")?.textContent ?? t("Detalhes"));
 new MutationObserver(() => {
   tituloAlca();
-  if (celular.matches && folha.dataset.estado === "recolhida" && estado.entidade) estadoFolha("meia");
+  if (celular.matches && folha.dataset.estado === "recolhida" && estado.entidade && document.body.dataset.leitura !== "sim") estadoFolha("meia");
 }).observe($("painel"), { childList: true });
 
 // ---------- Tema claro/escuro: as cores dos mapas vêm das variáveis CSS ----------

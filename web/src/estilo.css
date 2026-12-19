@@ -315,7 +315,9 @@ body[data-painel="nao"] #folha { display: none; }
 .amostra.cargo { border-radius: 999px; background: var(--superficie); }
 .amostra.objeto { border: 0; border-radius: 3px 10px 10px 3px; background: color-mix(in srgb, var(--tinta-3) 25%, transparent); }
 .intro { color: var(--tinta-2); }
-.termo { text-decoration: underline dotted var(--tinta-3); text-underline-offset: 3px; cursor: help; }
+/* Termo com definição: botão com aparência de texto; o toque abre o balão (D71). */
+.termo { display: inline; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: inherit; text-decoration: underline dotted var(--tinta-3); text-underline-offset: 3px; cursor: help; }
+.termo:hover, .termo[aria-expanded="true"] { text-decoration-color: var(--tinta); }
 .quorum, .prazo { display: inline-block; margin-top: 2px; }
 .ordem { display: inline-grid; place-items: center; min-width: 24px; padding: 0 4px; border-radius: 4px; background: var(--plano); font-size: var(--fs-1); font-weight: 650; }
 .ocupante.vaga { border: 1px dashed var(--tinta-3); background: none; color: var(--tinta-2); margin-top: var(--s1); }
@@ -334,6 +336,69 @@ body[data-painel="nao"] #folha { display: none; }
 .titulares th { text-align: left; font-weight: 400; padding: 2px var(--s2) 2px 0; vertical-align: top; }
 .titulares td { padding: 2px 0; }
 .titulares .ocupante { margin: 0; }
+
+/* Páginas (D71): resumo, fontes ao lado dos fatos, índice das seções, listas curtas. */
+#painel { container-type: inline-size; }
+#painel p.detalhe { max-width: 68ch; }
+.resumo-ficha { margin: var(--s3) 0; padding: var(--s3) 0; border-top: 1px solid var(--linha); grid-template-columns: minmax(8em, max-content) minmax(0, 1fr); row-gap: var(--s2); }
+.resumo-ficha .ocupante { margin-bottom: var(--s1); }
+.resumo-ficha dd > ul { padding-left: 0; list-style: none; }
+.resumo-ficha dd > ul li + li { margin-top: var(--s1); }
+@container (max-width: 560px) {
+  .resumo-ficha { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .resumo-ficha dt { margin-top: 12px; font-size: var(--fs-1); }
+  .resumo-ficha dt:first-child { margin-top: 0; }
+}
+.chips { margin-left: 2px; }
+.chip {
+  display: inline-block;
+  max-width: min(100%, 26em);
+  margin: 2px 0 2px 4px;
+  padding: 0 8px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--plano);
+  color: var(--tinta-2);
+  font-size: var(--fs-1);
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.chip:hover, .chip[aria-expanded="true"] { border-color: var(--tinta-3); color: var(--tinta); }
+.chip-dispositivo { color: var(--tinta-3); }
+.chip:hover .chip-dispositivo, .chip[aria-expanded="true"] .chip-dispositivo { color: var(--tinta-2); }
+.balao { position: fixed; z-index: 60; max-height: 60vh; overflow: auto; padding: 12px var(--s3); background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); font-size: 15px; line-height: 1.45; }
+.balao:focus { outline: none; }
+.balao p { margin: 0 0 var(--s2); }
+.balao p:last-child { margin-bottom: 0; }
+.balao-titulo { font-weight: 650; }
+.secoes { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--s3) 0 0; }
+.secoes button { height: 32px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 999px; background: var(--superficie); font-size: var(--fs-1); cursor: pointer; }
+.secoes button:hover { background: var(--plano-2); }
+/* Seções fora da tela não se desenham até chegar perto (o Presidente tem 129 relações). */
+.secao { scroll-margin-top: var(--s2); content-visibility: auto; contain-intrinsic-size: auto 600px; }
+/* Dentro das relações, cada grupo também (a seção do Presidente passa de 5.000 px no celular). */
+.grupo-rel { content-visibility: auto; contain-intrinsic-size: auto 400px; }
+#painel h4 { margin: var(--s3) 0 var(--s2); font-size: var(--fs-1); font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tinta-2); }
+.verbo { margin: 0 0 12px; }
+#painel .verbo-titulo { margin: 0 0 var(--s1); font-weight: 600; }
+.verbo-titulo .n { margin-left: 2px; color: var(--tinta-2); font-weight: 400; font-size: var(--fs-1); }
+#painel .verbo .relacoes { padding-left: 12px; border-left: 2px solid var(--linha); }
+#painel .relacoes li { margin-bottom: var(--s1); }
+.ver-mais { margin: 0 0 var(--s2); padding: var(--s1) 0; border: 0; background: none; color: var(--tinta); font-size: var(--fs-1); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.verbo .ver-mais { margin-left: 14px; }
+#painel .marcadores { padding-left: var(--s3); list-style: disc; }
+
+/* Página inteira (D71): fora do Mapa, a entidade ocupa a área das abas, numa coluna de leitura. */
+body[data-leitura="sim"] main { flex-direction: column; }
+body[data-leitura="sim"] .palco { flex: none; }
+body[data-leitura="sim"] .palco > .aba { display: none; }
+body[data-leitura="sim"] #painel { flex: 1; min-height: 0; width: auto; border-left: 0; padding: var(--s4) max(var(--s4), calc((100% - 760px) / 2)) var(--s5); }
+body[data-leitura="sim"] #painel h2 { font-size: var(--fs-4); line-height: 1.2; }
+body[data-leitura="sim"] .resumo { font-size: 19px; }
 
 /* Estrutura interna do SIORG (D62) */
 .arvore ul { list-style: none; margin: 2px 0; padding-left: 14px; font-size: var(--fs-1); }
@@ -500,4 +565,13 @@ body[data-painel="nao"] #folha { display: none; }
   #folha[data-estado="recolhida"] #painel { visibility: hidden; }
   #folha:not([data-estado="recolhida"]) #alca-titulo { display: none; }
   #painel { flex: 1; width: auto; min-height: 0; padding: 0 var(--s3) var(--s4); border-left: 0; }
+}
+/* Celular, página inteira (D71): sem folha; a página ocupa a tela abaixo das abas. */
+@media (max-width: 760px) {
+  body[data-leitura="sim"] .palco { padding-bottom: 0; }
+  body[data-leitura="sim"] #folha { position: static; flex: 1; min-height: 0; height: auto; border: 0; border-radius: 0; box-shadow: none; transition: none; }
+  body[data-leitura="sim"] #alca { display: none; }
+  body[data-leitura="sim"] #folha #painel { visibility: visible; padding: var(--s3) var(--s3) 96px; }
+  body[data-leitura="sim"] #painel h2 { font-size: var(--fs-3); }
+  body[data-leitura="sim"] .resumo { font-size: 17px; }
 }

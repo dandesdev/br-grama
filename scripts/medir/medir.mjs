@@ -160,6 +160,11 @@ async function entidade(perfilNome) {
       res.push({ id, ...r });
       await b.captura(join(saida, `entidade-${perfilNome}-${id.replace(/[:]/g, "_")}.png`));
     }
+    // Segunda vez, com o arquivo da página já baixado (fase C: ≤ 300 ms no celular).
+    for (const x of res) {
+      await b.avaliar(`location.hash = "#/"; new Promise((r) => setTimeout(r, 300))`);
+      x.ms_cache = (await b.avaliar(ABRIR(x.id), 120000)).ms;
+    }
     return { perfil: perfilNome, entidades: res };
   });
 }
@@ -176,7 +181,7 @@ async function abas(perfilNome) {
         ${PINTOU}
         const ms = Math.round(performance.now() - t0);
         const larg = document.documentElement.clientWidth;
-        const transborda = [...document.querySelectorAll("body *")].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().right > larg + 1 && !e.closest(".abas, [data-rola]")).length;
+        const transborda = [...document.querySelectorAll("body *")].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().right > larg + 1 && !e.closest(".abas, [data-rola], .chip")).length;
         return { existe: true, ms, transborda };
       })()`);
       res.push({ aba, ...r });
@@ -274,7 +279,7 @@ if (relatorio.busca) {
   l.push(`- busca: ${ok}/${relatorio.busca.length} casos certos; tempo mediano ${mediana(relatorio.busca.map((r) => r.ms))} ms`);
   for (const r of relatorio.busca.filter((r) => !r.passou)) l.push(`  - "${r.q}" (${r.lang}): esperado ${r.esperado}, posição ${r.posicao ?? "fora"}; vieram ${r.primeiros.join(", ")}`);
 }
-for (const e of relatorio.entidade ?? []) l.push(`- abrir entidade (${e.perfil}): ${e.entidades.map((x) => `${x.id} ${x.ms} ms${x.achou ? "" : " (NÃO ABRIU)"}, altura ${x.altura} px`).join("; ")}`);
+for (const e of relatorio.entidade ?? []) l.push(`- abrir entidade (${e.perfil}): ${e.entidades.map((x) => `${x.id} ${x.ms} ms (cache ${x.ms_cache} ms)${x.achou ? "" : " (NÃO ABRIU)"}, altura ${x.altura} px`).join("; ")}`);
 for (const a of relatorio.abas ?? []) l.push(`- abas (${a.perfil}): ${a.abas.filter((x) => x.existe && !x.desabilitada).map((x) => `${x.aba} ${x.ms} ms${x.transborda ? ` (${x.transborda} elementos transbordam)` : ""}`).join("; ")}`);
 if (relatorio.interacao) l.push(`- interação (desktop): ${Object.entries(relatorio.interacao).map(([k, v]) => `${k} ${v}`).join("; ")}`);
 if (relatorio.rotas) l.push(`- endereços: link compartilhado ${relatorio.rotas.link_compartilhado ? "abre" : "NÃO abre"}; Voltar ${relatorio.rotas.voltar ? "funciona" : "NÃO funciona"}${"id_inexistente" in relatorio.rotas ? `; id inexistente ${relatorio.rotas.id_inexistente ? "mostra não encontrado" : "NÃO mostra não encontrado"}; falha de rede ${relatorio.rotas.falha_de_rede ? "tem tentar de novo, que funciona" : "SEM recuperação"}` : ""}`);
