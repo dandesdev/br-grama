@@ -15,6 +15,7 @@ const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const celular = matchMedia("(max-width: 760px)");
 
 // Textos fixos de index.html no idioma escolhido (D66) e o botão que troca de idioma.
 traduzirHtml();
@@ -51,7 +52,7 @@ function carregarGraficos(): Promise<void> {
   graficos = Promise.all([import("./graficos.ts"), carga.garantirTudo()]).then(([m]) => {
     for (const el of esperas) el.remove();
     mapa = new m.Mapa($("mapa"), dados);
-    fluxo = new m.Fluxo($("fluxo"), dados, (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime }));
+    fluxo = new m.Fluxo($("fluxo"), dados, (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime, raias: estado.raias }));
     ligarGraficos(mapa, fluxo);
     // Mostra de novo a rota atual, agora com o mapa e o fluxo: processo, seleção, camadas e enquadramento.
     processoNoMapa = undefined;
@@ -71,9 +72,11 @@ function carregarGraficos(): Promise<void> {
 const inicio = new Inicio($("inicio"), dados);
 const painel = new Painel($("painel"), dados, {
   selecionar: (id) => abrirEntidade(id, true),
-  selecionarEtapa: (processo, etapaId) => ir({ aba: "processos", processo, etapa: etapaId, regime: estado.regime }),
-  alternarRegime: (processo, regimeId) => ir({ aba: "processos", processo, etapa: estado.etapa, regime: regimeId ?? undefined }),
-  voltar: () => ir({ aba: estado.aba }),
+  selecionarEtapa: (processo, etapaId) => ir({ aba: "processos", processo, etapa: etapaId, regime: estado.regime, raias: estado.raias }),
+  alternarRegime: (processo, regimeId) => ir({ aba: "processos", processo, etapa: estado.etapa, regime: regimeId ?? undefined, raias: estado.raias }),
+  // Da ficha aberta a partir de um processo, volta ao processo; do processo ou de outra ficha, à aba.
+  voltar: () => ir({ aba: estado.aba, processo: estado.aba === "processos" && estado.entidade ? estado.processo : undefined, raias: estado.raias }),
+  verRaias: () => ir({ ...estado, raias: true }),
 });
 const matriz = new Matriz($("matriz"), dados, (id) => ir({ aba: "matriz", entidade: id }));
 const dinheiro = new Dinheiro($("dinheiro"), dados, (id) => ir({ aba: "dinheiro", entidade: id }));
@@ -96,6 +99,8 @@ interface Rota {
   processo?: string;
   etapa?: string;
   regime?: string;
+  /** No celular, o processo em raias em vez da lista de etapas (D72). */
+  raias?: boolean;
 }
 const SLUG: Record<Aba, string> = { inicio: "inicio", mapa: "mapa", processos: "processos", matriz: "competencias", dinheiro: "dinheiro", calendario: "calendario", sobre: "sobre" };
 const ABA_DO_SLUG = Object.fromEntries(Object.entries(SLUG).map(([a, s]) => [s, a as Aba])) as Record<string, Aba>;
@@ -112,6 +117,7 @@ function formatar(r: Rota): string {
     if (r.etapa && r.processo) params.set("etapa", r.etapa);
   }
   if (r.regime && r.processo) params.set("r", r.regime);
+  if (r.raias && r.processo) params.set("v", "raias");
   const q = params.toString().replace(/%3A/gi, ":");
   return `#/${caminho}${q ? `?${q}` : ""}`;
 }
@@ -137,6 +143,7 @@ function ler(hash: string): Rota {
   rota.processo ??= params.get("p") ?? undefined;
   rota.etapa ??= params.get("etapa") ?? undefined;
   rota.regime = params.get("r") ?? undefined;
+  if (params.get("v") === "raias") rota.raias = true;
   // Uma entidade que não está no núcleo (aviso, relação, exceção) só se confere quando o arquivo dela chega (D70).
   if (rota.processo && dados.get(rota.processo)?.tipo !== "processo") rota.processo = rota.etapa = undefined;
   return rota;
@@ -238,8 +245,10 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   estado = r;
   const processo = r.processo ? dados.get(r.processo)! : null;
   const vendoFluxo = r.aba === "processos" && !!processo;
+  // No celular, o processo abre como lista de etapas, sem o grafo nem o Cytoscape; as raias ficam a um toque (D72).
+  const soLista = vendoFluxo && celular.matches && !r.raias;
   // O mapa e o fluxo chegam depois; ao chegar, carregarGraficos() chama aplicar de novo.
-  if (!mapa && (r.aba === "mapa" || vendoFluxo)) void carregarGraficos();
+  if (!mapa && (r.aba === "mapa" || (vendoFluxo && !soLista))) void carregarGraficos();
 
   // Processo: estações no mapa e raias na aba Processos.
   if (processo) $("processo-titulo").textContent = processo.nome;
@@ -268,9 +277,11 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   const comPainel = !!r.entidade || r.aba === "mapa" || vendoFluxo;
   document.body.dataset.painel = comPainel ? "sim" : "nao";
   // Fora do Mapa (e do fluxo), a entidade abre em página inteira, com o link de volta para a aba (D71).
-  const leitura = !!r.entidade && r.aba !== "mapa" && !vendoFluxo;
+  const leitura = (!!r.entidade && r.aba !== "mapa" && !vendoFluxo) || soLista;
   document.body.dataset.leitura = leitura ? "sim" : "nao";
   painel.voltarPara = leitura ? (document.querySelector<HTMLElement>(`.abas button[data-aba="${r.aba}"]`)?.textContent ?? null) : null;
+  painel.soLista = soLista;
+  $<HTMLAnchorElement>("ver-lista").href = formatar({ ...r, raias: undefined });
   if (r.entidade) {
     const id = r.entidade;
     comPagina(id, r, () => painel.mostrar(id));
@@ -407,7 +418,6 @@ busca.addEventListener("keydown", (ev) => {
 busca.addEventListener("blur", () => setTimeout(fecharBusca, 150));
 
 // ---------- Celular (D65): painel como folha que sobe da base ----------
-const celular = matchMedia("(max-width: 760px)");
 type EstadoFolha = "recolhida" | "meia" | "cheia";
 const folha = $("folha");
 const alca = $<HTMLButtonElement>("alca");
@@ -433,6 +443,9 @@ $("tema").addEventListener("click", () => {
   mapa?.reaplicarEstilo();
   fluxo?.reaplicarEstilo();
 });
+
+// Ao cruzar a largura do celular (girar a tela, redimensionar), o processo troca entre lista e raias.
+celular.addEventListener("change", () => aplicar(estado));
 
 // Primeira tela: o que está no endereço (link compartilhado, centrado no mapa) ou o mapa.
 centralizarNaProxima = true;

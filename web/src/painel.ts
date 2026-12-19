@@ -52,6 +52,8 @@ interface Eventos {
   alternarRegime: (processoId: string, regimeId: string | null) => void;
   /** O link "← <aba>" no alto da página inteira. */
   voltar?: () => void;
+  /** No celular, troca a lista de etapas pelas raias (D72). */
+  verRaias?: () => void;
 }
 
 interface Secao {
@@ -141,15 +143,18 @@ export class Painel {
   private tentar: (() => void) | null = null;
   /** Na página inteira, o nome da aba para onde o link "←" volta; no painel ao lado do mapa, null. */
   voltarPara: string | null = null;
+  /** O processo aparece só como lista de etapas (celular, D72): a página oferece as raias. */
+  soLista = false;
 
   constructor(private el: HTMLElement, private dados: Dados, private eventos: Eventos) {
     el.addEventListener("click", (ev) => {
-      const alvo = (ev.target as HTMLElement).closest<HTMLElement>("[data-pop],[data-id],[data-mais],[data-ver-mais],[data-secao],[data-voltar],[data-etapa],[data-regime],[data-tentar]");
+      const alvo = (ev.target as HTMLElement).closest<HTMLElement>("[data-pop],[data-id],[data-mais],[data-ver-mais],[data-secao],[data-voltar],[data-raias],[data-etapa],[data-regime],[data-tentar]");
       if (!alvo) return;
       const d = alvo.dataset;
       if (d.pop !== undefined) return this.balao.abrir(alvo, this.pops[Number(d.pop)] ?? "");
       if (d.tentar !== undefined) return this.tentar?.();
       if (d.voltar !== undefined) return this.eventos.voltar?.();
+      if (d.raias !== undefined) return this.eventos.verRaias?.();
       if (d.secao) return el.querySelector(`#${CSS.escape(d.secao)}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
       if (d.verMais) {
         // O resto da lista entra no lugar do botão; o foco vai para o primeiro item novo.
@@ -695,12 +700,42 @@ export class Painel {
     return cargos.size ? `<h3>${t("Cargos em disputa")}</h3><ul>${[...cargos].map((c) => `<li>${this.link(c)}</li>`).join("")}</ul>` : "";
   }
 
+  /**
+   * Etapas em lista (D72): a ação, quem age, o efeito do regime escolhido e, quando a etapa se
+   * divide, cada saída com a condição dela; as etapas finais levam a etiqueta "Fim". Assim os
+   * caminhos alternativos aparecem sem as raias, que não cabem na tela do celular.
+   */
+  private etapas(p: Entidade, regime: Regime | undefined): string {
+    const etapas = p.etapas as Etapa[];
+    const numero = new Map(etapas.map((e, j) => [e.id, j + 1]));
+    const curta = (texto: string) => (texto.length > 70 ? `${texto.slice(0, 70).replace(/\s+\S*$/, "")}…` : texto);
+    return `<ol class="etapas">${etapas
+      .map((et, i) => {
+        const efeito = regime?.efeitos.find((ef) => ef.etapa === et.id);
+        const divide = et.seguintes.length > 1 || et.seguintes.some((x) => x.quando);
+        const saidas = divide
+          ? `<ul class="saidas">${et.seguintes
+              .map((x) => {
+                const alvo = etapas.find((e) => e.id === x.para);
+                return `<li>${x.quando ? `<span class="quando">${esc(x.quando)}</span> ` : ""}<button class="link" data-etapa="${esc(x.para)}" data-processo="${esc(p.id)}">→ ${numero.get(x.para)}. ${esc(curta(alvo?.acao ?? x.para))}</button></li>`;
+              })
+              .join("")}</ul>`
+          : "";
+        const fim = et.seguintes.length ? "" : ` <span class="etiqueta">${t("Fim")}</span>`;
+        return `<li><span class="n">${i + 1}</span><div><button class="etapa-acao" data-etapa="${esc(et.id)}" data-processo="${esc(p.id)}">${esc(et.acao)}</button>${fim}${
+          et.atores.length ? `<div class="atores">${et.atores.map((a) => this.nomeCurto(a)).join(", ")}</div>` : ""
+        }${efeito ? `<div class="efeito">⏱ ${esc(regime!.nome)}: ${esc(efeito.prazo?.texto ?? efeito.nota ?? "")}</div>` : ""}${saidas}</div></li>`;
+      })
+      .join("")}</ol>`;
+  }
+
   mostrarProcesso(p: Entidade, regimeAtivo: string | null = null) {
     this.novaTela();
-    const etapas = p.etapas as Etapa[];
     const regimes = (p.regimes as Regime[] | undefined) ?? [];
+    const regime = regimes.find((r) => r.id === regimeAtivo);
     const resumo = [p.produz ? this.fato(t("Produz"), this.link(p.produz as string)) : "", this.baseLegal(p)].join("");
-    this.el.innerHTML = `
+    const voltar = this.voltarPara ? `<button class="link voltar" data-voltar>← ${esc(this.voltarPara)}</button>` : "";
+    this.el.innerHTML = `${voltar}
       ${this.etiquetas(p)}
       <h2>${esc(p.nome)}</h2>
       <p class="resumo">${esc(p.resumo)}</p>${avisoIdioma()}
@@ -712,10 +747,9 @@ export class Painel {
           ${regimeAtivo === r.id ? `<p class="dispositivo">${esc(r.resumo)}. ${esc(r.detalhes ?? "")}</p>` : ""}`)
         .join("")}` : ""}
       <h3>${t("Etapas")}</h3>
-      <p class="intro">${t("Clique numa etapa, aqui ou no fluxo, para ver quem age, o prazo e a base legal.")}</p>
-      <ol class="etapas">${etapas
-        .map((et, i) => `<li data-etapa="${esc(et.id)}" data-processo="${esc(p.id)}"><span class="n">${i + 1}</span><div>${esc(et.acao)}<div class="atores">${et.atores.map((a) => this.nomeCurto(a)).join(", ")}</div></div></li>`)
-        .join("")}</ol>
+      <p class="intro">${this.soLista ? t("Toque numa etapa para ver quem age, o prazo e a base legal.") : t("Clique numa etapa, aqui ou no fluxo, para ver quem age, o prazo e a base legal.")}</p>
+      ${this.soLista ? `<button class="botao-texto ver-raias" data-raias>${t("Ver em raias")}</button>` : ""}
+      ${this.etapas(p, regime)}
       ${this.rodape(p)}`;
     this.el.scrollTop = 0;
   }

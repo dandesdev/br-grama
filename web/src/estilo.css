@@ -306,8 +306,27 @@ body[data-painel="nao"] #folha { display: none; }
 .dispositivo { color: var(--tinta-2); font-size: var(--fs-1); }
 .aviso { display: flex; gap: var(--s2); padding: 12px; margin: var(--s2) 0; border-radius: var(--raio); border: 1px solid var(--alerta); background: var(--alerta-fundo); font-size: var(--fs-1); }
 .aviso .icone { color: var(--alerta); font-weight: 700; }
-.etapas li { display: grid; grid-template-columns: 28px 1fr; gap: var(--s2); padding: var(--s2) 6px; border-radius: var(--raio); cursor: pointer; }
-.etapas li:hover, .etapas li.ativa { background: var(--plano); }
+/* Etapas em lista (D72): a ação é o botão que abre a etapa; as saídas condicionais ficam abaixo. */
+.etapas { margin: var(--s2) 0; padding: 0; list-style: none; }
+.etapas > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--s2); padding: var(--s2) 6px; border-radius: var(--raio); }
+.etapas > li:hover { background: var(--plano); }
+/* A ação inteira sublinhada pesava na leitura: só o "›" indica que abre, e o sublinhado vem no hover. */
+.etapa-acao { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: inherit; text-align: left; cursor: pointer; }
+.etapa-acao::after { content: " ›"; color: var(--tinta-3); }
+.etapa-acao:hover { text-decoration: underline; text-underline-offset: 3px; }
+#painel .saidas { margin: var(--s1) 0 0; padding-left: 12px; border-left: 2px solid var(--linha); font-size: var(--fs-1); }
+#painel .saidas li { margin: 0 0 var(--s1); }
+.saidas .quando { display: block; color: var(--tinta-2); }
+.etapas .efeito { margin-top: 2px; font-size: var(--fs-1); color: var(--alerta); }
+.ver-raias { margin: 0 0 var(--s2); }
+/* Aba Processos: filtro por Poder e quem age em cada processo (D72). */
+.filtros-poder { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 var(--s2); }
+.chip-filtro { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 999px; background: var(--superficie); font-size: var(--fs-1); cursor: pointer; }
+.chip-filtro:hover { background: var(--plano-2); }
+.chip-filtro[aria-pressed="true"] { background: var(--plano-2); border-color: var(--tinta-3); font-weight: 650; }
+.ponto-poder { width: 8px; height: 8px; border-radius: 50%; }
+.cartao .quem-age { margin-top: auto; padding-top: var(--s1); font-size: var(--fs-1); color: var(--tinta-3); }
+.leitura h3 .sub { font-weight: 400; color: var(--tinta-2); font-size: var(--fs-2); margin-left: 4px; }
 .etapas .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--destaque); color: var(--superficie); font-size: var(--fs-1); font-weight: 650; }
 .etapas .atores, .etapas .ramos { font-size: var(--fs-1); color: var(--tinta-2); }
 .legenda-item { display: flex; align-items: center; gap: var(--s2); margin: 6px 0; }
@@ -395,7 +414,7 @@ body[data-painel="nao"] #folha { display: none; }
 /* Página inteira (D71): fora do Mapa, a entidade ocupa a área das abas, numa coluna de leitura. */
 body[data-leitura="sim"] main { flex-direction: column; }
 body[data-leitura="sim"] .palco { flex: none; }
-body[data-leitura="sim"] .palco > .aba { display: none; }
+body[data-leitura="sim"] .palco > .aba { display: none !important; }
 body[data-leitura="sim"] #painel { flex: 1; min-height: 0; width: auto; border-left: 0; padding: var(--s4) max(var(--s4), calc((100% - 760px) / 2)) var(--s5); }
 body[data-leitura="sim"] #painel h2 { font-size: var(--fs-4); line-height: 1.2; }
 body[data-leitura="sim"] .resumo { font-size: 19px; }

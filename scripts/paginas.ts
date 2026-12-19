@@ -70,6 +70,31 @@ for (const tipo of TIPOS_DA_BUSCA)
   }
 const chaves = chavesDaBusca(dadosCompletos);
 for (const r of registros) r.b = chaves[r.id];
+
+/**
+ * Poderes que agem num processo (D72), o principal primeiro: o de mais etapas; no empate, a ordem
+ * de PODERES. O ator sobe de cargo para órgão e de órgão para quem o contém até achar o Poder; um
+ * ente federativo conta como "ente". A aba Processos agrupa e filtra por isto sem o grafo inteiro.
+ */
+const PODERES = ["legislativo", "executivo", "judiciario", "funcoes-essenciais-a-justica", "povo", "ente", "nao-estatal"];
+function poderDoAtor(id: string): string | null {
+  const ator = grafo.entidades[id];
+  if (!ator) return null;
+  if (ator.tipo === "ente") return "ente";
+  const vistos = new Set<string>();
+  for (let x: Entidade | undefined = ator.tipo === "cargo" ? grafo.entidades[ator.orgao as string] : ator; x && !vistos.has(x.id); x = grafo.entidades[x.contido_em as string]) {
+    vistos.add(x.id);
+    if (x.poder) return x.poder as string;
+  }
+  return null;
+}
+for (const r of registros) {
+  if (r.tipo !== "processo") continue;
+  const etapas = (grafo.entidades[r.id].etapas as { atores: string[] }[] | undefined) ?? [];
+  const n = new Map<string, number>();
+  for (const et of etapas) for (const p of new Set(et.atores.map(poderDoAtor).filter((x): x is string => !!x))) n.set(p, (n.get(p) ?? 0) + 1);
+  r.poderes = [...n.keys()].sort((a, b) => n.get(b)! - n.get(a)! || PODERES.indexOf(a) - PODERES.indexOf(b));
+}
 const nucleo: Nucleo = { build, ...geral, registros };
 const porId = new Map(registros.map((r) => [r.id, r as Record<string, unknown>]));
 

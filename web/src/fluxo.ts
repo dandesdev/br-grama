@@ -236,7 +236,8 @@ export class Fluxo {
     const cy = this.cy;
     cy.resize();
     cy.fit(undefined, 20);
-    const ZOOM_LEITURA = 0.75;
+    // Zoom 1: os rótulos das etapas ficam em 11,5 px (a 0,75 eram 8,6 px, ilegíveis; D72).
+    const ZOOM_LEITURA = 1;
     if (cy.zoom() < ZOOM_LEITURA) {
       cy.zoom(ZOOM_LEITURA);
       cy.pan({ x: 16 + LARGURA_ROTULO * ZOOM_LEITURA, y: 16 });
