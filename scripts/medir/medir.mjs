@@ -5,7 +5,7 @@
 //
 // Contrato com o site (ver web/src/main.ts): globalThis.brGrama aparece quando a tela inicial está
 // usável; brGrama.dados.get(id) devolve a entidade; brGrama.abrir(id), se existir, abre a página
-// da entidade (senão o script toca o nó no mapa). A busca é #busca com resultados em
+// da entidade (senão o script mostra o nó no organograma). A busca é #busca com resultados em
 // #busca-resultados li[data-id]; as abas são botões [data-aba].
 import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -146,7 +146,7 @@ const ABRIR = (id) => `(async () => {
   const nome = brGrama.dados.get(id).nome;
   const achou = () => [...document.querySelectorAll("h1, h2")].some((h) => h.offsetParent !== null && h.textContent.trim().startsWith(nome));
   const t0 = performance.now();
-  if (brGrama.abrir) brGrama.abrir(id); else brGrama.mapa.cy.getElementById(id).emit("tap");
+  if (brGrama.abrir) brGrama.abrir(id); else brGrama.mapa.mostrar(null, id, true);
   for (let i = 0; i < 1500 && !achou(); i++) await new Promise((r) => setTimeout(r, 20));
   ${PINTOU}
   return { ms: Math.round(performance.now() - t0), achou: achou(), altura: Math.max(...[...document.querySelectorAll("#painel, #pagina, main")].map((e) => e.scrollHeight)) };
@@ -259,9 +259,9 @@ async function interacao() {
 }
 
 /**
- * Fase E (D73): tempo até o mapa aparecer ao abrir #/mapa (desde o início da navegação, com a rede e o
- * processador do perfil); na primeira rodada, também a seleção, a troca de nível, o maior nível e o menor
- * corpo de letra no zoom inicial.
+ * Organograma (D74, D75): tempo até a árvore aparecer ao abrir #/mapa (desde o início da navegação, com a
+ * rede e o processador do perfil); na primeira rodada, também o tempo de mostrar uma seleção funda, de abrir
+ * um ramo e de trocar a entidade das relações, a maior lista de irmãos e o menor corpo de letra.
  */
 async function mapa(perfilNome) {
   const rodadas = [];
@@ -272,7 +272,7 @@ async function mapa(perfilNome) {
       await b.antesDeCarregar(SONDA);
       await b.navegar(URL_BASE + "#/mapa");
       const ms = await b.avaliar(`(async () => {
-        for (let i = 0; i < 6000 && !globalThis.brGrama?.mapa?.cy.nodes().length; i++) await new Promise((r) => setTimeout(r, 20));
+        for (let i = 0; i < 6000 && !globalThis.brGrama?.mapa?.contar(); i++) await new Promise((r) => setTimeout(r, 20));
         ${PINTOU}
         return Math.round(performance.now());
       })()`, 180000);
@@ -282,24 +282,28 @@ async function mapa(perfilNome) {
         detalhes = await b.avaliar(`(async () => {
           const P = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
           const med = (v) => v.sort((a, b) => a - b)[Math.floor((v.length - 1) / 2)];
-          const m = brGrama.mapa;
+          const m = brGrama.mapa, rel = brGrama.relacoes;
           const tempo = async (f) => { const t0 = performance.now(); f(); await P(); return Math.round(performance.now() - t0); };
+          const ids = ["cargo:presidente-da-republica", "org:stf", "org:congresso-nacional", "org:tcu", "cargo:senador"];
           const selecao = [];
-          for (const id of ["cargo:presidente-da-republica", "org:stf", "org:congresso-nacional", "org:tcu", "cargo:senador"]) selecao.push(await tempo(() => m.mostrar("topo", id)));
-          const nivel = [];
-          for (const n of ["org:poder-executivo-federal", "org:presidencia-da-republica", "org:justica-estadual", "topo"]) nivel.push(await tempo(() => m.mostrar(n, null)));
-          // Todos os níveis: o maior em caixas e o menor corpo de letra (14 px vezes o zoom inicial).
-          const niveis = ["topo", ...[...m.filhos.keys()]];
-          let maior = ["", 0], menorLetra = ["", 99];
-          for (const n of niveis) {
-            m.mostrar(n, null);
-            const k = m.cy.nodes().length;
-            if (k > maior[1]) maior = [n, k];
-            const letra = 14 * m.cy.zoom();
-            if (letra < menorLetra[1]) menorLetra = [n, +letra.toFixed(1)];
+          for (const id of ids) selecao.push(await tempo(() => m.mostrar(null, id, true)));
+          // Com os cinco caminhos abertos: quantas caixas há na tela e o menor corpo de letra entre elas.
+          const caixas = m.contar();
+          const letras = [...document.querySelectorAll("#mapa .nome, #mapa .sub, #mapa .n")].map((e) => parseFloat(getComputedStyle(e).fontSize));
+          m.recolher();
+          await P();
+          const abrir = [];
+          for (let k = 0; k < 5; k++) {
+            const botao = document.querySelectorAll("#mapa .filhos > .ramo > .no [data-abrir]")[k];
+            if (botao) abrir.push(await tempo(() => botao.click()));
           }
-          m.mostrar("topo", null);
-          return { selecao_ms: med(selecao), nivel_ms: med(nivel), niveis: niveis.length, maior_nivel: maior, menor_letra_px: menorLetra };
+          const relacoes = [];
+          for (const id of ids) relacoes.push(await tempo(() => rel.mostrar(id)));
+          // A maior lista de irmãos depois de agrupar (o que um ramo mostra de uma vez, antes do "Ver mais").
+          let maior = ["", 0];
+          for (const id of ["topo", ...m.filhos.keys()]) { const k = m.itens(id).length; if (k > maior[1]) maior = [id, k]; }
+          m.recolher();
+          return { selecao_ms: med(selecao), abrir_ms: med(abrir), relacoes_ms: med(relacoes), caixas, cartoes: rel.contar().cartoes, maior_lista: maior, menor_letra_px: Math.min(...letras) };
         })()`, 180000);
       }
     } finally {
@@ -337,7 +341,7 @@ if (relatorio.busca) {
 for (const e of relatorio.entidade ?? []) l.push(`- abrir entidade (${e.perfil}): ${e.entidades.map((x) => `${x.id} ${x.ms} ms (cache ${x.ms_cache} ms)${x.achou ? "" : " (NÃO ABRIU)"}, altura ${x.altura} px`).join("; ")}`);
 for (const a of relatorio.abas ?? []) l.push(`- abas (${a.perfil}): ${a.abas.filter((x) => x.existe && !x.desabilitada).map((x) => `${x.aba} ${x.ms} ms${x.transborda ? ` (${x.transborda} elementos transbordam)` : ""}`).join("; ")}`);
 for (const m of relatorio.mapa ?? [])
-  l.push(`- mapa (${m.perfil}): pronto ${m.pronto_ms} ms (rodadas ${m.rodadas.join(", ")}); seleção ${m.selecao_ms} ms; troca de nível ${m.nivel_ms} ms; ${m.niveis} níveis, o maior ${m.maior_nivel[0]} com ${m.maior_nivel[1]} caixas; menor letra ${m.menor_letra_px[1]} px (${m.menor_letra_px[0]})`);
+  l.push(`- organograma (${m.perfil}): pronto ${m.pronto_ms} ms (rodadas ${m.rodadas.join(", ")}); seleção funda ${m.selecao_ms} ms; abrir um ramo ${m.abrir_ms} ms; trocar a entidade das relações ${m.relacoes_ms} ms; ${m.caixas} caixas com cinco caminhos abertos; maior lista de irmãos ${m.maior_lista[1]} (${m.maior_lista[0]}); menor letra ${m.menor_letra_px} px`);
 if (relatorio.interacao) l.push(`- interação (desktop): ${Object.entries(relatorio.interacao).map(([k, v]) => `${k} ${v}`).join("; ")}`);
 if (relatorio.rotas) l.push(`- endereços: link compartilhado ${relatorio.rotas.link_compartilhado ? "abre" : "NÃO abre"}; Voltar ${relatorio.rotas.voltar ? "funciona" : "NÃO funciona"}${"id_inexistente" in relatorio.rotas ? `; id inexistente ${relatorio.rotas.id_inexistente ? "mostra não encontrado" : "NÃO mostra não encontrado"}; falha de rede ${relatorio.rotas.falha_de_rede ? "tem tentar de novo, que funciona" : "SEM recuperação"}` : ""}`);
 writeFileSync(join(saida, "resumo.md"), l.join("\n") + "\n");

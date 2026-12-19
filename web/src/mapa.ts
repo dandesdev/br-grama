@@ -1,13 +1,12 @@
-// Mapa por níveis (D73). O Cytoscape só guarda um nível de cada vez: o topo (as partes do Estado com
-// os mesmos órgãos e cargos do Início), uma região ou o que um órgão contém. Tocar numa caixa que
-// contém outras entra nela; o caminho no alto volta. A seleção mostra as relações diretas: as que
-// saem do nível vão para uma caixa externa, a parte do Estado onde está a outra ponta, com a contagem.
-// Os dados vêm de mapa.json, não do grafo inteiro.
-import cytoscape, { type Core, type ElementDefinition, type StylesheetJson } from "cytoscape";
-import { Dados, type ArquivoMapa, type Entidade, type Etapa, type NoMapa } from "./dados.ts";
+// Organograma recolhível (D74). Uma árvore em HTML: começa com o Estado e as suas partes, e cada
+// ramo abre no lugar quando o leitor pede. No desktop os níveis vão da esquerda para a direita,
+// ligados por fios; no celular, a mesma lista fica recuada (o CSS troca a disposição). Listas
+// grandes não aparecem inteiras: os irmãos se juntam por tipo ("Autarquia · 29") e, dentro de um
+// tipo, vêm os primeiros e um "Ver mais". Os dados vêm de mapa.json, não do grafo inteiro.
+import { Dados, numero, type ArquivoMapa, type Entidade, type Etapa, type NoMapa } from "./dados.ts";
 import { t } from "./i18n.ts";
 
-/** O nível de cima; os outros são o id de um nó que contém outros ou "regiao:<nome>". */
+/** A raiz de costume; as outras são "regiao:<nome>" ou o id de um nó que contém outros. */
 export const TOPO = "topo";
 
 const REGIOES = ["povo", "legislativo", "executivo", "judiciario", "funcoes", "entes", "objetos"];
@@ -17,125 +16,43 @@ const NOME_REGIAO: Record<string, () => string> = {
   executivo: () => t("Poder Executivo"),
   judiciario: () => t("Poder Judiciário"),
   funcoes: () => t("Funções essenciais e outros"),
-  entes: () => t("Estados e municípios: estrutura típica e exceções"),
+  entes: () => t("Estados e municípios"),
   objetos: () => t("Objetos de competência"),
 };
+/** Uma linha sobre as partes que não têm órgãos em destaque para mostrar de prévia. */
+const SOBRE_REGIAO: Record<string, () => string> = {
+  entes: () => t("Estrutura típica e exceções"),
+  objetos: () => t("Atos, leis e contas sobre os quais os órgãos agem"),
+};
 
-// Caixas e grade. No zoom inicial (≥ 0,85) o texto de 14 px fica com 12 px ou mais (meta da fase E: 11).
-const ALTURA = 64;
-const VAO_X = 24;
-const VAO_Y = 20;
-const MARGEM = 40;
-const ZOOM_LEITURA = 0.85;
-const LARGURA_MIN = 160;
-const LARGURA_MAX = 220;
-/** Caixas externas de uma seleção (mudança 17 do plano): no máximo 12, e o resto em "outros". */
-const MAX_EXTERNAS = 12;
-const LARGURA_EXTERNA = 200;
-/** Com mais arestas que isto, os nomes das relações saem do mapa (ficam no painel): sobrepostos, não se liam. */
-const MAX_ROTULOS = 10;
-/** A partir desta largura (px), as caixas externas ficam numa coluna à direita, reservada; abaixo dela, embaixo do nível. */
-const LARGURA_COLUNA_EXTERNA = 700;
+/** Quantos filhos aparecem de uma vez; acima disso os irmãos se agrupam por tipo ou ficam atrás de "Ver mais". */
+const LIMITE = 12;
+/** Um tipo só vira grupo com pelo menos este número de irmãos. */
+const MINIMO_DO_GRUPO = 3;
 
-const cor = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const corDoPoder = (poder: string | undefined) =>
-  poder === "executivo" || poder === "legislativo" || poder === "judiciario" ? cor(`--${poder}`) : cor("--neutro");
+const esc = (s: unknown) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** Classe de cor de um Poder: só os três Poderes têm cor própria (D23). */
+export const classeDoPoder = (poder: string | undefined) => (poder === "executivo" || poder === "legislativo" || poder === "judiciario" ? `p-${poder}` : "p-neutro");
+
+/** Forma da marca de um nó: órgão, cargo, tribunal ou objeto (D23: forma = tipo). */
+export const formaDoNo = (no: NoMapa) => (no.t === "cargo" ? "m-cargo" : no.t === "objeto" ? "m-objeto" : no.f === "judiciario-tribunal" || no.f === "tribunal-de-contas" ? "m-tribunal" : "m-orgao");
 
 interface Eventos {
-  /** Toque numa caixa: abre a entidade (ou nada) no nível dado; nível nulo é o de costume (o topo, ou o da entidade). */
-  ir: (entidade: string | null, nivel: string | null) => void;
+  /** Abre a entidade (ou nenhuma) com a árvore a partir de uma raiz; raiz nula é a de costume. */
+  ir: (entidade: string | null, raiz: string | null) => void;
 }
 
-type Rel = ArquivoMapa["rel"][number];
-
-function estilo(): StylesheetJson {
-  const tinta = cor("--tinta");
-  const tinta2 = cor("--tinta-2");
-  const tinta3 = cor("--tinta-3");
-  const superficie = cor("--superficie");
-  const plano = cor("--plano");
-  const destaque = cor("--destaque");
-  const alerta = cor("--alerta");
-  const fonte = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-  return [
-    {
-      selector: "node",
-      style: {
-        label: "data(rotulo)",
-        "font-family": fonte,
-        "font-size": 14,
-        color: tinta,
-        "text-wrap": "wrap",
-        "text-max-width": "data(texto)",
-        "text-valign": "center",
-        "text-halign": "center",
-        shape: "round-rectangle",
-        width: "data(w)",
-        height: "data(h)",
-        "background-color": superficie,
-        "border-width": 2,
-        "border-color": "data(cor)",
-      },
-    },
-    { selector: "node.cargo", style: { "corner-radius": "999" } },
-    { selector: "node.judiciario-tribunal, node.tribunal-de-contas", style: { shape: "cut-rectangle" } },
-    { selector: "node.objeto", style: { shape: "round-tag", "border-width": 0, "background-color": tinta3, "background-opacity": 0.18, "font-style": "italic" } },
-    // Caixa que contém outras: fundo leve da cor do Poder; o "▸ N" do rótulo diz que dá para entrar.
-    { selector: "node.tem-filhos", style: { "background-color": "data(cor)", "background-opacity": 0.1, "font-weight": 600 } },
-    { selector: "node.ver-tudo", style: { "border-style": "dashed", "border-color": tinta3, "font-weight": 600, color: tinta2 } },
-    // O quadro do nível (o órgão aberto ou a região) e as partes do topo.
-    {
-      selector: "node.quadro",
-      style: {
-        shape: "round-rectangle",
-        "text-valign": "top",
-        "text-halign": "center",
-        "text-margin-y": -8,
-        "font-size": 18,
-        "font-weight": 650,
-        "text-max-width": "900px",
-        "background-color": "data(cor)",
-        "background-opacity": 0.04,
-        "border-width": 1.5,
-        padding: "24px",
-      },
-    },
-    { selector: "node.externo", style: { "border-style": "dashed", "background-color": plano, color: tinta2 } },
-    {
-      selector: "edge",
-      style: {
-        width: 1.5,
-        "line-color": tinta3,
-        "target-arrow-color": tinta3,
-        "target-arrow-shape": "triangle",
-        "curve-style": "bezier",
-        "arrow-scale": 0.9,
-        label: "data(verbo)",
-        "font-family": fonte,
-        "font-size": 12,
-        color: tinta,
-        "text-background-color": superficie,
-        "text-background-opacity": 1,
-        "text-background-padding": "2px",
-        // Rótulos na horizontal (plano, E2): inclinados, ficavam difíceis de ler.
-        "text-rotation": "none",
-      },
-    },
-    { selector: "edge.externa", style: { "line-style": "dashed" } },
-    { selector: "edge.sem-rotulo", style: { label: "" } },
-    { selector: "node.vizinho", style: { "border-width": 3 } },
-    { selector: "node:selected", style: { "border-width": 4, "border-color": destaque } },
-    { selector: "node.quadro:selected", style: { "border-width": 3 } },
-    { selector: ".apagado", style: { opacity: 0.25 } },
-    { selector: "node.com-aviso", style: { "border-color": alerta, "border-width": 3.5 } },
-    { selector: "node.estacao", style: { "border-color": destaque, "border-width": 3, opacity: 1 } },
-    { selector: "node.estacao-ativa", style: { "border-width": 6 } },
-  ];
+interface Grupo {
+  nome: string;
+  membros: string[];
+  pai: string;
 }
 
 /** Números de etapa em faixas ("1, 7–10, 12"); com muitas faixas, só quantas etapas são. */
 function listaDeEtapas(numeros: number[]): string {
-  const ord = [...numeros].sort((a, b) => a - b);
+  const ord = [...new Set(numeros)].sort((a, b) => a - b);
   const faixas: string[] = [];
   for (let i = 0; i < ord.length; ) {
     let j = i;
@@ -143,55 +60,70 @@ function listaDeEtapas(numeros: number[]): string {
     faixas.push(j > i ? `${ord[i]}–${ord[j]}` : String(ord[i]));
     i = j + 1;
   }
-  return faixas.length > 4 ? t("{n} etapas", { n: ord.length }) : faixas.join(", ");
+  return faixas.length > 4 ? t("{n} etapas", { n: ord.length }) : t("etapa {lista}", { lista: faixas.join(", ") });
 }
 
 export class Mapa {
-  readonly cy: Core;
-  /** Nível mostrado agora e a largura com que a grade dele foi montada. */
-  nivel = "";
-  private larguraDoNivel = 0;
+  /** Raiz mostrada agora. */
+  raiz = TOPO;
   private filhos = new Map<string, string[]>();
-  private relacoesDe = new Map<string, Rel[]>();
-  private topo = new Set<string>();
+  private grau = new Map<string, number>();
+  private destaque = new Map<string, number>();
+  private previa = new Map<string, string[]>();
+  /** Região que é um só órgão com outros dentro (ex.: Poder Judiciário): o nó da região é esse órgão. */
+  private orgaoDaRegiao = new Map<string, string>();
+  private regiaoDoOrgao = new Map<string, string>();
+  private grupos = new Map<string, Grupo>();
+  private listas = new Map<string, string[]>();
+  private dentro = new Map<string, number>();
+  private abertos = new Set<string>([TOPO]);
+  private completos = new Set<string>();
   private avisos: Set<string>;
   private comAvisos = false;
-  private gruposOcultos = new Set<string>();
   private processo: Entidade | null = null;
+  private etapasDoAtor = new Map<string, number[]>();
+  private atoresDaEtapa = new Set<string>();
   private selecionado: string | null = null;
 
   constructor(
-    container: HTMLElement,
+    private el: HTMLElement,
     private trilha: HTMLElement,
     private dados: Dados,
     private arq: ArquivoMapa,
     private eventos: Eventos,
-    /** Os blocos do Início: os órgãos e cargos que aparecem no topo (vêm de main.ts, que já tem o Início). */
+    /** Os blocos do Início: os órgãos e cargos que vêm primeiro entre os irmãos e na prévia de cada parte. */
     blocos: { ids: string[] }[],
   ) {
     for (const [id, no] of Object.entries(arq.nos)) {
       const pai = no.pai ?? `regiao:${no.r}`;
       this.filhos.set(pai, [...(this.filhos.get(pai) ?? []), id]);
     }
-    for (const r of arq.rel)
-      for (const ponta of [r[1], r[2]]) this.relacoesDe.set(ponta, [...(this.relacoesDe.get(ponta) ?? []), r]);
-    for (const b of blocos) for (const id of b.ids) if (arq.nos[id]) this.topo.add(id);
+    for (const r of arq.rel) for (const ponta of [r[1], r[2]]) this.grau.set(ponta, (this.grau.get(ponta) ?? 0) + 1);
+    let ordem = 0;
+    for (const b of blocos)
+      for (const id of b.ids) {
+        const no = arq.nos[id];
+        if (!no) continue;
+        this.destaque.set(id, ordem++);
+        this.previa.set(no.r, [...(this.previa.get(no.r) ?? []), id]);
+      }
+    for (const regiao of REGIOES) {
+      const raizes = this.filhos.get(`regiao:${regiao}`) ?? [];
+      if (raizes.length === 1 && this.filhos.get(raizes[0])?.length) {
+        this.orgaoDaRegiao.set(regiao, raizes[0]);
+        this.regiaoDoOrgao.set(raizes[0], `regiao:${regiao}`);
+      }
+    }
     this.avisos = new Set(arq.avisos);
-    this.cy = cytoscape({ container, style: estilo(), minZoom: 0.2, maxZoom: 2.5, autoungrabify: true, boxSelectionEnabled: false });
-    this.cy.on("tap", "node", (ev) => this.tocar(ev.target.id()));
-    // Ao mudar bastante de largura (girar o celular, abrir a aba), a grade se refaz.
-    let espera = 0;
-    this.cy.on("resize", () => {
-      clearTimeout(espera);
-      espera = window.setTimeout(() => {
-        if (!this.nivel || !this.cy.width() || Math.abs(this.cy.width() - this.larguraDoNivel) < 40) return;
-        const [nivel, selecionado] = [this.nivel, this.selecionado];
-        this.nivel = "";
-        this.mostrar(nivel, selecionado);
-      }, 150);
-    });
-    this.cy.on("tap", (ev) => {
-      if (ev.target === this.cy) this.ir(null, this.nivel);
+    el.dataset.rola = "";
+    el.addEventListener("click", (ev) => this.clicar(ev));
+    el.addEventListener("keydown", (ev) => this.teclar(ev));
+    trilha.addEventListener("click", (ev) => {
+      const alvo = (ev.target as HTMLElement).closest<HTMLElement>("[data-raiz]");
+      if (!alvo) return;
+      ev.preventDefault();
+      const raiz = alvo.dataset.raiz!;
+      this.eventos.ir(this.selecionado && this.caminho(this.selecionado).includes(raiz) ? this.selecionado : null, raiz === TOPO ? null : raiz);
     });
   }
 
@@ -201,418 +133,385 @@ export class Mapa {
     return id in this.arq.nos;
   }
 
-  private nomeDoNivel(nivel: string): string {
-    if (nivel === TOPO) return t("Estado brasileiro");
-    if (nivel.startsWith("regiao:")) return NOME_REGIAO[nivel.slice(7)]?.() ?? nivel;
-    const no = this.arq.nos[nivel];
-    return no ? (no.s && no.n.length > 40 ? no.s : no.n) : nivel;
+  /** O nó da árvore que mostra uma entidade: ela mesma ou, se ela é o órgão único de uma região, a região. */
+  private noDaArvore(id: string): string {
+    return this.regiaoDoOrgao.get(id) ?? id;
   }
 
-  /** O nível onde um nó aparece: o dele, se ele contém outros; senão, o de quem o contém. */
-  nivelDe(id: string): string {
-    const no = this.arq.nos[id];
-    if (!no) return TOPO;
-    if (this.filhos.get(id)?.length) return id;
-    return no.pai ?? this.nivelDaRegiao(no.r);
+  /** A entidade que um nó da árvore abre, se abre alguma. */
+  private entidadeDe(id: string): string | null {
+    if (id.startsWith("regiao:")) return this.orgaoDaRegiao.get(id.slice(7)) ?? null;
+    return id in this.arq.nos ? id : null;
   }
 
-  /** Uma região com uma só raiz que contém outras (ex.: Poder Judiciário) abre direto nessa raiz. */
-  private nivelDaRegiao(regiao: string): string {
-    const raizes = this.filhos.get(`regiao:${regiao}`) ?? [];
-    return raizes.length === 1 && this.filhos.get(raizes[0])?.length ? raizes[0] : `regiao:${regiao}`;
-  }
-
-  /** Caminho do topo até o nível: [topo, região, ..., nível]. */
-  private caminho(nivel: string): string[] {
-    if (nivel === TOPO) return [TOPO];
-    if (nivel.startsWith("regiao:")) return [TOPO, nivel];
-    const acima: string[] = [];
-    for (let id: string | undefined = nivel; id; id = this.arq.nos[id]?.pai) acima.unshift(id);
-    const regiao = `regiao:${this.arq.nos[nivel]?.r}`;
-    // A região só entra no caminho quando tem nível próprio (não abre direto na raiz).
-    return this.nivelDaRegiao(this.arq.nos[nivel]?.r) === regiao ? [TOPO, regiao, ...acima] : [TOPO, ...acima];
-  }
-
-  /**
-   * A caixa que representa um nó que não está à vista: o primeiro dos seus ancestrais que está no
-   * nível; senão, o primeiro que está no topo; senão, a região dele.
-   */
-  private representante(id: string): string {
-    for (let x: string | undefined = id; x; x = this.arq.nos[x]?.pai) {
-      const el = this.cy.getElementById(x);
-      if (el.nonempty() && !el.hasClass("quadro")) return x;
+  /** Filhos reais de um nó da árvore, sem agrupar. */
+  private reais(id: string): string[] {
+    if (id === TOPO) return REGIOES.filter((r) => this.filhos.get(`regiao:${r}`)?.length).map((r) => `regiao:${r}`);
+    const grupo = this.grupos.get(id);
+    if (grupo) return grupo.membros;
+    if (id.startsWith("regiao:")) {
+      const orgao = this.orgaoDaRegiao.get(id.slice(7));
+      return this.filhos.get(orgao ?? id) ?? [];
     }
-    for (let x: string | undefined = id; x; x = this.arq.nos[x]?.pai) if (this.topo.has(x)) return x;
-    return `regiao:${this.arq.nos[id]?.r}`;
+    return this.filhos.get(id) ?? [];
   }
 
-  // ---------- Desenho de um nível ----------
-
-  private rotulo(id: string, no: NoMapa): string {
-    let nome = no.n;
-    if (no.q && no.q > 1) nome += ` × ${no.q}`;
-    if (no.o) nome += `\n${no.o}`;
-    const n = this.filhos.get(id)?.length;
-    if (n) nome += `\n▸ ${t("{n} dentro", { n })}`;
-    return `${this.avisos.has(id) && this.comAvisos ? "⚠ " : ""}${nome}`;
+  /** Quantos órgãos, cargos e objetos há abaixo de um nó, em qualquer profundidade. */
+  private quantosDentro(id: string): number {
+    let n = this.dentro.get(id);
+    if (n === undefined) {
+      n = 0;
+      for (const f of this.reais(id)) n += (f in this.arq.nos ? 1 : 0) + this.quantosDentro(f);
+      this.dentro.set(id, n);
+    }
+    return n;
   }
 
-  /** Altura de uma caixa para o rótulo caber: linhas estimadas pela largura, com uma de folga para o número das etapas. */
-  private altura(id: string, w: number): number {
-    const porLinha = Math.max(8, Math.floor((w - 16) / (14 * 0.5)));
-    const linhas = this.rotulo(id, this.arq.nos[id]).split("\n").reduce((s, l) => s + Math.max(1, Math.ceil(l.length / porLinha)), 0);
-    return Math.max(ALTURA, (linhas + 1) * 17 + 12);
-  }
-
-  private caixa(id: string, x: number, y: number, w: number, pai?: string, h = ALTURA): ElementDefinition {
-    const no = this.arq.nos[id];
-    return {
-      group: "nodes",
-      data: { id, parent: pai, rotulo: this.rotulo(id, no), base: this.rotulo(id, no), cor: corDoPoder(no.p), w, h, texto: `${w - 16}px` },
-      position: { x, y },
-      classes: [no.t, no.f ?? "", this.filhos.get(id)?.length ? "tem-filhos" : "", this.comAvisos && this.avisos.has(id) ? "com-aviso" : ""].join(" "),
-    };
-  }
-
-  private get colunaExterna(): boolean {
-    return this.cy.width() >= LARGURA_COLUNA_EXTERNA;
-  }
-
-  /**
-   * Quantas colunas cabem e a largura de cada caixa, no zoom de leitura; extra é o que cada coluna tem
-   * além da caixa (a margem do quadro). Em tela larga, sobra à direita a coluna das caixas externas.
-   */
-  private grade(n: number, extra = 0, reservar = true): { colunas: number; w: number } {
-    let largura = Math.max(320, this.cy.width()) / ZOOM_LEITURA - 2 * MARGEM;
-    if (reservar && this.colunaExterna) largura -= LARGURA_EXTERNA + 80;
-    const colunas = Math.max(1, Math.min(n, Math.floor((largura + VAO_X) / (LARGURA_MIN + extra + VAO_X)), 6));
-    const w = Math.min(LARGURA_MAX, Math.floor((largura - VAO_X * (colunas - 1)) / colunas) - extra);
-    return { colunas, w: Math.max(LARGURA_MIN, w) };
-  }
-
-  /** Ordem dentro de um nível: quem contém outros, depois órgãos, cargos e objetos; por nome. */
-  private ordenar(ids: string[]): string[] {
-    const peso = (id: string) => {
+  /** Tipo de um nó, para juntar irmãos: a esfera (só entre os entes), o tipo de órgão ou de objeto, ou "cargo". */
+  private especies(pai: string): ((id: string) => [string, string])[] {
+    const porTipo = (id: string): [string, string] => {
       const no = this.arq.nos[id];
-      return this.filhos.get(id)?.length ? 0 : no.t === "orgao" || no.t === "ente" ? 1 : no.t === "cargo" ? 2 : 3;
+      if (no.t === "cargo") return ["cargo", t("Cargo")];
+      if (no.t === "objeto") return [`o:${no.f ?? ""}`, no.f ? this.dados.nomeDe("tipo_objeto", no.f) : t("Objeto de competência")];
+      return [`f:${no.f ?? ""}`, no.f ? this.dados.nomeDe("tipo_orgao", no.f) : t("Órgão")];
     };
-    return [...ids].sort((a, b) => peso(a) - peso(b) || this.arq.nos[a].n.localeCompare(this.arq.nos[b].n));
+    if (pai !== "regiao:entes") return [porTipo];
+    return [
+      (id) => {
+        const e = this.arq.nos[id].e;
+        return [`e:${e ?? ""}`, e ? this.dados.nomeDe("esfera", e) : t("Outros")];
+      },
+      porTipo,
+    ];
   }
 
-  private elementos(nivel: string): ElementDefinition[] {
-    const els: ElementDefinition[] = [];
-    if (nivel === TOPO) {
-      // As partes do Estado lado a lado, cada uma com os órgãos e cargos do Início e um "Ver tudo".
-      // Cada parte é um quadro com 24 px de margem de cada lado, e mais 24 entre quadros.
-      // No topo não há caixas externas: toda ponta cai numa caixa ou numa parte à vista.
-      const { colunas, w } = this.grade(REGIOES.length, 72, false);
-      let coluna = 0;
-      let yLinha = 0;
-      let alturaLinha = 0;
-      for (const regiao of REGIOES) {
-        const ids = [...this.topo].filter((id) => this.arq.nos[id].r === regiao);
-        const total = Object.values(this.arq.nos).filter((no) => no.r === regiao).length;
-        if (!total) continue;
-        const quadro = `regiao:${regiao}`;
-        els.push({ group: "nodes", data: { id: quadro, rotulo: NOME_REGIAO[regiao](), cor: corDoPoder(regiao), w, h: ALTURA, texto: `${w}px` }, classes: "quadro" });
-        const x = MARGEM + coluna * (w + VAO_X + 72) + w / 2;
-        let topo = yLinha + 40 - ALTURA / 2;
-        for (const id of ids) {
-          const h = this.altura(id, w);
-          els.push(this.caixa(id, x, topo + h / 2, w, quadro, h));
-          topo += h + VAO_Y;
-        }
-        // "Ver tudo" só quando a parte tem mais do que o topo já mostra.
-        if (total > ids.length) {
-          els.push({
-            group: "nodes",
-            data: { id: `vertudo:${regiao}`, parent: quadro, rotulo: t("Ver tudo ({n})", { n: total }), cor: corDoPoder(regiao), w, h: ALTURA, texto: `${w - 16}px`, nivel: this.nivelDaRegiao(regiao) },
-            position: { x, y: topo + ALTURA / 2 },
-            classes: "ver-tudo",
-          });
-          topo += ALTURA + VAO_Y;
-        }
-        alturaLinha = Math.max(alturaLinha, topo - yLinha + 100);
-        if (++coluna >= colunas) {
-          coluna = 0;
-          yLinha += alturaLinha;
-          alturaLinha = 0;
-        }
-      }
-      return els;
-    }
-    // Um órgão aberto ou uma região: o quadro e o que ele contém, em grade.
-    const ids = this.ordenar(this.filhos.get(nivel) ?? []);
-    const no = this.arq.nos[nivel];
-    const quadro = nivel;
-    els.push({
-      group: "nodes",
-      data: { id: quadro, rotulo: this.nomeDoNivel(nivel), base: this.nomeDoNivel(nivel), cor: corDoPoder(no?.p ?? nivel.slice(7)), w: 100, h: ALTURA, texto: "900px" },
-      classes: `quadro ${no ? `${no.t} ${no.f ?? ""}` : ""}`,
+  /** Ordem entre irmãos: os do Início na ordem de lá, depois os cargos (os de mais relações antes), depois por nome. */
+  private ordenar(ids: string[]): string[] {
+    const chave = (id: string) => {
+      const no = this.arq.nos[id];
+      return [this.destaque.get(id) ?? 1e6, no.t === "cargo" ? 0 : 1, no.t === "cargo" ? -(this.grau.get(id) ?? 0) : 0] as const;
+    };
+    return [...ids].sort((a, b) => {
+      const [ka, kb] = [chave(a), chave(b)];
+      return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || this.arq.nos[a].n.localeCompare(this.arq.nos[b].n);
     });
-    // Linha a linha: todas as caixas de uma linha com a altura da mais alta.
-    const { colunas, w } = this.grade(ids.length);
-    let topo = 40 - ALTURA / 2;
-    for (let i = 0; i < ids.length; i += colunas) {
-      const linha = ids.slice(i, i + colunas);
-      const h = Math.max(...linha.map((id) => this.altura(id, w)));
-      linha.forEach((id, j) => els.push(this.caixa(id, MARGEM + j * (w + VAO_X) + w / 2, topo + h / 2, w, quadro, h)));
-      topo += h + VAO_Y;
-    }
-    return els;
   }
 
-  /** Mostra um nível (se mudou) e a seleção nele. Sem nível, o da seleção, ou o topo. */
-  mostrar(nivelPedido: string | null, selecionado: string | null, centralizar = false) {
-    const cy = this.cy;
-    let nivel = nivelPedido ?? (selecionado ? this.nivelDe(selecionado) : TOPO);
-    if (nivel !== TOPO && !nivel.startsWith("regiao:") && !this.filhos.get(nivel)?.length) nivel = TOPO;
-    if (nivel !== this.nivel) {
-      cy.resize(); // a grade depende da largura (o mapa pode ter sido criado escondido, em outra aba)
-      this.larguraDoNivel = cy.width();
-      this.nivel = nivel;
-      this.selecionado = null;
-      cy.batch(() => {
-        cy.elements().remove();
-        cy.add(this.elementos(nivel));
-      });
-      this.desenharTrilha();
-      this.enquadrar();
-      this.marcarProcesso();
+  /** Junta irmãos por tipo quando passam do limite; devolve os que ficam soltos e, depois, os grupos. */
+  private agrupar(pai: string, ids: string[], especies: ((id: string) => [string, string])[]): string[] {
+    const [especie, ...resto] = especies;
+    if (!especie || ids.length <= LIMITE) return this.ordenar(ids);
+    // Os órgãos e cargos do Início ficam sempre à vista, fora dos grupos: são os que mais se procura.
+    const soltos = ids.filter((id) => this.destaque.has(id));
+    const baldes = new Map<string, { nome: string; membros: string[] }>();
+    for (const id of ids) {
+      if (this.destaque.has(id)) continue;
+      const [chave, nome] = especie(id);
+      if (!baldes.has(chave)) baldes.set(chave, { nome, membros: [] });
+      baldes.get(chave)!.membros.push(id);
     }
-    this.selecionar(selecionado, centralizar);
+    // Todos do mesmo tipo: tenta o critério seguinte; sem outro, a lista fica como está (com "Ver mais").
+    if (baldes.size === 1 && !soltos.length) return this.agrupar(pai, ids, resto);
+    const grupos: string[] = [];
+    for (const [chave, b] of [...baldes].sort((a, b) => b[1].membros.length - a[1].membros.length || a[1].nome.localeCompare(b[1].nome))) {
+      if (b.membros.length < MINIMO_DO_GRUPO) {
+        soltos.push(...b.membros);
+        continue;
+      }
+      const id = `grupo:${pai.replace(/^grupo:/, "")}|${chave}`;
+      this.grupos.set(id, { nome: b.nome, membros: b.membros, pai });
+      this.listas.set(id, this.agrupar(id, b.membros, resto));
+      grupos.push(id);
+    }
+    return [...this.ordenar(soltos), ...grupos];
   }
 
-  /** O quadro inteiro se couber legível; senão, o canto de cima, no zoom de leitura. */
-  private enquadrar() {
-    const cy = this.cy;
-    cy.resize();
-    // Em tela larga, a área inclui a coluna reservada às caixas externas de uma seleção.
-    const bb = { ...cy.elements().boundingBox() };
-    if (this.nivel !== TOPO && this.colunaExterna) bb.x2 += LARGURA_EXTERNA + 80;
-    const [w, h] = [bb.x2 - bb.x1, bb.y2 - bb.y1];
-    const zoom = Math.min(1.2, (cy.width() - 48) / w, (cy.height() - 48) / h);
-    if (zoom < ZOOM_LEITURA) {
-      cy.zoom(ZOOM_LEITURA);
-      cy.pan({ x: 16 - bb.x1 * ZOOM_LEITURA, y: 16 - bb.y1 * ZOOM_LEITURA });
-    } else {
-      cy.zoom(zoom);
-      cy.pan({ x: (cy.width() - w * zoom) / 2 - bb.x1 * zoom, y: (cy.height() - h * zoom) / 2 - bb.y1 * zoom });
+  /** O que aparece abaixo de um nó aberto: filhos e grupos de filhos, na ordem da tela. */
+  private itens(id: string): string[] {
+    let lista = this.listas.get(id);
+    if (!lista) {
+      lista = id === TOPO ? this.reais(id) : this.agrupar(id, this.reais(id), this.especies(id));
+      this.listas.set(id, lista);
+    }
+    return lista;
+  }
+
+  /** Caminho de nós da árvore, do topo até a entidade (sem os grupos). */
+  private caminho(id: string): string[] {
+    id = this.noDaArvore(id);
+    if (id === TOPO) return [TOPO];
+    if (id.startsWith("regiao:")) return [TOPO, id];
+    const no = this.arq.nos[id];
+    if (!no) return [TOPO];
+    const acima: string[] = [];
+    for (let x: string | undefined = id; x && !this.regiaoDoOrgao.has(x); x = this.arq.nos[x]?.pai) acima.unshift(x);
+    return [TOPO, `regiao:${no.r}`, ...acima];
+  }
+
+  /** Abre os ramos (e os grupos, e o "Ver mais") no caminho até uma entidade. */
+  private revelar(id: string) {
+    const passos = this.caminho(id);
+    for (let i = 0; i < passos.length - 1; i++) {
+      let pai = passos[i];
+      const alvo = passos[i + 1];
+      for (;;) {
+        this.abertos.add(pai);
+        const lista = this.itens(pai);
+        const k = lista.indexOf(alvo);
+        if (k >= 0) {
+          if (k >= LIMITE) this.completos.add(pai);
+          break;
+        }
+        const g = lista.findIndex((x) => this.contem(x, alvo));
+        if (g < 0) break;
+        if (g >= LIMITE) this.completos.add(pai);
+        pai = lista[g];
+      }
     }
   }
 
+  /** Um grupo de dentro reparte os membros do de fora: basta olhar os membros. */
+  private contem(grupo: string, alvo: string): boolean {
+    return !!this.grupos.get(grupo)?.membros.includes(alvo);
+  }
+
+  private nomeDe(id: string): string {
+    if (id === TOPO) return t("Estado brasileiro");
+    if (id.startsWith("regiao:")) return NOME_REGIAO[id.slice(7)]?.() ?? id;
+    return this.grupos.get(id)?.nome ?? this.arq.nos[id]?.n ?? id;
+  }
+
+  /** Todos os nós reais abaixo de um nó da árvore (para somar avisos e etapas de um ramo fechado). */
+  private descendentes(id: string, saida: string[] = []): string[] {
+    for (const f of this.reais(id)) {
+      if (f in this.arq.nos) saida.push(f);
+      this.descendentes(f, saida);
+    }
+    return saida;
+  }
+
+  // ---------- Desenho ----------
+
+  private poderDe(id: string): string | undefined {
+    if (id.startsWith("regiao:")) return id.slice(7);
+    const g = this.grupos.get(id);
+    if (g) return this.poderDe(g.membros[0]);
+    return this.arq.nos[id]?.p;
+  }
+
+  private ramo(id: string): string {
+    const lista = this.itens(id);
+    const aberto = this.abertos.has(id) && lista.length > 0;
+    const no = this.arq.nos[id] as NoMapa | undefined;
+    const entidade = this.entidadeDe(id);
+    const grupo = this.grupos.get(id);
+    const classes = ["no", classeDoPoder(this.poderDe(id))];
+    if (id === TOPO) classes.push("no-topo");
+    else if (id.startsWith("regiao:")) classes.push("no-regiao");
+    else if (grupo) classes.push("no-grupo");
+    // O que há dentro de um ramo fechado conta para ele: a seleção, os avisos e as etapas do processo ativo.
+    const meus = entidade ? [entidade] : [];
+    const alcance = aberto ? meus : [...meus, ...this.descendentes(id)];
+    if (entidade && entidade === this.selecionado) classes.push("sel");
+    else if (this.selecionado && alcance.includes(this.selecionado)) classes.push("tem-sel");
+    const avisos = this.comAvisos ? alcance.filter((x) => this.avisos.has(x)).length : 0;
+    const etapas = this.processo ? alcance.flatMap((x) => this.etapasDoAtor.get(x) ?? []) : [];
+    if (etapas.length) classes.push("estacao");
+    if (alcance.some((x) => this.atoresDaEtapa.has(x))) classes.push("estacao-ativa");
+
+    let sub = "";
+    if (id === TOPO) sub = t("{n} órgãos, cargos e objetos", { n: numero(this.quantosDentro(id)) });
+    else if (id.startsWith("regiao:")) {
+      const nomes = (this.previa.get(id.slice(7)) ?? []).filter((x) => x !== entidade).slice(0, 3).map((x) => this.arq.nos[x].s ?? this.arq.nos[x].n);
+      sub = nomes.join(" · ") || (SOBRE_REGIAO[id.slice(7)]?.() ?? "");
+    } else if (grupo) {
+      // Um grupo diz o que tem dentro pelos primeiros nomes.
+      const nomes = this.ordenar(grupo.membros).slice(0, 3).map((x) => this.arq.nos[x].s ?? this.arq.nos[x].n);
+      sub = nomes.join(" · ") + (grupo.membros.length > 3 ? "…" : "");
+    } else if (no?.o) sub = no.o;
+    else if (no?.q && no.q > 1) sub = t("{n} vagas", { n: numero(no.q) });
+    else if (no?.s) sub = no.s;
+    const marcas = `${avisos ? `<span class="no-aviso" title="${esc(t("Aviso: lacuna ou divergência nas fontes"))}">⚠${avisos > 1 || !entidade || !this.avisos.has(entidade) ? ` ${avisos}` : ""}</span>` : ""}${
+      etapas.length ? `<span class="no-etapas">${esc(listaDeEtapas(etapas))}</span>` : ""
+    }`;
+    const texto = `<span class="txt"><span class="nome">${esc(this.nomeDe(id))}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${marcas ? `<span class="marcas">${marcas}</span>` : ""}</span>`;
+    const marca = id === TOPO ? "" : `<span class="forma ${no ? formaDoNo(no) : grupo ? "m-grupo" : "m-orgao"}" aria-hidden="true"></span>`;
+
+    const n = id.startsWith("regiao:") || id === TOPO ? this.quantosDentro(id) : this.reais(id).length;
+    const rotuloAbrir = aberto ? t("Recolher {nome}", { nome: this.nomeDe(id) }) : t("Mostrar o que há em {nome}", { nome: this.nomeDe(id) });
+    const abrir = lista.length && id !== TOPO ? `<button type="button" class="no-abrir" data-abrir="${esc(id)}" aria-expanded="${aberto}" aria-label="${esc(rotuloAbrir)}" title="${esc(rotuloAbrir)}"><span class="n">${numero(n)}</span><span class="sinal" aria-hidden="true"></span></button>` : "";
+    // Com entidade, o nome abre a página dela e o botão ao lado abre o ramo; sem entidade (região, grupo), a caixa inteira abre o ramo.
+    const caixa = entidade
+      ? `<div class="${classes.join(" ")}"><button type="button" class="no-nome" data-sel="${esc(entidade)}" aria-current="${entidade === this.selecionado}">${marca}${texto}</button>${abrir}</div>`
+      : id === TOPO
+        ? `<div class="${classes.join(" ")}"><span class="no-nome">${texto}</span></div>`
+        : `<div class="${classes.join(" ")}"><button type="button" class="no-nome" data-abrir="${esc(id)}" aria-expanded="${aberto}">${marca}${texto}<span class="n">${numero(n)}</span><span class="sinal" aria-hidden="true"></span></button></div>`;
+    if (!aberto) return `<li class="ramo" data-no="${esc(id)}">${caixa}</li>`;
+
+    // "Ver mais" só corta listas de irmãos soltos; uma lista já agrupada por tipo aparece inteira, para nenhum tipo ficar escondido.
+    const inteiro = this.completos.has(id) || lista.length <= LIMITE + 1 || lista.some((x) => this.grupos.has(x));
+    const visiveis = inteiro ? lista : lista.slice(0, LIMITE);
+    const mais = inteiro ? "" : `<li class="ramo"><button type="button" class="no-mais" data-mais="${esc(id)}">${t("Ver mais {n}", { n: lista.length - LIMITE })}</button></li>`;
+    return `<li class="ramo aberto" data-no="${esc(id)}">${caixa}<ul class="filhos">${visiveis.map((f) => this.ramo(f)).join("")}${mais}</ul></li>`;
+  }
+
+  /** O ramo que acabou de abrir: os filhos dele entram com uma transição. */
+  private ultimoAberto: string | null = null;
+
+  private desenhar() {
+    // Redesenhar troca os botões: o foco volta para o mesmo nó.
+    const ativo = document.activeElement instanceof HTMLElement && this.el.contains(document.activeElement) ? document.activeElement : null;
+    const ramoAtivo = ativo?.closest<HTMLElement>(".ramo")?.dataset.no;
+    const eraAbrir = ativo?.classList.contains("no-abrir");
+    this.el.innerHTML = `<ul class="org${this.processo ? " com-processo" : ""}">${this.ramo(this.raiz)}</ul>`;
+    if (this.ultimoAberto) this.el.querySelector(`[data-no="${CSS.escape(this.ultimoAberto)}"] > .filhos`)?.classList.add("novo");
+    this.ultimoAberto = null;
+    this.desenharTrilha();
+    if (ramoAtivo) {
+      const caixa = this.el.querySelector<HTMLElement>(`[data-no="${CSS.escape(ramoAtivo)}"] > .no`);
+      (caixa?.querySelector<HTMLElement>(eraAbrir ? ".no-abrir" : "button") ?? caixa?.querySelector<HTMLElement>("button"))?.focus({ preventScroll: true });
+    }
+  }
+
+  /** O caminho da seleção (ou da raiz) no alto; cada passo mostra a árvore só daquela parte. */
   private desenharTrilha() {
-    const passos = this.caminho(this.nivel);
-    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-    this.trilha.innerHTML = passos
-      .map((n, i) =>
-        i === passos.length - 1
-          ? `<span aria-current="page">${esc(this.nomeDoNivel(n))}</span>`
-          : `<a class="link" href="#/mapa${n === TOPO ? "" : `?n=${encodeURIComponent(n).replace(/%3A/gi, ":")}`}">${esc(this.nomeDoNivel(n))}</a>`,
-      )
-      .join(` <span class="sep" aria-hidden="true">›</span> `);
-  }
-
-  // ---------- Toque ----------
-
-  /** Abre a rota; o nível só vai para o endereço quando não é o de costume. */
-  private ir(entidade: string | null, nivel: string) {
-    const costume = entidade ? this.nivelDe(entidade) : TOPO;
-    this.eventos.ir(entidade, nivel === costume ? null : nivel);
-  }
-
-  private tocar(id: string) {
-    const el = this.cy.getElementById(id);
-    if (id.startsWith("vertudo:")) return this.ir(null, el.data("nivel"));
-    if (el.hasClass("externo")) {
-      // Uma relação só: vai à outra ponta; várias: ao nível da parte do Estado onde elas estão.
-      const alvo = el.data("alvo") as string;
-      return alvo ? this.ir(alvo, this.nivelDe(alvo)) : this.ir(null, el.data("nivel"));
+    const alvo = this.selecionado ?? (this.raiz !== TOPO ? (this.entidadeDe(this.raiz) ?? this.raiz) : null);
+    if (!alvo) {
+      this.trilha.innerHTML = "";
+      return;
     }
-    if (id.startsWith("regiao:")) return this.ir(null, this.nivel === TOPO ? this.nivelDaRegiao(id.slice(7)) : this.nivel);
-    // Uma caixa que contém outras entra nela; as demais só se selecionam.
-    if (id !== this.nivel && this.filhos.get(id)?.length) return this.ir(id, id);
-    this.ir(id, this.nivel);
+    const passos = this.caminho(alvo);
+    const ultimo = passos[passos.length - 1];
+    const link = (id: string) => `<a class="link" href="#/mapa" data-raiz="${esc(id)}"${id === this.raiz ? ' aria-current="true"' : ""}>${esc(this.nomeDe(id))}</a>`;
+    const itens = passos.slice(0, -1).map(link);
+    itens.push(`<span class="atual">${esc(this.nomeDe(ultimo))}</span>`);
+    const soEsta = ultimo !== this.raiz && this.itens(ultimo).length ? ` <a class="link so-esta" href="#/mapa" data-raiz="${esc(ultimo)}">${t("Ver só esta parte")}</a>` : "";
+    this.trilha.innerHTML = itens.join(` <span class="sep" aria-hidden="true">›</span> `) + soEsta;
   }
 
-  // ---------- Seleção ----------
-
-  private externos: cytoscape.NodeCollection | null = null;
-
-  /**
-   * Destaca um nó e as relações diretas dele. A outra ponta, se está no nível, ganha a aresta com o
-   * nome da relação; se não está, a aresta vai para uma caixa externa (mudança 17 do plano).
-   */
-  selecionar(id: string | null, centralizar = false) {
-    const cy = this.cy;
-    this.selecionado = id;
-    cy.batch(() => {
-      this.externos?.remove();
-      this.externos = null;
-      cy.edges().remove();
-      cy.nodes(".vizinho").removeClass("vizinho");
-      cy.$(":selected").unselect();
-      if (!id) return;
-      const no = cy.getElementById(id);
-      if (no.empty()) return;
-      no.select();
-      if (this.processo) return; // com um processo aberto, o destaque é dele
-      const novos: ElementDefinition[] = [];
-      const fora = new Map<string, { rels: Rel[]; outros: Set<string> }>();
-      const verbo = (r: Rel) => (r[3] === "variacao" ? t("exceção a") : this.dados.nomeDe("relacao", r[3]));
-      for (const r of this.relacoesDe.get(id) ?? []) {
-        if (r[3] !== "variacao" && this.gruposOcultos.has(this.dados.grupoDe(r[3]))) continue;
-        const outro = r[1] === id ? r[2] : r[1];
-        const noOutro = cy.getElementById(outro);
-        if (noOutro.nonempty() && !noOutro.hasClass("quadro")) {
-          if (cy.getElementById(r[0]).empty() && !novos.some((x) => x.data.id === r[0])) novos.push({ group: "edges", data: { id: r[0], source: r[1], target: r[2], verbo: verbo(r) } });
-          continue;
-        }
-        const rep = this.representante(outro);
-        const g = fora.get(rep) ?? { rels: [], outros: new Set<string>() };
-        g.rels.push(r);
-        g.outros.add(outro);
-        fora.set(rep, g);
-      }
-      // Representantes que estão no nível (no topo, quase todos) recebem a aresta agrupada.
-      const externos = [...fora].sort((a, b) => b[1].rels.length - a[1].rels.length);
-      const caixas: [string, { rels: Rel[]; outros: Set<string> }][] = [];
-      for (const [rep, g] of externos) {
-        // No topo, uma parte do Estado está à vista: a ligação vai para o "Ver tudo" dela (ou para o quadro).
-        let alvo = rep;
-        if (this.nivel === TOPO && rep.startsWith("regiao:") && cy.getElementById(`vertudo:${rep.slice(7)}`).nonempty()) alvo = `vertudo:${rep.slice(7)}`;
-        const noAlvo = cy.getElementById(alvo);
-        if (alvo !== id && noAlvo.nonempty() && (!noAlvo.hasClass("quadro") || this.nivel === TOPO)) {
-          const sai = g.rels.some((r) => r[1] === id);
-          novos.push({
-            group: "edges",
-            data: { id: `agrupada:${rep}`, source: sai ? id : alvo, target: sai ? alvo : id, verbo: g.rels.length > 1 ? t("{n} ligações", { n: g.rels.length }) : verbo(g.rels[0]) },
-            classes: "externa",
-          });
-        } else caixas.push([rep, g]);
-      }
-      // As outras pontas fora do nível: até 12 caixas à direita do quadro; o resto em "outros".
-      const bb = cy.nodes().boundingBox();
-      const visiveis = caixas.length > MAX_EXTERNAS ? caixas.slice(0, MAX_EXTERNAS - 1) : caixas;
-      const resto = caixas.slice(visiveis.length);
-      const w = LARGURA_EXTERNA;
-      const aDireita = this.colunaExterna;
-      const lista: { chave: string; rotulo: string; alvo?: string; nivel?: string; rels: Rel[] }[] = visiveis.map(([rep, g]) => {
-        const unico = g.outros.size === 1 ? [...g.outros][0] : undefined;
-        const nome = unico ? this.arq.nos[unico].n : this.nomeDoNivel(rep);
-        return { chave: rep, rotulo: g.rels.length > 1 ? `${nome}\n${t("{n} ligações", { n: g.rels.length })}` : nome, alvo: unico, nivel: rep.startsWith("regiao:") ? this.nivelDaRegiao(rep.slice(7)) : this.nivelDe(rep), rels: g.rels };
-      });
-      if (resto.length) {
-        const n = resto.reduce((s, [, g]) => s + g.rels.length, 0);
-        lista.push({ chave: "outros", rotulo: t("Outros: {n} ligações", { n }), nivel: TOPO, rels: resto.flatMap(([, g]) => g.rels) });
-      }
-      lista.forEach((x, i) => {
-        const idExt = `externo:${x.chave}`;
-        novos.push({
-          group: "nodes",
-          data: { id: idExt, rotulo: x.rotulo, cor: cor("--tinta-3"), w, h: ALTURA, texto: `${w - 16}px`, alvo: x.alvo, nivel: x.nivel },
-          position: aDireita ? { x: bb.x2 + 80 + w / 2, y: bb.y1 + 40 + i * (ALTURA + VAO_Y) } : { x: bb.x1 + 24 + w / 2, y: bb.y2 + 60 + ALTURA / 2 + i * (ALTURA + VAO_Y) },
-          classes: "externo",
-        });
-        const sai = x.rels.some((r) => r[1] === id);
-        novos.push({ group: "edges", data: { id: `ext:${x.chave}`, source: sai ? id : idExt, target: sai ? idExt : id, verbo: x.rels.length === 1 ? verbo(x.rels[0]) : "" }, classes: "externa" });
-      });
-      const adicionados = cy.add(novos);
-      if (adicionados.edges().length > MAX_ROTULOS) adicionados.edges().addClass("sem-rotulo");
-      this.externos = adicionados.nodes();
-      adicionados.edges().connectedNodes().not(no).addClass("vizinho");
-    });
-    if (!id || !centralizar) return;
-    const no = cy.getElementById(id);
-    if (no.empty() || no.hasClass("quadro")) return;
-    // Só move se o nó não estiver à vista. No celular a folha cobre a metade de baixo.
-    const p = no.renderedPosition();
-    const alto = cy.height() < 600 && cy.width() < 760 ? cy.height() / 2 : cy.height();
-    if (p.x > 40 && p.x < cy.width() - 40 && p.y > 40 && p.y < alto - 40) return;
-    const zoom = cy.zoom();
-    const pos = no.position();
-    cy.animate({ pan: { x: cy.width() / 2 - pos.x * zoom, y: (alto / 2) - pos.y * zoom } }, { duration: 250 });
+  /** Mostra a árvore a partir de uma raiz (sem raiz, o Estado inteiro) e a seleção nela. */
+  mostrar(raizPedida: string | null, selecionado: string | null, centralizar = false) {
+    let raiz = raizPedida ? this.noDaArvore(raizPedida) : TOPO;
+    if (raiz !== TOPO && !this.itens(raiz).length) raiz = TOPO;
+    if (selecionado && !this.ehNo(selecionado)) selecionado = null;
+    if (selecionado && !this.caminho(selecionado).includes(raiz)) raiz = TOPO;
+    const mudou = raiz !== this.raiz || selecionado !== this.selecionado;
+    if (raiz !== this.raiz) {
+      this.raiz = raiz;
+      this.abertos.add(raiz);
+      this.el.scrollTo(0, 0);
+    }
+    const escondido = !!selecionado && !this.el.querySelector(`[data-sel="${CSS.escape(selecionado)}"]`);
+    this.selecionado = selecionado;
+    if (selecionado && (centralizar || escondido)) this.revelar(selecionado);
+    if (!mudou && this.el.childElementCount && !centralizar) return;
+    this.desenhar();
+    // Vinda de fora (busca, link, outra aba), a seleção vai para o meio; tocada na árvore, só rola se ficou coberta.
+    if (selecionado) this.trazer(selecionado, centralizar || escondido);
   }
 
-  reaplicarEstilo() {
-    this.cy.style(estilo());
-    this.cy.nodes().forEach((n) => {
-      const no = this.arq.nos[n.id()];
-      if (no) n.data("cor", corDoPoder(no.p));
-      else if (n.id().startsWith("regiao:")) n.data("cor", corDoPoder(n.id().slice(7)));
-    });
+  /** Rola até a seleção ficar no meio da parte visível; no celular, a folha da página cobre a parte de baixo. */
+  private trazer(id: string, sempre: boolean) {
+    const rolar = (sempre: boolean) => {
+      if (id !== this.selecionado) return;
+      const alvo = this.el.querySelector<HTMLElement>(`[data-sel="${CSS.escape(id)}"]`)?.closest<HTMLElement>(".no");
+      if (!alvo) return;
+      const area = this.el.getBoundingClientRect();
+      const folha = document.getElementById("folha");
+      const cobre = folha && getComputedStyle(folha).position === "fixed" && document.body.dataset.painel === "sim";
+      const baixo = cobre ? Math.max(area.top + 80, Math.min(area.bottom, folha.getBoundingClientRect().top)) : area.bottom;
+      const r = alvo.getBoundingClientRect();
+      if (!sempre && r.top >= area.top && r.bottom <= baixo && r.left >= area.left && r.right <= area.right) return;
+      this.el.scrollBy({ top: r.top + r.height / 2 - (area.top + baixo) / 2, left: r.left + r.width / 2 - (area.left + area.right) / 2 });
+    };
+    rolar(sempre);
+    // O painel (ou a folha, no celular) abre junto com a seleção e muda a área visível: confere de novo depois.
+    requestAnimationFrame(() => rolar(false));
+    setTimeout(() => rolar(false), 400);
   }
 
-  mostrarGrupo(grupo: string, visivel: boolean) {
-    if (visivel) this.gruposOcultos.delete(grupo);
-    else this.gruposOcultos.add(grupo);
-    this.selecionar(this.selecionado);
+  /** Fecha todos os ramos. */
+  recolher() {
+    this.abertos = new Set([this.raiz]);
+    this.completos.clear();
+    this.desenhar();
+    this.el.scrollTo(0, 0);
   }
 
-  /** Camada de avisos: borda de alerta e ⚠ no rótulo dos nós afetados (cor e símbolo, nunca só cor). */
+  /** Quantas caixas estão à vista (para as medições). */
+  contar(): number {
+    return this.el.querySelectorAll(".no").length;
+  }
+
+  // ---------- Toque e teclado ----------
+
+  private alternar(id: string) {
+    const abrir = !this.abertos.has(id);
+    if (abrir) this.abertos.add(id);
+    else this.abertos.delete(id);
+    this.ultimoAberto = abrir ? id : null;
+    this.desenhar();
+    // Os filhos que acabaram de abrir ficam à vista (a árvore rola para o lado e para baixo).
+    if (abrir) this.el.querySelector(`[data-no="${CSS.escape(id)}"] > .filhos`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  private clicar(ev: Event) {
+    const alvo = (ev.target as HTMLElement).closest<HTMLElement>("[data-abrir],[data-sel],[data-mais]");
+    if (!alvo) return;
+    const d = alvo.dataset;
+    if (d.mais) {
+      this.completos.add(d.mais);
+      const pai = d.mais;
+      this.desenhar();
+      // O foco vai para o primeiro dos que entraram.
+      this.el.querySelectorAll<HTMLElement>(`[data-no="${CSS.escape(pai)}"] > .filhos > .ramo`)[LIMITE]?.querySelector<HTMLElement>("button")?.focus();
+    } else if (d.abrir) this.alternar(d.abrir);
+    else if (d.sel) this.eventos.ir(d.sel, this.raiz === TOPO ? null : this.raiz);
+  }
+
+  /** Setas: para baixo e para cima andam pelos nós à vista; para a direita abre o ramo; para a esquerda fecha ou sobe ao pai. */
+  private teclar(ev: KeyboardEvent) {
+    if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(ev.key)) return;
+    const botao = (ev.target as HTMLElement).closest<HTMLElement>(".no button");
+    const ramo = botao?.closest<HTMLElement>(".ramo");
+    if (!botao || !ramo) return;
+    ev.preventDefault();
+    const id = ramo.dataset.no!;
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      const todos = [...this.el.querySelectorAll<HTMLElement>(".no-nome:is(button), .no-mais")];
+      const i = todos.indexOf(ramo.querySelector<HTMLElement>(".no-nome")!);
+      todos[i + (ev.key === "ArrowDown" ? 1 : -1)]?.focus();
+    } else if (ev.key === "ArrowRight") {
+      if (!this.itens(id).length) return;
+      if (!this.abertos.has(id)) this.alternar(id);
+      else ramo.querySelector<HTMLElement>(":scope > .filhos button")?.focus();
+    } else if (this.abertos.has(id) && this.itens(id).length && id !== this.raiz) this.alternar(id);
+    else ramo.parentElement?.closest<HTMLElement>(".ramo")?.querySelector<HTMLElement>(":scope > .no button")?.focus();
+  }
+
+  // ---------- Camadas ----------
+
+  /** Camada de avisos: ⚠ nos nós afetados e, num ramo fechado, quantos há dentro. */
   mostrarAvisos(visivel: boolean) {
     this.comAvisos = visivel;
-    this.cy.batch(() =>
-      this.cy.nodes().forEach((n) => {
-        const no = this.arq.nos[n.id()];
-        if (!no || n.hasClass("quadro")) return;
-        n.data("rotulo", this.rotulo(n.id(), no));
-        n.data("base", n.data("rotulo"));
-        n.toggleClass("com-aviso", visivel && this.avisos.has(n.id()));
-      }),
-    );
-    this.marcarProcesso();
+    if (this.el.childElementCount) this.desenhar();
   }
 
-  // ---------- Processo ----------
-
-  /** Processo ativo: os atores que estão no nível ganham borda forte e os números das etapas no rótulo. */
+  /** Processo ativo: quem age ganha os números das etapas; os ramos até os atores se abrem. */
   mostrarProcesso(processo: Entidade | null) {
     this.processo = processo;
-    this.marcarProcesso();
-    this.selecionar(this.selecionado);
-  }
-
-  private marcarProcesso() {
-    const cy = this.cy;
-    cy.batch(() => {
-      cy.nodes(".estacao").forEach((n) => {
-        n.removeClass("estacao estacao-ativa");
-        n.data("rotulo", n.data("base"));
-      });
-      cy.elements().removeClass("apagado");
-      const p = this.processo;
-      if (!p?.etapas) return;
-      const etapasPorNo = new Map<string, number[]>();
-      (p.etapas as Etapa[]).forEach((etapa, i) => {
-        for (const ator of etapa.atores) {
-          // O ator ou, se ele não está no nível, a caixa que o contém aqui.
-          let x: string | undefined = ator in this.arq.nos ? ator : undefined;
-          while (x && cy.getElementById(x).empty()) x = this.arq.nos[x]?.pai;
-          if (x && !cy.getElementById(x).hasClass("quadro")) etapasPorNo.set(x, [...new Set([...(etapasPorNo.get(x) ?? []), i + 1])]);
-        }
-      });
-      for (const [id, numeros] of etapasPorNo) {
-        const n = cy.getElementById(id);
-        n.addClass("estacao");
-        n.data("rotulo", `(${listaDeEtapas(numeros)}) ${n.data("base")}`);
-      }
-      cy.nodes().not(".estacao").not(".quadro").addClass("apagado");
+    this.etapasDoAtor.clear();
+    this.atoresDaEtapa.clear();
+    ((processo?.etapas as Etapa[] | undefined) ?? []).forEach((etapa, i) => {
+      for (const ator of etapa.atores) if (ator in this.arq.nos) this.etapasDoAtor.set(ator, [...(this.etapasDoAtor.get(ator) ?? []), i + 1]);
     });
+    if (this.etapasDoAtor.size <= LIMITE) for (const ator of this.etapasDoAtor.keys()) if (this.caminho(ator).includes(this.raiz)) this.revelar(ator);
+    if (this.el.childElementCount) this.desenhar();
   }
 
   /** Destaca os atores de uma etapa do processo ativo. */
   focarEtapa(etapa: Etapa | null) {
-    const cy = this.cy;
-    cy.nodes(".estacao-ativa").removeClass("estacao-ativa");
-    if (!etapa) return;
-    const atores = cy.collection();
-    for (const a of etapa.atores) {
-      let x: string | undefined = a in this.arq.nos ? a : undefined;
-      while (x && cy.getElementById(x).empty()) x = this.arq.nos[x]?.pai;
-      if (x) atores.merge(cy.getElementById(x).not(".quadro"));
-    }
-    atores.addClass("estacao-ativa");
-    if (atores.nonempty()) cy.animate({ fit: { eles: atores, padding: 120 }, zoom: { level: Math.max(cy.zoom(), ZOOM_LEITURA) } } as never, { duration: 300 });
+    this.atoresDaEtapa = new Set((etapa?.atores ?? []).filter((a) => a in this.arq.nos));
+    if (this.el.childElementCount) this.desenhar();
   }
 }

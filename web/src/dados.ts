@@ -683,11 +683,13 @@ export class Carga {
 
 /** Um nó do mapa por níveis em mapa.json (D73). */
 export interface NoMapa {
-  /** Nome, sigla, tipo e tipo de órgão. */
+  /** Nome, sigla, tipo e tipo de órgão (num objeto, o tipo de objeto). */
   n: string;
   s?: string;
   t: string;
   f?: string;
+  /** Esfera, só nos nós dos entes (estados, DF e municípios): o organograma os separa por ela. */
+  e?: string;
   /** Poder, para a cor (o do órgão; num cargo, o do órgão dele). */
   p?: string;
   /** Nó que o contém e região do mapa. */

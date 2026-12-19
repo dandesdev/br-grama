@@ -28,7 +28,7 @@ const PERGUNTAS: { pergunta: () => string; texto: () => string; href: string }[]
   { pergunta: () => t("Quem cuida de quê?"), texto: () => t("O que a Constituição dá à União, aos estados e aos municípios."), href: "#/competencias" },
   { pergunta: () => t("Para onde vai o dinheiro?"), texto: () => t("O que cada parte do Estado federal pagou e o que a União repassou."), href: "#/dinheiro" },
   { pergunta: () => t("O que acontece em cada época do ano?"), texto: () => t("Prazos dos ciclos do orçamento, das eleições e dos mandatos."), href: "#/calendario" },
-  { pergunta: () => t("Como tudo se liga?"), texto: () => t("O mapa completo, com todos os órgãos e as relações entre eles."), href: "#/mapa" },
+  { pergunta: () => t("Como tudo se liga?"), texto: () => t("O organograma: abra uma parte de cada vez e veja quem age sobre quem."), href: "#/mapa" },
 ];
 
 export class Inicio {
@@ -52,6 +52,7 @@ export class Inicio {
         <ul class="perguntas">${PERGUNTAS.map((p) => `<li><a class="cartao" href="${p.href}"><strong>${esc(p.pergunta())}</strong><span>${esc(p.texto())}</span></a></li>`).join("")}</ul>
         <h3>${t("Visão geral")}</h3>
         <div class="blocos">${blocos}</div>
+        <p class="rodape">${t("Versão 1.0, retrato de 01/10/2026.")} ${t("Não use como referência oficial: confira a fonte citada.")} <a class="link" href="https://github.com/dandesdev/br-grama" target="_blank" rel="noopener">${t("Código e dados")}</a></p>
       </div>`;
   }
 }

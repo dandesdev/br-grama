@@ -315,6 +315,12 @@ for (const id of Object.keys(regiaoDe)) {
   const no: NoMapa = { n: e.nome, t: e.tipo, r: regiaoDe[id] };
   if (e.sigla) no.s = e.sigla as string;
   if (e.tipo_orgao) no.f = e.tipo_orgao as string;
+  // O organograma junta irmãos por tipo (D74): objetos pelo tipo de objeto; entes, primeiro pela esfera.
+  if (e.tipo === "objeto" && e.tipo_objeto) no.f = e.tipo_objeto as string;
+  if (regiaoDe[id] === "entes") {
+    const esfera = (orgao?.esfera ?? e.esfera) as string | undefined;
+    if (esfera) no.e = esfera;
+  }
   if (orgao?.poder) no.p = orgao.poder as string;
   if (pai && ehNoMapa(pai)) no.pai = pai;
   if (e.tipo === "cargo") {

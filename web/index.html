@@ -25,9 +25,18 @@
       })();
     </script>
   </head>
-  <body data-painel="sim">
+  <body data-painel="nao">
     <header class="barra">
       <a class="marca" href="#/"><strong>br-grama</strong></a>
+      <nav class="abas" role="tablist" aria-label="Seções" data-t-attr="aria-label">
+        <button role="tab" data-aba="inicio" aria-selected="true" data-t>Início</button>
+        <button role="tab" data-aba="mapa" aria-selected="false" data-t>Organograma</button>
+        <button role="tab" data-aba="processos" aria-selected="false" data-t>Processos</button>
+        <button role="tab" data-aba="matriz" aria-selected="false" data-t>Competências</button>
+        <button role="tab" data-aba="dinheiro" aria-selected="false" data-t>Dinheiro</button>
+        <button role="tab" data-aba="calendario" aria-selected="false" data-t>Calendário</button>
+        <button role="tab" data-aba="sobre" aria-selected="false" data-t>Sobre</button>
+      </nav>
       <div class="busca" role="search">
         <input id="busca" type="search" role="combobox" aria-expanded="false" aria-controls="busca-resultados" aria-autocomplete="list" placeholder="Buscar órgão, cargo, pessoa ou processo…" autocomplete="off" aria-label="Buscar órgão, cargo, pessoa ou processo" data-t-attr="placeholder aria-label" />
         <ul id="busca-resultados" role="listbox" aria-label="Resultados da busca" data-t-attr="aria-label" hidden></ul>
@@ -35,33 +44,38 @@
       <button id="idioma" class="botao-texto" lang="en" title="English version" aria-label="English version">EN</button>
       <button id="tema" class="botao-icone" title="Alternar tema claro/escuro" aria-label="Alternar tema" data-t-attr="title aria-label"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
     </header>
-    <p class="previa" role="note">
-      <strong data-t>Versão 1.0, retrato de 01/10/2026.</strong> <span data-t>Não use como referência oficial: confira a fonte citada.</span>
-      <a href="https://github.com/dandesdev/br-grama" target="_blank" rel="noopener" data-t>Código e dados</a>
-    </p>
     <main>
       <div class="palco">
-        <nav class="abas" role="tablist" aria-label="Seções" data-t-attr="aria-label">
-          <button role="tab" data-aba="inicio" aria-selected="true" data-t>Início</button>
-          <button role="tab" data-aba="mapa" aria-selected="false" data-t>Mapa</button>
-          <button role="tab" data-aba="processos" aria-selected="false" data-t>Processos</button>
-          <button role="tab" data-aba="matriz" aria-selected="false" data-t>Competências</button>
-          <button role="tab" data-aba="dinheiro" aria-selected="false" data-t>Dinheiro</button>
-          <button role="tab" data-aba="calendario" aria-selected="false" data-t>Calendário</button>
-          <button role="tab" data-aba="sobre" aria-selected="false" data-t>Sobre</button>
-        </nav>
         <div id="inicio" class="aba" aria-label="Início" data-t-attr="aria-label"></div>
-        <section id="aba-mapa" hidden class="aba" aria-label="Mapa do Estado brasileiro" data-t-attr="aria-label">
-          <nav id="mapa-trilha" class="trilha" aria-label="Onde você está no mapa" data-t-attr="aria-label"></nav>
-          <div class="ferramentas" role="group" aria-label="Camadas do mapa" data-t-attr="aria-label">
-            <details class="menu">
-              <summary data-t>Tipos de relação</summary>
-              <div id="filtro-grupos" class="grupos"></div>
-            </details>
-            <label class="chave" title="Lacunas e divergências nas fontes oficiais" data-t-attr="title"><input type="checkbox" id="avisos" /> <span data-t>Avisos</span></label>
+        <section id="aba-mapa" hidden class="aba" aria-label="Organograma do Estado brasileiro" data-t-attr="aria-label">
+          <div class="ferramentas">
+            <div class="segmento" role="group" aria-label="O que o organograma mostra" data-t-attr="aria-label">
+              <button type="button" data-vista="estrutura" aria-pressed="true" data-t>Estrutura</button>
+              <button type="button" data-vista="relacoes" aria-pressed="false" data-t>Relações</button>
+            </div>
             <span id="processo-ativo" class="etiqueta forte" hidden><span></span> <a href="#/mapa" aria-label="Fechar o processo" title="Fechar o processo" data-t-attr="aria-label title">✕</a></span>
+            <div class="ferramentas-fim">
+              <details class="menu so-relacoes">
+                <summary data-t>Tipos de relação</summary>
+                <div id="filtro-grupos" class="grupos"></div>
+              </details>
+              <button type="button" id="recolher" class="chave so-estrutura" data-t>Recolher tudo</button>
+              <label class="chave so-estrutura" title="Lacunas e divergências nas fontes oficiais" data-t-attr="title"><input type="checkbox" id="avisos" /> <span data-t>Avisos</span></label>
+            </div>
           </div>
-          <div id="mapa"></div>
+          <nav id="mapa-trilha" class="trilha so-estrutura" aria-label="Onde você está no organograma" data-t-attr="aria-label"></nav>
+          <div id="mapa" class="so-estrutura" tabindex="-1"></div>
+          <div id="relacoes" class="so-relacoes"></div>
+          <ul class="legenda so-estrutura" aria-label="Legenda" data-t-attr="aria-label">
+            <li><span class="forma m-orgao p-executivo" aria-hidden="true"></span><span data-t>Executivo</span></li>
+            <li><span class="forma m-orgao p-legislativo" aria-hidden="true"></span><span data-t>Legislativo</span></li>
+            <li><span class="forma m-orgao p-judiciario" aria-hidden="true"></span><span data-t>Judiciário</span></li>
+            <li><span class="forma m-orgao p-neutro" aria-hidden="true"></span><span data-t>Outros</span></li>
+            <li class="sep"><span class="forma m-orgao p-neutro" aria-hidden="true"></span><span data-t>Órgão</span></li>
+            <li><span class="forma m-cargo p-neutro" aria-hidden="true"></span><span data-t>Cargo</span></li>
+            <li><span class="forma m-tribunal p-neutro" aria-hidden="true"></span><span data-t>Tribunal</span></li>
+            <li><span class="forma m-objeto p-neutro" aria-hidden="true"></span><span data-t>Objeto de competência</span></li>
+          </ul>
         </section>
         <section id="aba-processos" class="aba" aria-label="Processos" data-t-attr="aria-label" hidden>
           <div id="processos-lista"></div>

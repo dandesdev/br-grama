@@ -800,27 +800,9 @@ export class Painel {
         .join("") || `<li>${t("Nenhum aviso registrado.")}</li>`}</ul>`;
   }
 
-  mostrarLegenda() {
+  /** Sem nada para mostrar (o organograma sem seleção): o painel fica vazio e escondido. */
+  limpar() {
     this.novaTela();
-    const poderes = [
-      ["executivo", t("Executivo")],
-      ["legislativo", t("Legislativo")],
-      ["judiciario", t("Judiciário")],
-      ["neutro", t("Povo, funções essenciais e outros")],
-    ];
-    this.el.innerHTML = `
-      <h2>${t("Como funciona o Estado brasileiro")}</h2>
-      <p class="intro">${t("Retrato de {data}. Toque em um órgão ou cargo para ver o que ele faz, com quem se relaciona e a base legal de cada informação.", { data: formatarData(this.dados.data) })}</p>${avisoIdioma()}
-      <h3>${t("Cores: Poder")}</h3>
-      ${poderes.map(([v, n]) => `<div class="legenda-item"><span class="amostra" style="border-color:var(--${v});background:color-mix(in srgb, var(--${v}) 8%, transparent)"></span>${n}</div>`).join("")}
-      <h3>${t("Formas")}</h3>
-      <div class="legenda-item"><span class="amostra" style="border-color:var(--tinta-2)"></span>${t("Órgão")}</div>
-      <div class="legenda-item"><span class="amostra cargo" style="border-color:var(--tinta-2)"></span>${t("Cargo")}</div>
-      <div class="legenda-item"><span class="amostra" style="border-color:var(--tinta-2);clip-path:polygon(25% 0,75% 0,100% 30%,100% 70%,75% 100%,25% 100%,0 70%,0 30%)"></span>${t("Tribunal")}</div>
-      <div class="legenda-item"><span class="amostra objeto"></span>${t("Objeto de competência: o ato, a lei ou as contas sobre os quais os órgãos agem")}</div>
-      <h3>${t("Como andar no mapa")}</h3>
-      <p>${t("O mapa mostra uma parte de cada vez. Uma caixa com ▸ contém outras: toque nela para entrar. O caminho no alto do mapa leva de volta.")}</p>
-      <p>${t("Ao tocar numa caixa, aparecem as relações dela. Quando a outra ponta está em outra parte do mapa, a linha vai para uma caixa tracejada com o nome dessa parte; toque nela para ir até lá.")}</p>
-      <div class="legenda-item"><span class="amostra" style="border-color:var(--alerta)"></span>⚠ ${t("Aviso: lacuna ou divergência nas fontes (camada \"Avisos\")")}</div>`;
+    this.el.innerHTML = "";
   }
 }

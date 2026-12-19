@@ -1,5 +1,6 @@
 import { Carga, numero, reais, GRUPOS_RELACAO, type Entidade, type Etapa, type Regime } from "./dados.ts";
 import type { Mapa } from "./mapa.ts";
+import type { Relacoes } from "./relacoes.ts";
 import type { Fluxo } from "./fluxo.ts";
 import { BLOCOS, Inicio } from "./inicio.ts";
 import { Matriz } from "./matriz.ts";
@@ -33,43 +34,69 @@ const carga = await Carga.iniciar().catch((erro: Error) => {
 });
 const dados = carga.dados;
 
-// Mapa e fluxo (Cytoscape) só carregam quando uma tela precisa deles (D70): o Início abre sem eles.
+// O organograma e o fluxo só carregam quando uma tela precisa deles (D70): o Início abre sem eles.
+// São dois pedaços: o organograma e as relações são HTML (D74, D75); só as raias usam o Cytoscape.
 let mapa: Mapa | null = null;
+let relacoes: Relacoes | null = null;
 let fluxo: Fluxo | null = null;
-let graficos: Promise<void> | null = null;
-function carregarGraficos(): Promise<void> {
-  if (graficos) return graficos;
-  // Enquanto chegam, o mapa e o fluxo mostram a espera (o grafo inteiro e o Cytoscape levam alguns segundos).
-  const esperas = ["mapa", "fluxo"].map((id) => {
-    const el = document.createElement("div");
-    el.className = "carregando";
-    el.setAttribute("role", "status");
-    el.innerHTML = `<span class="girador" aria-hidden="true"></span><span>${t("Carregando o mapa…")}</span>`;
-    $(id).append(el);
-    return el;
-  });
-  // O mapa por níveis (D73) precisa só de mapa.json, não do grafo inteiro; o pedido dele e o do código correm juntos.
-  graficos = Promise.all([import("./graficos.ts"), carga.mapa()]).then(([m, arq]) => {
-    for (const el of esperas) el.remove();
+let pedidoMapa: Promise<void> | null = null;
+let pedidoFluxo: Promise<void> | null = null;
+
+/** Mostra a espera dentro de uma área enquanto o código e os dados dela chegam. */
+function esperar(id: string): HTMLElement {
+  const el = document.createElement("div");
+  el.className = "carregando";
+  el.setAttribute("role", "status");
+  el.innerHTML = `<span class="girador" aria-hidden="true"></span><span>${t("Carregando…")}</span>`;
+  $(id).append(el);
+  return el;
+}
+const falhou = (el: HTMLElement) => (el.innerHTML = `<p>${t("Não foi possível carregar esta página. Confira a conexão.")}</p>`);
+
+function carregarMapa(): Promise<void> {
+  if (pedidoMapa) return pedidoMapa;
+  const espera = esperar("mapa");
+  // O organograma precisa só de mapa.json (D73), não do grafo inteiro; o pedido dele e o do código correm juntos.
+  pedidoMapa = Promise.all([import("./mapa.ts"), import("./relacoes.ts"), carga.mapa()]).then(([m, rel, arq]) => {
+    espera.remove();
     mapa = new m.Mapa($("mapa"), $("mapa-trilha"), dados, arq, {
-      ir: (entidade, nivel) => ir({ aba: "mapa", entidade: entidade ?? undefined, nivel: nivel ?? undefined, processo: estado.processo }),
+      ir: (entidade, raiz) => ir({ aba: "mapa", entidade: entidade ?? undefined, nivel: raiz ?? undefined, processo: estado.processo }),
     }, BLOCOS);
+    relacoes = new rel.Relacoes($("relacoes"), dados, arq, {
+      ir: (id) => ir({ aba: "mapa", entidade: id, vista: "relacoes" }),
+      verEstrutura: (id) => ir({ aba: "mapa", entidade: id }, { centralizar: true }),
+    }, BLOCOS.flatMap((b) => b.ids));
+    // Mostra de novo a rota atual, agora com o organograma: processo, seleção e camadas.
+    processoNoMapa = undefined;
+    mapa.mostrarAvisos(camadaAvisos);
+    for (const input of filtros.querySelectorAll<HTMLInputElement>("input[data-grupo]")) if (!input.checked) relacoes.mostrarGrupo(input.dataset.grupo!, false);
+    centralizarNaProxima = true;
+    aplicar(estado, true);
+  });
+  pedidoMapa.catch(() => {
+    pedidoMapa = null;
+    falhou(espera);
+  });
+  return pedidoMapa;
+}
+
+function carregarFluxo(): Promise<void> {
+  if (pedidoFluxo) return pedidoFluxo;
+  const espera = esperar("fluxo");
+  pedidoFluxo = Promise.all([import("./graficos.ts"), carga.mapa()]).then(([m, arq]) => {
+    espera.remove();
     fluxo = new m.Fluxo($("fluxo"), dados, arq, (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime, raias: estado.raias }));
     fluxo.cy.on("tap", (ev) => {
       if (ev.target === fluxo!.cy && estado.processo) ir({ aba: "processos", processo: estado.processo, regime: estado.regime });
     });
-    // Mostra de novo a rota atual, agora com o mapa e o fluxo: processo, seleção, camadas e enquadramento.
-    processoNoMapa = undefined;
-    mapa.mostrarAvisos(camadaAvisos);
-    for (const input of filtros.querySelectorAll<HTMLInputElement>("input[data-grupo]")) if (!input.checked) mapa.mostrarGrupo(input.dataset.grupo!, false);
-    centralizarNaProxima = true;
+    processoNoFluxo = undefined;
     aplicar(estado, true);
   });
-  graficos.catch(() => {
-    graficos = null;
-    for (const el of esperas) el.innerHTML = `<p>${t("Não foi possível carregar esta página. Confira a conexão.")}</p>`;
+  pedidoFluxo.catch(() => {
+    pedidoFluxo = null;
+    falhou(espera);
   });
-  return graficos;
+  return pedidoFluxo;
 }
 const inicio = new Inicio($("inicio"), dados);
 const painel = new Painel($("painel"), dados, {
@@ -92,8 +119,8 @@ const calendario = new Calendario(
 $("carregando").remove();
 
 // ---------- Endereços (D69 e) ----------
-// #/mapa · #/e/<id> (mapa com a entidade) · #/<aba> · #/<aba>/e/<id> · #/processos · #/p/<processo>[/<etapa>]
-// Parâmetros: ?p=<processo> (processo ativo fora da aba Processos) e ?r=<regime>.
+// #/mapa · #/e/<id> (organograma com a entidade) · #/<aba> · #/<aba>/e/<id> · #/processos · #/p/<processo>[/<etapa>]
+// Parâmetros: ?p=<processo> (processo ativo fora da aba Processos), ?r=<regime>, ?n=<raiz da árvore> e ?m=rel (relações).
 type Aba = "inicio" | "mapa" | "processos" | "matriz" | "dinheiro" | "calendario" | "sobre";
 interface Rota {
   aba: Aba;
@@ -103,8 +130,10 @@ interface Rota {
   regime?: string;
   /** No celular, o processo em raias em vez da lista de etapas (D72). */
   raias?: boolean;
-  /** Nível do mapa (D73), quando não é o de costume. */
+  /** Raiz da árvore do organograma (D74), quando não é o Estado inteiro. */
   nivel?: string;
+  /** No organograma, as relações da entidade em vez da estrutura (D75). */
+  vista?: "relacoes";
 }
 const SLUG: Record<Aba, string> = { inicio: "inicio", mapa: "mapa", processos: "processos", matriz: "competencias", dinheiro: "dinheiro", calendario: "calendario", sobre: "sobre" };
 const ABA_DO_SLUG = Object.fromEntries(Object.entries(SLUG).map(([a, s]) => [s, a as Aba])) as Record<string, Aba>;
@@ -122,7 +151,8 @@ function formatar(r: Rota): string {
   }
   if (r.regime && r.processo) params.set("r", r.regime);
   if (r.raias && r.processo) params.set("v", "raias");
-  if (r.nivel && r.aba === "mapa") params.set("n", r.nivel);
+  if (r.nivel && r.aba === "mapa" && !r.vista) params.set("n", r.nivel);
+  if (r.vista && r.aba === "mapa") params.set("m", "rel");
   const q = params.toString().replace(/%3A/gi, ":");
   return `#/${caminho}${q ? `?${q}` : ""}`;
 }
@@ -149,7 +179,8 @@ function ler(hash: string): Rota {
   rota.etapa ??= params.get("etapa") ?? undefined;
   rota.regime = params.get("r") ?? undefined;
   if (params.get("v") === "raias") rota.raias = true;
-  if (rota.aba === "mapa") rota.nivel = params.get("n") ?? undefined;
+  if (rota.aba === "mapa" && params.get("m") === "rel") rota.vista = "relacoes";
+  else if (rota.aba === "mapa") rota.nivel = params.get("n") ?? undefined;
   // Uma entidade que não está no núcleo (aviso, relação, exceção) só se confere quando o arquivo dela chega (D70).
   if (rota.processo && dados.get(rota.processo)?.tipo !== "processo") rota.processo = rota.etapa = undefined;
   return rota;
@@ -177,7 +208,7 @@ function abrirEntidade(id: string, centralizar = false) {
   const e = dados.get(id);
   if (e?.tipo === "processo") return ir({ aba: "processos", processo: id });
   // Na aba Processos, a ficha abre ao lado do fluxo; o processo continua no endereço.
-  ir({ aba: estado.aba, entidade: id, processo: estado.processo, etapa: estado.etapa, regime: estado.regime }, { centralizar });
+  ir({ aba: estado.aba, entidade: id, processo: estado.processo, etapa: estado.etapa, regime: estado.regime, vista: estado.vista }, { centralizar });
 }
 
 // ---------- Abas ----------
@@ -187,8 +218,7 @@ function mostrarAba(aba: Aba) {
   for (const [a, id] of Object.entries(SECAO)) $(id).hidden = a !== aba;
   for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) b.setAttribute("aria-selected", String(b.dataset.aba === aba));
   document.body.dataset.aba = aba;
-  if (aba === "mapa") mapa?.cy.resize();
-  else if (aba === "inicio") inicio.mostrar();
+  if (aba === "inicio") inicio.mostrar();
   else if (aba === "matriz") comTudo(aba, () => matriz.mostrar());
   else if (aba === "calendario") comTudo(aba, () => calendario.mostrar());
   else if (aba === "dinheiro") comTudo(aba, () => dinheiro.mostrar());
@@ -244,6 +274,13 @@ for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) {
 // ---------- Mostrar uma rota ----------
 let camadaAvisos = false;
 let processoNoMapa: string | undefined;
+let processoNoFluxo: string | undefined;
+
+/** No organograma, a entidade aparece na árvore ou no centro das relações, conforme a vista. */
+function mostrarNoMapa(r: Rota, no: string | null, centralizar = false) {
+  if (r.vista === "relacoes") relacoes?.mostrar(no);
+  else mapa?.mostrar(r.nivel ?? null, no, centralizar);
+}
 
 function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   const antes = estado;
@@ -252,8 +289,9 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   const vendoFluxo = r.aba === "processos" && !!processo;
   // No celular, o processo abre como lista de etapas, sem o grafo nem o Cytoscape; as raias ficam a um toque (D72).
   const soLista = vendoFluxo && celular.matches && !r.raias;
-  // O mapa e o fluxo chegam depois; ao chegar, carregarGraficos() chama aplicar de novo.
-  if (!mapa && (r.aba === "mapa" || (vendoFluxo && !soLista))) void carregarGraficos();
+  // O organograma e o fluxo chegam depois; ao chegar, cada um chama aplicar de novo.
+  if (!mapa && r.aba === "mapa") void carregarMapa();
+  if (!fluxo && vendoFluxo && !soLista) void carregarFluxo();
 
   // Processo: estações no mapa e raias na aba Processos. As etapas vêm do arquivo da página do processo.
   if (processo) $("processo-titulo").textContent = processo.nome;
@@ -263,9 +301,12 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
       () => estado === r && aplicar(r, true),
       () => {},
     );
-  if (mapa && fluxo && processoPronto && r.processo !== processoNoMapa) {
+  if (mapa && processoPronto && r.processo !== processoNoMapa) {
     processoNoMapa = r.processo;
     mapa.mostrarProcesso(processo);
+  }
+  if (fluxo && processoPronto && r.processo !== processoNoFluxo) {
+    processoNoFluxo = r.processo;
     if (processo) fluxo.mostrar(processo);
   }
   if (fluxo && processo && processoPronto && (graficosAcabaramDeChegar || r.regime !== antes.regime || r.processo !== antes.processo)) {
@@ -284,8 +325,13 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   chip.hidden = !processo || r.aba !== "mapa";
   if (processo) chip.querySelector("span")!.textContent = processo.nome;
 
-  // Painel (D69 d): pertence à aba. Mapa: ficha ou legenda; Processos: processo, etapa ou ficha; outras abas: só ficha.
-  const comPainel = !!r.entidade || r.aba === "mapa" || vendoFluxo;
+  // Organograma: a estrutura (árvore) ou as relações de uma entidade (D75).
+  const emRelacoes = r.aba === "mapa" && r.vista === "relacoes";
+  document.body.dataset.vista = emRelacoes ? "relacoes" : "estrutura";
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".segmento button")) b.setAttribute("aria-pressed", String((b.dataset.vista === "relacoes") === emRelacoes));
+
+  // Painel (D69 d): pertence à aba. Organograma: ficha ou lista de avisos; Processos: processo, etapa ou ficha; outras abas: só ficha.
+  const comPainel = !!r.entidade || vendoFluxo || (r.aba === "mapa" && camadaAvisos && !emRelacoes);
   document.body.dataset.painel = comPainel ? "sim" : "nao";
   // Fora do Mapa (e do fluxo), a entidade abre em página inteira, com o link de volta para a aba (D71).
   const leitura = (!!r.entidade && r.aba !== "mapa" && !vendoFluxo) || soLista;
@@ -299,9 +345,9 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
     comPagina(id, r, () => {
       painel.mostrar(id);
       // Uma entidade que não é nó (pessoa, relação) aparece no nó dela quando a página chega.
-      if (r.aba === "mapa" && mapa && !mapa.ehNo(id)) mapa.mostrar(r.nivel ?? null, dados.noDe(id) ?? null, centralizar);
+      if (r.aba === "mapa" && mapa && !mapa.ehNo(id)) mostrarNoMapa(r, dados.noDe(id) ?? null, centralizar);
     });
-    if (r.aba === "mapa" && mapa) mapa.mostrar(r.nivel ?? null, mapa.ehNo(id) ? id : carga.pronta(id) ? (dados.noDe(id) ?? null) : null, centralizar);
+    if (r.aba === "mapa" && mapa) mostrarNoMapa(r, mapa.ehNo(id) ? id : carga.pronta(id) ? (dados.noDe(id) ?? null) : null, centralizar);
   } else if (vendoFluxo) {
     const pid = r.processo!;
     if (r.etapa) {
@@ -311,9 +357,9 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
     } else comPagina(pid, r, () => painel.mostrarProcesso(dados.get(pid)!, r.regime ?? null));
     fluxo?.focarEtapa(r.etapa ?? null);
   } else if (r.aba === "mapa") {
-    mapa?.mostrar(r.nivel ?? null, null);
-    if (!camadaAvisos) painel.mostrarLegenda();
-    // A lista de avisos lê o grafo inteiro: chega depois.
+    mostrarNoMapa(r, null);
+    // Sem seleção nem camada de avisos, o organograma ocupa a largura toda. A lista de avisos lê o grafo inteiro: chega depois.
+    if (!comPainel) painel.limpar();
     else if (dados.completa) painel.mostrarAvisos();
     else {
       painel.mostrarCarregando();
@@ -332,8 +378,12 @@ addEventListener("hashchange", () => {
   if (!jaMostrado) aplicar(ler(location.hash));
 });
 
-// ---------- Mapa ----------
-// Tipos de relação que a seleção mostra.
+// ---------- Organograma ----------
+// Estrutura ou relações: a escolha vai no endereço e a seleção se mantém.
+for (const b of document.querySelectorAll<HTMLButtonElement>(".segmento button"))
+  b.addEventListener("click", () => ir({ aba: "mapa", entidade: estado.entidade, processo: estado.processo, vista: b.dataset.vista === "relacoes" ? "relacoes" : undefined }, { centralizar: true }));
+$("recolher").addEventListener("click", () => mapa?.recolher());
+// Tipos de relação que a vista de relações mostra.
 const filtros = $("filtro-grupos");
 for (const [grupo, nome] of Object.entries(GRUPOS_RELACAO)) {
   const label = document.createElement("label");
@@ -342,7 +392,7 @@ for (const [grupo, nome] of Object.entries(GRUPOS_RELACAO)) {
 }
 filtros.addEventListener("change", (ev) => {
   const input = ev.target as HTMLInputElement;
-  mapa?.mostrarGrupo(input.dataset.grupo!, input.checked);
+  relacoes?.mostrarGrupo(input.dataset.grupo!, input.checked);
 });
 // Avisos: a lista aparece no painel do mapa enquanto nada está selecionado.
 function trocarCamada() {
@@ -433,25 +483,27 @@ alca.addEventListener("click", () => {
   const ordem: EstadoFolha[] = ["recolhida", "meia", "cheia"];
   estadoFolha(ordem[(ordem.indexOf(folha.dataset.estado as EstadoFolha) + 1) % ordem.length]);
 });
-// Cada vez que o painel muda de conteúdo, o título vai para a alça e a folha sobe até a metade.
+// Cada vez que o painel muda de conteúdo, o título vai para a alça e a folha sobe até a metade (menos nas relações).
 const tituloAlca = () => ($("alca-titulo").textContent = $("painel").querySelector("h2")?.textContent ?? t("Detalhes"));
 new MutationObserver(() => {
   tituloAlca();
-  if (celular.matches && folha.dataset.estado === "recolhida" && estado.entidade && document.body.dataset.leitura !== "sim") estadoFolha("meia");
+  if (!celular.matches || !estado.entidade || document.body.dataset.leitura === "sim") return;
+  // Nas relações, a vista já é o conteúdo: a página da entidade fica recolhida, a um toque.
+  if (estado.vista === "relacoes") estadoFolha("recolhida");
+  else if (folha.dataset.estado === "recolhida") estadoFolha("meia");
 }).observe($("painel"), { childList: true });
 
 // ---------- Tema claro/escuro: as cores dos mapas vêm das variáveis CSS ----------
 $("tema").addEventListener("click", () => {
   const raiz = document.documentElement;
   raiz.dataset.tema = getComputedStyle(raiz).colorScheme === "dark" ? "claro" : "escuro";
-  mapa?.reaplicarEstilo();
   fluxo?.reaplicarEstilo();
 });
 
 // Ao cruzar a largura do celular (girar a tela, redimensionar), o processo troca entre lista e raias.
 celular.addEventListener("change", () => aplicar(estado));
 
-// Primeira tela: o que está no endereço (link compartilhado, centrado no mapa) ou o mapa.
+// Primeira tela: o que está no endereço (link compartilhado, com a entidade à vista no organograma) ou o Início.
 centralizarNaProxima = true;
 aplicar(ler(location.hash));
 tituloAlca();
@@ -470,7 +522,11 @@ tituloAlca();
   get mapa() {
     return mapa;
   },
-  carregarGraficos,
+  get relacoes() {
+    return relacoes;
+  },
+  carregarMapa,
+  carregarFluxo,
   // Abre na aba atual, como a busca (no Início, sem o mapa).
   abrir: (id: string) => abrirEntidade(id),
 };
