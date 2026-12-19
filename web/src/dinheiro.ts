@@ -104,6 +104,8 @@ export class Dinheiro {
   }
 
   mostrar() {
+    // Monta uma vez: voltar à aba mantém os filtros e a escolha (D69).
+    if (this.el.childElementCount) return;
     const d = this.dados;
     const uniao = d.orcamentoDe("ente:uniao");
     if (!uniao) {

@@ -164,6 +164,8 @@ export class Calendario {
   }
 
   mostrar() {
+    // Monta uma vez: voltar à aba mantém os filtros e a escolha (D69).
+    if (this.el.childElementCount) return;
     const cargos = this.cargosComOcupante();
     if (!this.cargo) this.cargo = cargos.find((c) => c.id === "cargo:presidente-da-republica")?.id ?? cargos[0]?.id ?? "";
     this.el.innerHTML = `

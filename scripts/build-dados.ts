@@ -190,10 +190,19 @@ function lerCobertura() {
   return { cf, adct, leis, artigos_leis: total ? Number(total[1]) : null, leis_pct: total?.[2] ?? null };
 }
 
+// O site não mostra a verificação de cada entidade (só a contagem, no Sobre) nem as notas de pesquisa,
+// exceto as da estrutura do SIORG, que o painel exibe (D69 f). Ficam fora do pacote: 2,3 MB de 8,8 MB.
+const noSite = [...entidades].filter(([id, e]) => e.tipo !== "ente" || e.tipo_ente !== "municipio" || referenciados.has(id));
+const verificadas = noSite.filter(([, e]) => (e.verificacao as { status?: string } | undefined)?.status === "verificado").length;
+function paraOSite(e: Entidade): Entidade {
+  const { verificacao: _v, notas, ...resto } = e as Entidade & { verificacao?: unknown; notas?: unknown };
+  return (e.tipo === "estrutura" && notas !== undefined ? { ...resto, notas } : resto) as Entidade;
+}
+
 const saida = {
   gerado_em: new Date().toISOString(),
   data_referencia: DATA_REFERENCIA,
-  cobertura: lerCobertura(),
+  cobertura: { ...lerCobertura(), verificadas, total_entidades: noSite.length },
   vocabularios: {
     relacoes: vocabRelacoes,
     tipos_orgao: lerJson("esquema/vocabularios/tipos-orgao.json"),
@@ -202,7 +211,7 @@ const saida = {
   regioes,
   regiao_de: Object.fromEntries(nos.map((n) => [n.id, regiaoDe(n.id)])),
   layout,
-  entidades: Object.fromEntries([...entidades].filter(([id, e]) => e.tipo !== "ente" || e.tipo_ente !== "municipio" || referenciados.has(id))),
+  entidades: Object.fromEntries(noSite.map(([id, e]) => [id, paraOSite(e)])),
 };
 
 const dir = join(RAIZ, "web", "public", "dados");

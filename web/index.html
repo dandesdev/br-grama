@@ -6,54 +6,58 @@
     <title data-t>br-grama: como funciona o Estado brasileiro</title>
     <link rel="stylesheet" href="./src/estilo.css" />
   </head>
-  <body>
-    <div class="previa" role="note">
-      <strong data-t>Versão 1.0, retrato de 01/10/2026.</strong> <span class="longo" data-t>Constituição, leis estruturantes, orçamento de 2023 a 2025 e calendário, com a fonte de cada informação.</span> <span data-t>Não use como referência oficial: confira a fonte citada.</span>
-      <a href="https://github.com/dandesdev/br-grama" target="_blank" rel="noopener" data-t>Código e dados</a>
-    </div>
+  <body data-painel="sim">
     <header class="barra">
-      <div class="marca">
-        <strong>br-grama</strong>
-        <span class="sub" id="data-referencia"></span>
-      </div>
-      <div class="busca">
-        <input id="busca" type="search" placeholder="Buscar órgão, cargo ou unidade…" autocomplete="off" aria-label="Buscar órgão, cargo ou unidade" data-t-attr="placeholder aria-label" />
-        <ul id="busca-resultados" role="listbox" hidden></ul>
-      </div>
-      <button id="filtros" class="botao-texto so-celular" aria-expanded="false" aria-controls="camadas" data-t>Filtros</button>
-      <div class="camadas" id="camadas" role="group" aria-label="Camadas" data-t-attr="aria-label">
-        <span class="rotulo" data-t>Relações</span>
-        <label class="chave" title="Sem esta opção, as relações aparecem só ao clicar em um órgão ou cargo" data-t-attr="title"><input type="checkbox" id="todas-relacoes" /> <span data-t>Todas</span></label>
-        <details class="menu">
-          <summary data-t>Tipos</summary>
-          <div id="filtro-grupos" class="grupos"></div>
-        </details>
-        <label class="processo">
-          <span class="rotulo" data-t>Processo</span>
-          <select id="processo"></select>
-        </label>
-        <label class="chave" title="Lacunas e divergências nas fontes oficiais" data-t-attr="title"><input type="checkbox" id="avisos" /> <span data-t>Avisos</span></label>
-        <label class="chave" title="Valor pago no último ano fechado: círculo com área proporcional" data-t-attr="title"><input type="checkbox" id="orcamento" /> <span data-t>Orçamento</span></label>
+      <a class="marca" href="#/mapa"><strong>br-grama</strong></a>
+      <div class="busca" role="search">
+        <input id="busca" type="search" role="combobox" aria-expanded="false" aria-controls="busca-resultados" aria-autocomplete="list" placeholder="Buscar órgão, cargo, pessoa ou processo…" autocomplete="off" aria-label="Buscar órgão, cargo, pessoa ou processo" data-t-attr="placeholder aria-label" />
+        <ul id="busca-resultados" role="listbox" aria-label="Resultados da busca" data-t-attr="aria-label" hidden></ul>
       </div>
       <button id="idioma" class="botao-texto" lang="en" title="English version" aria-label="English version">EN</button>
       <button id="tema" class="botao-icone" title="Alternar tema claro/escuro" aria-label="Alternar tema" data-t-attr="title aria-label">◐</button>
     </header>
+    <p class="previa" role="note">
+      <strong data-t>Versão 1.0, retrato de 01/10/2026.</strong> <span data-t>Não use como referência oficial: confira a fonte citada.</span>
+      <a href="https://github.com/dandesdev/br-grama" target="_blank" rel="noopener" data-t>Código e dados</a>
+    </p>
     <main>
       <div class="palco">
-        <nav class="abas" role="tablist">
+        <nav class="abas" role="tablist" aria-label="Seções" data-t-attr="aria-label">
           <button role="tab" data-aba="mapa" aria-selected="true" data-t>Mapa</button>
-          <button role="tab" data-aba="fluxo" id="aba-fluxo" aria-selected="false" disabled title="Escolha um processo" data-t-attr="title" data-t>Fluxo do processo</button>
+          <button role="tab" data-aba="processos" aria-selected="false" data-t>Processos</button>
           <button role="tab" data-aba="matriz" aria-selected="false" data-t>Competências</button>
           <button role="tab" data-aba="dinheiro" aria-selected="false" data-t>Dinheiro</button>
           <button role="tab" data-aba="calendario" aria-selected="false" data-t>Calendário</button>
           <button role="tab" data-aba="sobre" aria-selected="false" data-t>Sobre</button>
         </nav>
-        <div id="mapa" aria-label="Mapa do Estado brasileiro" data-t-attr="aria-label"></div>
-        <div id="fluxo" aria-label="Fluxo do processo em raias" data-t-attr="aria-label" hidden></div>
-        <div id="matriz" aria-label="Matriz de competências" data-t-attr="aria-label" hidden></div>
-        <div id="dinheiro" aria-label="Orçamento executado e repasses" data-t-attr="aria-label" hidden></div>
-        <div id="calendario" aria-label="Calendário dos ciclos e dos mandatos" data-t-attr="aria-label" hidden></div>
-        <div id="sobre" aria-label="Sobre o br-grama" data-t-attr="aria-label" hidden></div>
+        <section id="aba-mapa" class="aba" aria-label="Mapa do Estado brasileiro" data-t-attr="aria-label">
+          <div class="ferramentas" role="group" aria-label="Camadas do mapa" data-t-attr="aria-label">
+            <label class="chave" title="Sem esta opção, as relações aparecem só ao clicar em um órgão ou cargo" data-t-attr="title"><input type="checkbox" id="todas-relacoes" /> <span data-t>Todas as relações</span></label>
+            <details class="menu">
+              <summary data-t>Tipos de relação</summary>
+              <div id="filtro-grupos" class="grupos"></div>
+            </details>
+            <label class="chave" title="Lacunas e divergências nas fontes oficiais" data-t-attr="title"><input type="checkbox" id="avisos" /> <span data-t>Avisos</span></label>
+            <label class="chave" title="Valor pago no último ano fechado: círculo com área proporcional" data-t-attr="title"><input type="checkbox" id="orcamento" /> <span data-t>Orçamento</span></label>
+            <span id="processo-ativo" class="etiqueta forte" hidden><span></span> <a href="#/mapa" aria-label="Fechar o processo" title="Fechar o processo" data-t-attr="aria-label title">✕</a></span>
+          </div>
+          <div id="mapa"></div>
+        </section>
+        <section id="aba-processos" class="aba" aria-label="Processos" data-t-attr="aria-label" hidden>
+          <div id="processos-lista"></div>
+          <div id="processo-vista" hidden>
+            <div class="processo-topo">
+              <a class="link voltar" href="#/processos" data-t>← Todos os processos</a>
+              <h2 id="processo-titulo"></h2>
+            </div>
+            <div id="fluxo" aria-label="Fluxo do processo em raias" data-t-attr="aria-label"></div>
+          </div>
+        </section>
+        <div id="matriz" class="aba" aria-label="Matriz de competências" data-t-attr="aria-label" hidden></div>
+        <div id="dinheiro" class="aba" aria-label="Orçamento executado e repasses" data-t-attr="aria-label" hidden></div>
+        <div id="calendario" class="aba" aria-label="Calendário dos ciclos e dos mandatos" data-t-attr="aria-label" hidden></div>
+        <div id="sobre" class="aba" aria-label="Sobre o br-grama" data-t-attr="aria-label" hidden></div>
+        <div id="carregando" class="carregando" role="status"><span class="girador" aria-hidden="true"></span> <span data-t>Carregando os dados…</span></div>
       </div>
       <div id="folha" data-estado="recolhida">
         <button id="alca" class="so-celular" aria-controls="painel" aria-expanded="false"><span class="puxador" aria-hidden="true"></span><span id="alca-titulo" data-t>Como funciona o Estado brasileiro</span></button>

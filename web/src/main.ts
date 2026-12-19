@@ -1,4 +1,4 @@
-import { carregar, formatarData, normalizar, GRUPOS_RELACAO, type Entidade, type Etapa, type Regime } from "./dados.ts";
+import { carregar, numero, reais, GRUPOS_RELACAO, type Entidade, type Etapa, type Regime } from "./dados.ts";
 import { Mapa } from "./mapa.ts";
 import { Fluxo } from "./fluxo.ts";
 import { Matriz } from "./matriz.ts";
@@ -6,6 +6,8 @@ import { Dinheiro } from "./dinheiro.ts";
 import { Calendario } from "./calendario.ts";
 import { mostrarSobre } from "./sobre.ts";
 import { Painel, amostraTraco } from "./painel.ts";
+import { Busca, type Achado } from "./busca.ts";
+import { ListaProcessos } from "./processos.ts";
 import { emIngles, t, traduzirHtml, trocarIdioma } from "./i18n.ts";
 
 const esc = (s: unknown) =>
@@ -23,94 +25,206 @@ if (emIngles) {
 }
 botaoIdioma.addEventListener("click", trocarIdioma);
 
-const dados = await carregar();
-$("data-referencia").textContent = t("Retrato de {data}", { data: formatarData(dados.data) });
-
-// Estado da interface
-let processoAtual: Entidade | null = null;
-let regimeAtual: string | null = null;
+const dados = await carregar().catch((erro: Error) => {
+  $("carregando").innerHTML = `<p>${esc(erro.message)}</p><button class="botao-texto" onclick="location.reload()">${t("Tentar de novo")}</button>`;
+  throw erro;
+});
 
 const mapa = new Mapa($("mapa"), dados);
-const fluxo = new Fluxo($("fluxo"), dados, (etapaId) => selecionarEtapa(etapaId));
+const fluxo = new Fluxo($("fluxo"), dados, (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime }));
 const painel = new Painel($("painel"), dados, {
-  selecionar: (id) => selecionar(id, true),
-  selecionarEtapa: (_processo, etapaId) => selecionarEtapa(etapaId),
-  alternarRegime: (_processo, regimeId) => alternarRegime(regimeId),
+  selecionar: (id) => abrirEntidade(id, true),
+  selecionarEtapa: (processo, etapaId) => ir({ aba: "processos", processo, etapa: etapaId, regime: estado.regime }),
+  alternarRegime: (processo, regimeId) => ir({ aba: "processos", processo, etapa: estado.etapa, regime: regimeId ?? undefined }),
 });
-painel.mostrarLegenda();
-const matriz = new Matriz($("matriz"), dados, (id) => painel.mostrar(id));
-const dinheiro = new Dinheiro($("dinheiro"), dados, (id) => {
-  painel.mostrar(id);
-  mapa.selecionar(dados.noDe(id) ?? null);
-});
-
+const matriz = new Matriz($("matriz"), dados, (id) => ir({ aba: "matriz", entidade: id }));
+const dinheiro = new Dinheiro($("dinheiro"), dados, (id) => ir({ aba: "dinheiro", entidade: id }));
+const listaProcessos = new ListaProcessos($("processos-lista"), dados);
 const calendario = new Calendario(
   $("calendario"),
   dados,
-  (processoId, etapaId) => {
-    escolherProcesso(processoId);
-    selecionarEtapa(etapaId);
-  },
-  (id) => selecionar(id, true),
+  (processo, etapa) => ir({ aba: "processos", processo, etapa }),
+  (id) => abrirEntidade(id, true),
 );
+$("carregando").remove();
 
-// ---------- Abas: mapa e fluxo do processo ----------
-const abaFluxo = $<HTMLButtonElement>("aba-fluxo");
-type Aba = "mapa" | "fluxo" | "matriz" | "dinheiro" | "calendario" | "sobre";
-function mostrarAba(aba: Aba) {
-  for (const id of ["mapa", "fluxo", "matriz", "dinheiro", "calendario", "sobre"]) $(id).hidden = id !== aba;
-  for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) {
-    b.setAttribute("aria-selected", String(b.dataset.aba === aba));
+// ---------- Endereços (D69 e) ----------
+// #/mapa · #/e/<id> (mapa com a entidade) · #/<aba> · #/<aba>/e/<id> · #/processos · #/p/<processo>[/<etapa>]
+// Parâmetros: ?p=<processo> (processo ativo fora da aba Processos) e ?r=<regime>.
+type Aba = "mapa" | "processos" | "matriz" | "dinheiro" | "calendario" | "sobre";
+interface Rota {
+  aba: Aba;
+  entidade?: string;
+  processo?: string;
+  etapa?: string;
+  regime?: string;
+}
+const SLUG: Record<Aba, string> = { mapa: "mapa", processos: "processos", matriz: "competencias", dinheiro: "dinheiro", calendario: "calendario", sobre: "sobre" };
+const ABA_DO_SLUG = Object.fromEntries(Object.entries(SLUG).map(([a, s]) => [s, a as Aba])) as Record<string, Aba>;
+// Os ids levam ":", que fica legível no endereço.
+const cod = (s: string) => encodeURIComponent(s).replace(/%3A/gi, ":");
+
+function formatar(r: Rota): string {
+  let caminho: string;
+  const params = new URLSearchParams();
+  if (r.aba === "processos" && r.processo && !r.entidade) caminho = `p/${cod(r.processo)}${r.etapa ? `/${cod(r.etapa)}` : ""}`;
+  else {
+    caminho = r.entidade ? `${r.aba === "mapa" ? "" : `${SLUG[r.aba]}/`}e/${cod(r.entidade)}` : SLUG[r.aba];
+    if (r.processo) params.set("p", r.processo);
+    if (r.etapa && r.processo) params.set("etapa", r.etapa);
   }
+  if (r.regime && r.processo) params.set("r", r.regime);
+  const q = params.toString().replace(/%3A/gi, ":");
+  return `#/${caminho}${q ? `?${q}` : ""}`;
+}
+
+function ler(hash: string): Rota {
+  const [caminho, q = ""] = hash.replace(/^#\/?/, "").split("?");
+  const partes = caminho.split("/").filter(Boolean).map(decodeURIComponent);
+  const params = new URLSearchParams(q);
+  const rota: Rota = { aba: "mapa" };
+  if (partes[0] === "e" && partes[1]) rota.entidade = partes[1];
+  else if (partes[0] === "p" && partes[1]) {
+    rota.aba = "processos";
+    rota.processo = partes[1];
+    if (partes[2]) rota.etapa = partes[2];
+  } else if (partes[0] && ABA_DO_SLUG[partes[0]]) {
+    rota.aba = ABA_DO_SLUG[partes[0]];
+    if (partes[1] === "e" && partes[2]) rota.entidade = partes[2];
+  }
+  rota.processo ??= params.get("p") ?? undefined;
+  rota.etapa ??= params.get("etapa") ?? undefined;
+  rota.regime = params.get("r") ?? undefined;
+  // Endereço com id que não existe (link antigo, erro de digitação): cai na aba, sem a entidade.
+  if (rota.entidade && !dados.get(rota.entidade)) rota.entidade = undefined;
+  if (rota.processo && dados.get(rota.processo)?.tipo !== "processo") rota.processo = rota.etapa = undefined;
+  return rota;
+}
+
+let estado: Rota = { aba: "mapa" };
+let centralizarNaProxima = false;
+
+/** Vai para uma rota: grava no histórico (Voltar funciona) e mostra. */
+function ir(r: Rota, { centralizar = false } = {}) {
+  centralizarNaProxima = centralizar;
+  const hash = formatar(r);
+  // Mostra já, sem esperar o hashchange (que chega uma tarefa depois, atrás do que o mapa estiver desenhando).
+  if (hash !== location.hash) {
+    hashAplicado = hash;
+    location.hash = hash;
+  }
+  aplicar(ler(hash));
+}
+/** O último endereço mostrado por ir(); o hashchange que ele provoca não mostra de novo. */
+let hashAplicado: string | null = null;
+
+/** Abre uma entidade na aba atual (no mapa, se ela for um nó); um processo abre na aba Processos. */
+function abrirEntidade(id: string, centralizar = false) {
+  const e = dados.get(id);
+  if (!e) return;
+  if (e.tipo === "processo") return ir({ aba: "processos", processo: id });
+  // Na aba Processos, a ficha abre ao lado do fluxo; o processo continua no endereço.
+  ir({ aba: estado.aba, entidade: id, processo: estado.processo, etapa: estado.etapa, regime: estado.regime }, { centralizar });
+}
+
+// ---------- Abas ----------
+const SECAO: Record<Aba, string> = { mapa: "aba-mapa", processos: "aba-processos", matriz: "matriz", dinheiro: "dinheiro", calendario: "calendario", sobre: "sobre" };
+let sobreMontado = false;
+function mostrarAba(aba: Aba) {
+  for (const [a, id] of Object.entries(SECAO)) $(id).hidden = a !== aba;
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) b.setAttribute("aria-selected", String(b.dataset.aba === aba));
+  document.body.dataset.aba = aba;
   if (aba === "mapa") mapa.cy.resize();
-  else if (aba === "fluxo") fluxo.enquadrar();
   else if (aba === "matriz") matriz.mostrar();
   else if (aba === "calendario") calendario.mostrar();
-  else if (aba === "sobre") mostrarSobre($("sobre"), dados);
-  else dinheiro.mostrar();
+  else if (aba === "dinheiro") dinheiro.mostrar();
+  else if (aba === "sobre" && !sobreMontado) {
+    sobreMontado = true;
+    mostrarSobre($("sobre"), dados);
+  }
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) {
-  b.addEventListener("click", () => mostrarAba(b.dataset.aba as Aba));
+  b.addEventListener("click", () => {
+    const aba = b.dataset.aba as Aba;
+    // A aba Processos volta ao processo aberto, se houver; as outras abrem sem ficha ao lado.
+    ir(aba === "processos" ? { aba, processo: estado.processo, regime: estado.regime } : { aba, processo: aba === "mapa" ? estado.processo : undefined });
+  });
 }
 
-// ---------- Seleção ----------
-function selecionar(id: string | null, centralizar = false) {
-  if (!id) {
+// ---------- Mostrar uma rota ----------
+let camadaAvisos = false;
+let camadaOrcamento = false;
+let processoNoMapa: string | undefined;
+
+function aplicar(r: Rota) {
+  const antes = estado;
+  estado = r;
+  const processo = r.processo ? dados.get(r.processo)! : null;
+
+  // Processo: estações no mapa e raias na aba Processos.
+  if (r.processo !== processoNoMapa) {
+    processoNoMapa = r.processo;
+    mapa.mostrarProcesso(processo);
+    if (processo) {
+      fluxo.mostrar(processo);
+      $("processo-titulo").textContent = processo.nome;
+    }
+  }
+  if (processo && (r.regime !== antes.regime || r.processo !== antes.processo)) {
+    const regime = ((processo.regimes as Regime[] | undefined) ?? []).find((x) => x.id === r.regime) ?? null;
+    fluxo.destacarRegime(regime);
+  }
+
+  mostrarAba(r.aba);
+  const vendoFluxo = r.aba === "processos" && !!processo;
+  $("processos-lista").hidden = vendoFluxo;
+  $("processo-vista").hidden = !vendoFluxo;
+  if (r.aba === "processos" && !processo) listaProcessos.mostrar();
+  // Reenquadra só ao abrir a aba ou trocar de processo: clicar numa etapa não perde o zoom.
+  if (vendoFluxo && (antes.aba !== "processos" || r.processo !== antes.processo || !antes.processo)) fluxo.enquadrar();
+  // No mapa, o processo ativo aparece como etiqueta que se pode fechar.
+  const chip = $("processo-ativo");
+  chip.hidden = !processo || r.aba !== "mapa";
+  if (processo) chip.querySelector("span")!.textContent = processo.nome;
+
+  // Painel (D69 d): pertence à aba. Mapa: ficha ou legenda; Processos: processo, etapa ou ficha; outras abas: só ficha.
+  const comPainel = !!r.entidade || r.aba === "mapa" || vendoFluxo;
+  document.body.dataset.painel = comPainel ? "sim" : "nao";
+  if (r.entidade) {
+    painel.mostrar(r.entidade);
+    if (r.aba === "mapa") mapa.selecionar(dados.noDe(r.entidade) ?? null, centralizarNaProxima);
+  } else if (vendoFluxo) {
+    if (r.etapa) {
+      painel.mostrarEtapa(processo!, r.etapa, r.regime ?? null);
+      mapa.focarEtapa((processo!.etapas as Etapa[]).find((e) => e.id === r.etapa) ?? null);
+    } else painel.mostrarProcesso(processo!, r.regime ?? null);
+    fluxo.focarEtapa(r.etapa ?? null);
+  } else if (r.aba === "mapa") {
     mapa.selecionar(null);
-    if (processoAtual) painel.mostrarProcesso(processoAtual, regimeAtual);
+    if (camadaAvisos) painel.mostrarAvisos();
+    else if (camadaOrcamento) painel.mostrarLegendaOrcamento();
     else painel.mostrarLegenda();
-    return;
   }
-  if (dados.get(id)?.tipo === "processo") {
-    escolherProcesso(id);
-    return;
-  }
-  mapa.selecionar(dados.noDe(id) ?? null, centralizar);
-  painel.mostrar(id);
-  if (!$("fluxo").hidden && dados.noDe(id)) mostrarAba("mapa");
+  centralizarNaProxima = false;
 }
 
-function selecionarEtapa(etapaId: string) {
-  if (!processoAtual) return;
-  const etapa = (processoAtual.etapas as Etapa[]).find((e) => e.id === etapaId)!;
-  painel.mostrarEtapa(processoAtual, etapaId, regimeAtual);
-  fluxo.focarEtapa(etapaId);
-  mapa.focarEtapa(etapa);
-}
+addEventListener("hashchange", () => {
+  const jaMostrado = location.hash === hashAplicado;
+  hashAplicado = null; // só o primeiro hashchange depois de ir() é o dele; Voltar e Avançar mostram sempre
+  if (!jaMostrado) aplicar(ler(location.hash));
+});
 
-mapa.cy.on("tap", "node", (ev) => selecionar(ev.target.id()));
+// ---------- Mapa ----------
+mapa.cy.on("tap", "node", (ev) => ir({ aba: "mapa", entidade: ev.target.id(), processo: estado.processo }));
 mapa.cy.on("tap", (ev) => {
-  if (ev.target === mapa.cy) selecionar(null);
+  if (ev.target === mapa.cy) ir({ aba: "mapa", processo: estado.processo });
 });
-mapa.cy.on("tap", "edge.rel, edge.variacao", (ev) => selecionar(ev.target.id()));
+mapa.cy.on("tap", "edge.rel, edge.variacao", (ev) => ir({ aba: "mapa", entidade: ev.target.id(), processo: estado.processo }));
 fluxo.cy.on("tap", (ev) => {
-  if (ev.target === fluxo.cy && processoAtual) {
-    fluxo.focarEtapa(null);
-    painel.mostrarProcesso(processoAtual, regimeAtual);
-  }
+  if (ev.target === fluxo.cy && estado.processo) ir({ aba: "processos", processo: estado.processo, regime: estado.regime });
 });
 
-// ---------- Relações ----------
+// Relações: todas, e quais grupos.
 const filtros = $("filtro-grupos");
 for (const [grupo, nome] of Object.entries(GRUPOS_RELACAO)) {
   const label = document.createElement("label");
@@ -124,145 +238,100 @@ filtros.addEventListener("change", (ev) => {
 $<HTMLInputElement>("todas-relacoes").addEventListener("change", (ev) => {
   mapa.mostrarTodasRelacoes((ev.target as HTMLInputElement).checked);
 });
-
-// ---------- Processos ----------
-const seletor = $<HTMLSelectElement>("processo");
-seletor.innerHTML = `<option value="">${t("Nenhum")}</option>${dados
-  .todas("processo")
-  .map((p) => `<option value="${p.id}">${p.nome}</option>`)
-  .join("")}`;
-
-function escolherProcesso(id: string) {
-  seletor.value = id;
-  processoAtual = id ? dados.get(id)! : null;
-  regimeAtual = null;
-  mapa.mostrarProcesso(processoAtual);
-  abaFluxo.disabled = !processoAtual;
-  if (processoAtual) {
-    fluxo.mostrar(processoAtual);
-    painel.mostrarProcesso(processoAtual);
-    mostrarAba("fluxo");
-  } else {
-    painel.mostrarLegenda();
-    mostrarAba("mapa");
-  }
+// Avisos e Orçamento: a legenda da camada aparece no painel do mapa enquanto nada está selecionado.
+function trocarCamada() {
+  if (estado.aba === "mapa" && !estado.entidade) aplicar(estado);
+  else ir({ aba: "mapa", processo: estado.processo });
 }
-seletor.addEventListener("change", () => escolherProcesso(seletor.value));
-
-function alternarRegime(regimeId: string | null) {
-  if (!processoAtual) return;
-  regimeAtual = regimeId;
-  const regime = ((processoAtual.regimes as Regime[] | undefined) ?? []).find((r) => r.id === regimeId) ?? null;
-  fluxo.destacarRegime(regime);
-  painel.mostrarProcesso(processoAtual, regimeAtual);
-}
-
-// ---------- Avisos ----------
 $<HTMLInputElement>("avisos").addEventListener("change", (ev) => {
-  const ligado = (ev.target as HTMLInputElement).checked;
-  mapa.mostrarAvisos(ligado);
-  if (ligado) {
-    painel.mostrarAvisos();
-    mostrarAba("mapa");
-  } else painel.mostrarLegenda();
+  camadaAvisos = (ev.target as HTMLInputElement).checked;
+  mapa.mostrarAvisos(camadaAvisos);
+  trocarCamada();
 });
-
-// ---------- Orçamento (D48) ----------
 $<HTMLInputElement>("orcamento").addEventListener("change", (ev) => {
-  const ligado = (ev.target as HTMLInputElement).checked;
-  mapa.mostrarOrcamento(ligado);
-  if (ligado) {
-    painel.mostrarLegendaOrcamento();
-    mostrarAba("mapa");
-  } else painel.mostrarLegenda();
+  camadaOrcamento = (ev.target as HTMLInputElement).checked;
+  mapa.mostrarOrcamento(camadaOrcamento);
+  trocarCamada();
 });
 
-// ---------- Busca ----------
+// ---------- Busca (D68) ----------
 const busca = $<HTMLInputElement>("busca");
 const resultados = $<HTMLUListElement>("busca-resultados");
-type Buscavel = { id: string; rotulo: string; tipo: string; chave: string; unidade?: { est: string; codigo: string } };
-const NOME_TIPO_BUSCA: Record<string, string> = { orgao: t("órgão"), cargo: t("cargo"), pessoa: t("pessoa"), processo: t("processo"), objeto: t("objeto") };
-const buscaveis: Buscavel[] = dados
-  .todas()
-  .filter((e) => e.tipo in NOME_TIPO_BUSCA)
-  .map((e) => ({ id: e.id, rotulo: `${e.nome}${e.sigla ? ` (${e.sigla})` : ""}`, tipo: NOME_TIPO_BUSCA[e.tipo], chave: normalizar(`${e.nome} ${e.sigla ?? ""}${e.nome_pt ? ` ${e.nome_pt}` : ""}`) }));
-// Unidades internas do SIORG (D63): levam ao órgão, com a árvore aberta na unidade. As que já são nós do mapa ficam de fora.
-for (const est of dados.todas().filter((e) => e.tipo === "estrutura")) {
-  const dono = dados.get(est.de as string);
-  if (!dono) continue;
-  for (const u of est.unidades as { codigo: string; nome: string; sigla?: string; colegiada?: boolean; mapa?: string }[]) {
-    if (u.mapa) continue;
-    buscaveis.push({
-      id: dono.id,
-      rotulo: `${u.nome}${u.sigla ? ` (${u.sigla})` : ""}`,
-      tipo: u.colegiada ? t("colegiado em {orgao}", { orgao: dono.sigla ?? dono.nome }) : t("unidade em {orgao}", { orgao: dono.sigla ?? dono.nome }),
-      chave: normalizar(`${u.nome} ${u.sigla ?? ""}`),
-      unidade: { est: est.id, codigo: u.codigo },
-    });
-  }
+const indice = new Busca(dados);
+let achados: Achado[] = [];
+let ativo = -1;
+
+function fecharBusca() {
+  resultados.hidden = true;
+  resultados.innerHTML = "";
+  busca.setAttribute("aria-expanded", "false");
+  busca.removeAttribute("aria-activedescendant");
+  achados = [];
+  ativo = -1;
+}
+function marcarAtivo() {
+  for (const li of resultados.querySelectorAll<HTMLElement>("li[data-i]")) li.setAttribute("aria-selected", String(Number(li.dataset.i) === ativo));
+  if (ativo >= 0) {
+    busca.setAttribute("aria-activedescendant", `busca-op-${ativo}`);
+    $(`busca-op-${ativo}`)?.scrollIntoView({ block: "nearest" });
+  } else busca.removeAttribute("aria-activedescendant");
+}
+function escolher(a: Achado | undefined) {
+  if (!a) return;
+  fecharBusca();
+  busca.value = "";
+  busca.blur();
+  if (a.unidade) painel.destacarUnidade(a.unidade.est, a.unidade.codigo);
+  abrirEntidade(a.id, true);
 }
 busca.addEventListener("input", () => {
-  const q = normalizar(busca.value.trim());
-  if (!q) {
-    resultados.hidden = true;
-    return;
-  }
-  // Entidades do mapa primeiro, depois as unidades do SIORG.
-  const achados = buscaveis.filter((b) => b.chave.includes(q));
-  const encontrados = [...achados.filter((b) => !b.unidade), ...achados.filter((b) => b.unidade)].slice(0, 10);
+  const q = busca.value.trim();
+  if (!q) return fecharBusca();
+  achados = indice.buscar(q);
+  ativo = achados.length ? 0 : -1;
   resultados.innerHTML =
-    encontrados
-      .map((b) => {
-        const i = buscaveis.indexOf(b);
-        return `<li role="option" data-id="${esc(b.id)}" data-i="${i}">${esc(b.rotulo)}<div class="tipo">${esc(b.tipo)}</div></li>`;
-      })
-      .join("") || `<li>${t("Nada encontrado")}</li>`;
+    achados.map((a, i) => `<li role="option" id="busca-op-${i}" data-i="${i}" data-id="${esc(a.id)}" aria-selected="${i === ativo}">${esc(a.rotulo)}<div class="tipo">${esc(a.tipo)}</div></li>`).join("") ||
+    `<li class="vazio">${t("Nada encontrado")}</li>`;
   resultados.hidden = false;
+  busca.setAttribute("aria-expanded", "true");
+  marcarAtivo();
 });
+resultados.addEventListener("mousedown", (ev) => ev.preventDefault()); // o clique não tira o foco da busca antes de escolher
 resultados.addEventListener("click", (ev) => {
-  const li = (ev.target as HTMLElement).closest<HTMLElement>("li[data-id]");
-  if (!li) return;
-  resultados.hidden = true;
-  busca.value = "";
-  const unidade = buscaveis[Number(li.dataset.i)]?.unidade;
-  if (unidade) painel.destacarUnidade(unidade.est, unidade.codigo);
-  selecionar(li.dataset.id!, true);
+  const li = (ev.target as HTMLElement).closest<HTMLElement>("li[data-i]");
+  if (li) escolher(achados[Number(li.dataset.i)]);
 });
 busca.addEventListener("keydown", (ev) => {
-  if (ev.key === "Enter") resultados.querySelector<HTMLElement>("li[data-id]")?.click();
-  if (ev.key === "Escape") resultados.hidden = true;
+  if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+    if (!achados.length) return;
+    ev.preventDefault();
+    ativo = (ativo + (ev.key === "ArrowDown" ? 1 : -1) + achados.length) % achados.length;
+    marcarAtivo();
+  } else if (ev.key === "Enter") {
+    ev.preventDefault();
+    escolher(achados[ativo]);
+  } else if (ev.key === "Escape") fecharBusca();
 });
+busca.addEventListener("blur", () => setTimeout(fecharBusca, 150));
 
-// ---------- Celular (D65): filtros recolhíveis e painel como folha que sobe da base ----------
+// ---------- Celular (D65): painel como folha que sobe da base ----------
 const celular = matchMedia("(max-width: 760px)");
-const botaoFiltros = $<HTMLButtonElement>("filtros");
-botaoFiltros.addEventListener("click", () => {
-  const aberto = document.body.classList.toggle("filtros-abertos");
-  botaoFiltros.setAttribute("aria-expanded", String(aberto));
-});
-// Escolher um processo ou uma camada fecha os filtros, para o mapa aparecer.
-$("camadas").addEventListener("change", () => {
-  if (!celular.matches) return;
-  document.body.classList.remove("filtros-abertos");
-  botaoFiltros.setAttribute("aria-expanded", "false");
-});
 type EstadoFolha = "recolhida" | "meia" | "cheia";
 const folha = $("folha");
 const alca = $<HTMLButtonElement>("alca");
-function estadoFolha(estado: EstadoFolha) {
-  folha.dataset.estado = estado;
-  alca.setAttribute("aria-expanded", String(estado !== "recolhida"));
+function estadoFolha(estadoNovo: EstadoFolha) {
+  folha.dataset.estado = estadoNovo;
+  alca.setAttribute("aria-expanded", String(estadoNovo !== "recolhida"));
 }
 alca.addEventListener("click", () => {
   const ordem: EstadoFolha[] = ["recolhida", "meia", "cheia"];
   estadoFolha(ordem[(ordem.indexOf(folha.dataset.estado as EstadoFolha) + 1) % ordem.length]);
 });
-// Cada vez que o painel muda de conteúdo (a legenda inicial já está lá), o título vai para a alça e a folha sobe até a metade.
+// Cada vez que o painel muda de conteúdo, o título vai para a alça e a folha sobe até a metade.
 const tituloAlca = () => ($("alca-titulo").textContent = $("painel").querySelector("h2")?.textContent ?? t("Detalhes"));
-tituloAlca();
 new MutationObserver(() => {
   tituloAlca();
-  if (celular.matches && folha.dataset.estado === "recolhida") estadoFolha("meia");
+  if (celular.matches && folha.dataset.estado === "recolhida" && estado.entidade) estadoFolha("meia");
 }).observe($("painel"), { childList: true });
 
 // ---------- Tema claro/escuro: as cores dos mapas vêm das variáveis CSS ----------
@@ -273,5 +342,16 @@ $("tema").addEventListener("click", () => {
   fluxo.reaplicarEstilo();
 });
 
-// Acesso para testes automáticos no navegador (scripts de conferência visual).
-(globalThis as Record<string, unknown>).brGrama = { dados, mapa };
+// Primeira tela: o que está no endereço (link compartilhado, centrado no mapa) ou o mapa.
+centralizarNaProxima = true;
+aplicar(ler(location.hash));
+tituloAlca();
+
+// Acesso para testes automáticos no navegador (scripts/medir): dados, mapa e como abrir uma entidade.
+// O primeiro formatador de números custa dezenas de ms (dados do idioma); cria-se com o navegador ocioso.
+(window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200)))(() => {
+  reais(1);
+  numero(1);
+});
+
+(globalThis as Record<string, unknown>).brGrama = { dados, mapa, painel, abrir: (id: string) => ir({ aba: "mapa", entidade: id }) };

@@ -1,0 +1,260 @@
+// Mede a interface publicada por um servidor local (ex.: `npx vite preview --port 4173`).
+// Uso: node scripts/medir/medir.mjs [--url http://127.0.0.1:4173/] [--n 5] [--perfis celular,desktop]
+//        [--so carga,busca,entidade,abas,rotas] [--rotulo nome]
+// Grava relatorio.json, resumo.md e capturas em .medicoes/<rotulo>/ (fora do git).
+//
+// Contrato com o site (ver web/src/main.ts): globalThis.brGrama aparece quando a tela inicial está
+// usável; brGrama.dados.get(id) devolve a entidade; brGrama.abrir(id), se existir, abre a página
+// da entidade (senão o script toca o nó no mapa). A busca é #busca com resultados em
+// #busca-resultados li[data-id]; as abas são botões [data-aba].
+import { execSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { abrir, espera, PERFIS } from "./cdp.mjs";
+
+const aqui = dirname(fileURLToPath(import.meta.url));
+const raiz = join(aqui, "..", "..");
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((acc, a, i, v) => (a.startsWith("--") ? [...acc, [a.slice(2), v[i + 1]?.startsWith("--") ? "1" : v[i + 1] ?? "1"]] : acc), []),
+);
+const URL_BASE = args.url ?? "http://127.0.0.1:4173/";
+const N = Number(args.n ?? 5);
+const PERFIS_USADOS = (args.perfis ?? "celular,desktop").split(",");
+const CENARIOS = new Set((args.so ?? "carga,busca,entidade,abas,rotas,interacao").split(","));
+let rotulo = args.rotulo;
+if (!rotulo) {
+  try {
+    rotulo = execSync("git rev-parse --short HEAD", { cwd: raiz }).toString().trim();
+  } catch {
+    rotulo = "sem-git";
+  }
+}
+const saida = join(raiz, ".medicoes", rotulo);
+mkdirSync(saida, { recursive: true });
+
+const ENTIDADES = ["cargo:presidente-da-republica", "org:stf", "cargo:deputado-federal", "org:ministerio-da-saude"];
+const ABAS = ["mapa", "processos", "fluxo", "matriz", "dinheiro", "calendario", "sobre", "inicio"];
+
+// Injetado antes de qualquer script do site: hora em que a tela fica usável e tarefas longas.
+const SONDA = `(() => {
+  globalThis.__tarefas = [];
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) __tarefas.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: "longtask", buffered: true }); } catch {}
+  const t = setInterval(() => { if (globalThis.brGrama) { globalThis.__pronto = Math.round(performance.now()); clearInterval(t); } }, 20);
+})()`;
+
+// Espera dois quadros e uma volta do laço de eventos: o navegador já pintou o que mudou.
+const PINTOU = `await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));`;
+
+const mediana = (v) => {
+  const s = v.filter((x) => x != null).sort((a, b) => a - b);
+  return s.length ? s[Math.floor((s.length - 1) / 2)] : null;
+};
+
+async function esperarPronto(b, limite = 180000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < limite) {
+    const v = await b.avaliar("globalThis.__pronto || 0").catch(() => 0);
+    if (v) return v;
+    await espera(100);
+  }
+  return null;
+}
+
+async function carga(perfilNome, lang) {
+  const perfil = PERFIS[perfilNome];
+  const rodadas = [];
+  for (let i = 0; i < N; i++) {
+    const b = await abrir(perfil);
+    try {
+      await b.antesDeCarregar(SONDA);
+      await b.navegar(URL_BASE + (lang === "en" ? "?lang=en" : ""));
+      const pronto = await esperarPronto(b);
+      await espera(500);
+      const info = await b.avaliar(`({
+        fcp: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0),
+        tarefas: __tarefas,
+        heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null,
+      })`);
+      const ate = (pronto ?? Infinity) + 50;
+      const maiorTarefa = Math.max(0, ...info.tarefas.filter(([ini]) => ini <= ate).map(([, d]) => d));
+      const transf = b.transferencias();
+      rodadas.push({ pronto, fcp: info.fcp, maiorTarefa, kb: Math.round(transf.reduce((s, x) => s + x.bytes, 0) / 1024), heap: info.heap, arquivos: transf.map((x) => ({ arquivo: x.url.replace(URL_BASE, ""), kb: +(x.bytes / 1024).toFixed(1) })), erros: [...b.erros] });
+      if (i === 0) await b.captura(join(saida, `inicio-${perfilNome}${lang === "en" ? "-en" : ""}.png`));
+    } finally {
+      await b.fechar();
+    }
+  }
+  return {
+    perfil: perfilNome,
+    lang: lang ?? "pt",
+    pronto_ms: mediana(rodadas.map((r) => r.pronto)),
+    fcp_ms: mediana(rodadas.map((r) => r.fcp)),
+    maior_tarefa_ms: mediana(rodadas.map((r) => r.maiorTarefa)),
+    transferido_kb: mediana(rodadas.map((r) => r.kb)),
+    rodadas,
+  };
+}
+
+/** Abre o site uma vez no perfil e roda `f` com a página pronta. */
+async function comPagina(perfilNome, lang, f) {
+  const b = await abrir(PERFIS[perfilNome]);
+  try {
+    await b.antesDeCarregar(SONDA);
+    await b.navegar(URL_BASE + (lang === "en" ? "?lang=en" : ""));
+    await esperarPronto(b);
+    await espera(500);
+    return await f(b);
+  } finally {
+    await b.fechar();
+  }
+}
+
+async function busca() {
+  const { casos } = JSON.parse(readFileSync(join(aqui, "busca-esperada.json"), "utf8"));
+  const res = [];
+  for (const lang of ["pt", "en"]) {
+    const meus = casos.filter((c) => (c.lang ?? "pt") === lang);
+    if (!meus.length) continue;
+    await comPagina("desktop", lang, async (b) => {
+      for (const c of meus) {
+        const r = await b.avaliar(`(async () => {
+          const inp = document.getElementById("busca");
+          const lista = document.getElementById("busca-resultados");
+          inp.focus(); inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true }));
+          ${PINTOU}
+          const t0 = performance.now();
+          inp.value = ${JSON.stringify(c.q)};
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          for (let i = 0; i < 150 && (lista.hidden || !lista.querySelector("li")); i++) await new Promise((r) => setTimeout(r, 20));
+          ${PINTOU}
+          const ms = Math.round(performance.now() - t0);
+          const itens = [...lista.querySelectorAll("li[data-id]")].map((li) => ({ id: li.dataset.id, rotulo: li.textContent.trim() }));
+          return { ms, itens };
+        })()`);
+        const ate = c.ate ?? 1;
+        const pos = r.itens.findIndex((it) => it.id === c.primeiro && (!c.rotulo || it.rotulo.includes(c.rotulo)));
+        res.push({ q: c.q, lang, esperado: c.primeiro, posicao: pos < 0 ? null : pos + 1, passou: pos >= 0 && pos < ate, ms: r.ms, primeiros: r.itens.slice(0, 3).map((it) => it.id) });
+      }
+    });
+  }
+  return res;
+}
+
+const ABRIR = (id) => `(async () => {
+  const id = ${JSON.stringify(id)};
+  const nome = brGrama.dados.get(id).nome;
+  const achou = () => [...document.querySelectorAll("h1, h2")].some((h) => h.offsetParent !== null && h.textContent.trim().startsWith(nome));
+  const t0 = performance.now();
+  if (brGrama.abrir) brGrama.abrir(id); else brGrama.mapa.cy.getElementById(id).emit("tap");
+  for (let i = 0; i < 1500 && !achou(); i++) await new Promise((r) => setTimeout(r, 20));
+  ${PINTOU}
+  return { ms: Math.round(performance.now() - t0), achou: achou(), altura: Math.max(...[...document.querySelectorAll("#painel, #pagina, main")].map((e) => e.scrollHeight)) };
+})()`;
+
+async function entidade(perfilNome) {
+  return comPagina(perfilNome, "pt", async (b) => {
+    const res = [];
+    for (const id of ENTIDADES) {
+      const r = await b.avaliar(ABRIR(id), 120000);
+      res.push({ id, ...r });
+      await b.captura(join(saida, `entidade-${perfilNome}-${id.replace(/[:]/g, "_")}.png`));
+    }
+    return { perfil: perfilNome, entidades: res };
+  });
+}
+
+async function abas(perfilNome) {
+  return comPagina(perfilNome, "pt", async (b) => {
+    const res = [];
+    for (const aba of ABAS) {
+      const r = await b.avaliar(`(async () => {
+        const bt = document.querySelector('[data-aba="${aba}"]');
+        if (!bt || bt.disabled) return { existe: !!bt, desabilitada: !!bt?.disabled };
+        const t0 = performance.now();
+        bt.click();
+        ${PINTOU}
+        const ms = Math.round(performance.now() - t0);
+        const larg = document.documentElement.clientWidth;
+        const transborda = [...document.querySelectorAll("body *")].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().right > larg + 1 && !e.closest(".abas, [data-rola]")).length;
+        return { existe: true, ms, transborda };
+      })()`);
+      res.push({ aba, ...r });
+      if (r.existe && !r.desabilitada) await b.captura(join(saida, `aba-${perfilNome}-${aba}.png`));
+    }
+    return { perfil: perfilNome, abas: res };
+  });
+}
+
+/** Endereços: um link compartilhado abre a entidade; Voltar retorna à anterior. */
+async function rotas() {
+  const b = await abrir(PERFIS.desktop);
+  const res = {};
+  try {
+    await b.antesDeCarregar(SONDA);
+    await b.navegar(URL_BASE + "#/e/org:stf");
+    await esperarPronto(b);
+    await espera(1500);
+    res.link_compartilhado = await b.avaliar(`[...document.querySelectorAll("h1, h2")].some((h) => h.offsetParent !== null && h.textContent.trim().startsWith(brGrama.dados.get("org:stf").nome))`);
+    await b.avaliar(ABRIR("org:senado-federal"));
+    await b.avaliar(`(async () => { history.back(); await new Promise((r) => setTimeout(r, 800)); })()`);
+    res.voltar = await b.avaliar(`[...document.querySelectorAll("h1, h2")].some((h) => h.offsetParent !== null && h.textContent.trim().startsWith(brGrama.dados.get("org:stf").nome)) && location.href.startsWith(${JSON.stringify(URL_BASE)})`);
+  } finally {
+    await b.fechar();
+  }
+  return res;
+}
+
+/** Metas da fase A (D67): painel do Presidente sem o mapa; Dinheiro ao abrir e a cada tecla. */
+async function interacao() {
+  return comPagina("desktop", "pt", async (b) =>
+    b.avaliar(`(async () => {
+      const P = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+      const med = (v) => v.sort((a, b) => a - b)[Math.floor((v.length - 1) / 2)];
+      const out = {};
+      if (brGrama.painel) {
+        const v = [];
+        for (let i = 0; i < 5; i++) { const t0 = performance.now(); brGrama.painel.mostrar("cargo:presidente-da-republica"); await P(); v.push(performance.now() - t0); }
+        out.painel_presidente_ms = Math.round(med(v));
+      }
+      const aba = document.querySelector('[data-aba="dinheiro"]');
+      let t0 = performance.now(); aba.click(); await P(); out.dinheiro_abrir_ms = Math.round(performance.now() - t0);
+      const campo = document.getElementById("dinheiro-busca");
+      if (campo) {
+        const v = [];
+        for (const q of ["s", "sa", "sau", "saud"]) { const t1 = performance.now(); campo.value = q; campo.dispatchEvent(new Event("input", { bubbles: true })); await P(); v.push(performance.now() - t1); }
+        out.dinheiro_tecla_ms = Math.round(med(v));
+      }
+      return out;
+    })()`),
+  );
+}
+
+const relatorio = { rotulo, url: URL_BASE, data: new Date().toISOString(), n: N };
+if (CENARIOS.has("carga")) {
+  relatorio.carga = [];
+  for (const p of PERFIS_USADOS) for (const lang of ["pt", "en"]) relatorio.carga.push(await carga(p, lang));
+}
+if (CENARIOS.has("busca")) relatorio.busca = await busca();
+if (CENARIOS.has("entidade")) relatorio.entidade = await Promise.all(PERFIS_USADOS.map((p) => entidade(p)));
+if (CENARIOS.has("abas")) relatorio.abas = await Promise.all(PERFIS_USADOS.map((p) => abas(p)));
+if (CENARIOS.has("rotas")) relatorio.rotas = await rotas();
+if (CENARIOS.has("interacao")) relatorio.interacao = await interacao();
+writeFileSync(join(saida, "relatorio.json"), JSON.stringify(relatorio, null, 2));
+
+// Resumo legível
+const l = [`# Medição ${rotulo} (${relatorio.data.slice(0, 16)}, mediana de ${N})`, ""];
+for (const c of relatorio.carga ?? [])
+  l.push(`- carga ${c.perfil} ${c.lang}: usável ${c.pronto_ms} ms; 1ª pintura ${c.fcp_ms} ms; maior tarefa antes de usável ${c.maior_tarefa_ms} ms; transferido ${c.transferido_kb} KB${c.rodadas.some((r) => r.erros.length) ? "; ERROS: " + c.rodadas.flatMap((r) => r.erros).slice(0, 2).join(" | ") : ""}`);
+if (relatorio.busca) {
+  const ok = relatorio.busca.filter((r) => r.passou).length;
+  l.push(`- busca: ${ok}/${relatorio.busca.length} casos certos; tempo mediano ${mediana(relatorio.busca.map((r) => r.ms))} ms`);
+  for (const r of relatorio.busca.filter((r) => !r.passou)) l.push(`  - "${r.q}" (${r.lang}): esperado ${r.esperado}, posição ${r.posicao ?? "fora"}; vieram ${r.primeiros.join(", ")}`);
+}
+for (const e of relatorio.entidade ?? []) l.push(`- abrir entidade (${e.perfil}): ${e.entidades.map((x) => `${x.id} ${x.ms} ms${x.achou ? "" : " (NÃO ABRIU)"}, altura ${x.altura} px`).join("; ")}`);
+for (const a of relatorio.abas ?? []) l.push(`- abas (${a.perfil}): ${a.abas.filter((x) => x.existe && !x.desabilitada).map((x) => `${x.aba} ${x.ms} ms${x.transborda ? ` (${x.transborda} elementos transbordam)` : ""}`).join("; ")}`);
+if (relatorio.interacao) l.push(`- interação (desktop): ${Object.entries(relatorio.interacao).map(([k, v]) => `${k} ${v}`).join("; ")}`);
+if (relatorio.rotas) l.push(`- endereços: link compartilhado ${relatorio.rotas.link_compartilhado ? "abre" : "NÃO abre"}; Voltar ${relatorio.rotas.voltar ? "funciona" : "NÃO funciona"}`);
+writeFileSync(join(saida, "resumo.md"), l.join("\n") + "\n");
+console.log(l.join("\n"));
+console.log(`\nRelatório: ${join(saida, "relatorio.json")}`);

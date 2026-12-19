@@ -11,9 +11,10 @@ const pctTexto = (s: string) => (emIngles ? s.replace(",", ".") : s);
 export function mostrarSobre(el: HTMLElement, dados: Dados) {
   const todas = Object.values(dados.grafo.entidades);
   const conta = (tipo: string) => todas.filter((e) => e.tipo === tipo).length;
-  const verificadas = todas.filter((e) => (e.verificacao as { status?: string } | undefined)?.status === "verificado").length;
-  const pct = todas.length ? pctTexto(((100 * verificadas) / todas.length).toFixed(1).replace(".", ",")) : "—";
-  const cob = (dados.grafo as unknown as { cobertura?: { cf: string | null; adct: string | null; leis: number; artigos_leis: number | null; leis_pct: string | null } }).cobertura;
+  const cob = (dados.grafo as unknown as { cobertura?: { cf: string | null; adct: string | null; leis: number; artigos_leis: number | null; leis_pct: string | null; verificadas?: number; total_entidades?: number } }).cobertura;
+  // A contagem vem pronta do build: o pacote do site não leva a verificação de cada entidade (D69 f).
+  const verificadas = cob?.verificadas ?? 0;
+  const pct = cob?.total_entidades ? pctTexto(((100 * verificadas) / cob.total_entidades).toFixed(1).replace(".", ",")) : "—";
   el.innerHTML = `<article>
     <h2>${t("Sobre o br-grama")}</h2>
     <p>${t("Um mapa de como funciona o Estado brasileiro: órgãos, cargos, relações e processos, cada um com a base legal. O retrato é de <strong>{data}</strong>: o que vale nessa data, com quem ocupava os cargos de cúpula nesse dia.", { data: formatarData(dados.data) })}</p>

@@ -76,6 +76,9 @@ export class Matriz {
   }
 
   mostrar() {
+    // Monta uma vez: voltar à aba mantém os filtros na tela e no estado (antes o campo voltava vazio
+    // com o filtro ainda aplicado).
+    if (this.el.querySelector(".matriz")) return;
     this.el.innerHTML = `
       <div class="matriz-topo">
         <h2>${t("Quem cuida de quê")}</h2>
@@ -126,9 +129,9 @@ export class Matriz {
 
     corpo.innerHTML = linhas
       .map(({ m, rels }) => {
-        const celulas = COLUNAS.map(({ ente }) => {
+        const celulas = COLUNAS.map(({ ente, nome }) => {
           const doEnte = rels.filter((r) => r.de === ente && (!this.filtroNatureza || (r.competencia as Competencia).natureza === this.filtroNatureza));
-          return `<td>${doEnte
+          return `<td data-rotulo="${esc(nome)}"${doEnte.length ? "" : ' class="vazia"'}>${doEnte
             .map((r) => {
               const c = r.competencia as Competencia;
               const dispositivo = (r.fontes ?? []).map((f) => f.dispositivo).filter(Boolean).join("; ");

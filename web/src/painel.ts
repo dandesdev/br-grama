@@ -1,6 +1,6 @@
 // Painel lateral: legenda, ficha da entidade selecionada, processo e etapas, lista de avisos.
 // Os textos longos ficam atrás do botão "i" (D25).
-import { Dados, GRUPOS_RELACAO, NOMES_TIPO, formatarData, reais, type Entidade, type Etapa, type FonteRef, type Prazo, type Quorum, type Regime, type ValoresOrcamento } from "./dados.ts";
+import { Dados, GRUPOS_RELACAO, NOMES_TIPO, formatarData, numero, reais, type Entidade, type Etapa, type FonteRef, type Prazo, type Quorum, type Regime, type ValoresOrcamento } from "./dados.ts";
 import { TRACO_GRUPO, diametro } from "./mapa.ts";
 import { LOCALE, emIngles, t } from "./i18n.ts";
 
@@ -39,6 +39,8 @@ interface Eventos {
 export class Painel {
   private aberto = new Set<string>(); // blocos "i" expandidos
   private realce: string | null = null; // unidade do SIORG achada pela busca (D63)
+  /** Listas longas (ex.: os 513 deputados) só viram HTML quando o leitor abre o bloco (D69). */
+  private adiadas = new Map<string, () => string>();
 
   constructor(private el: HTMLElement, private dados: Dados, private eventos: Eventos) {
     el.addEventListener("click", (ev) => {
@@ -54,6 +56,18 @@ export class Painel {
       else if (d.regime !== undefined) this.eventos.alternarRegime(d.processo!, alvo.getAttribute("aria-pressed") === "true" ? null : d.regime);
       else if (d.id) this.eventos.selecionar(d.id);
     });
+    // "toggle" não sobe pela árvore: escuta na captura para preencher a lista adiada na primeira abertura.
+    el.addEventListener(
+      "toggle",
+      (ev) => {
+        const det = ev.target as HTMLDetailsElement;
+        const chave = det.dataset?.adiada;
+        if (!det.open || !chave || !this.adiadas.has(chave)) return;
+        det.insertAdjacentHTML("beforeend", this.adiadas.get(chave)!());
+        this.adiadas.delete(chave);
+      },
+      true,
+    );
   }
 
   // ---------- Peças reutilizadas ----------
@@ -205,7 +219,7 @@ export class Painel {
     const raiz = filhos.get(est.siorg as string) ?? [];
     const vinc = (est.vinculadas as { nome: string; sigla?: string; mapa?: string }[] | undefined) ?? [];
     const consulta = formatarData(est.consulta as string);
-    const resto = (est.ato_interno as number) > 0 ? ` ${t("Abaixo delas, o SIORG registra mais {n} unidades criadas por ato interno.", { n: est.ato_interno as number })}` : "";
+    const resto = (est.ato_interno as number) > 0 ? ` ${t("Abaixo delas, o SIORG registra mais {n} unidades criadas por ato interno.", { n: numero(est.ato_interno as number) })}` : "";
     const aberto = this.aberto.has(est.id);
     return `<h3>${t("Estrutura interna")}</h3>
       <p class="dispositivo">${est.so_ato_interno ? t("{n} unidades: as criadas por lei ou decreto e os dois primeiros níveis criados por ato interno (no SIORG, a estrutura deste órgão está quase toda em ato interno).", { n: unidades.length }) : t("{n} unidades criadas por lei ou decreto.", { n: unidades.length })}${resto} ${t("Fonte: SIORG, consulta em {data}.", { data: consulta })}</p>
@@ -312,7 +326,8 @@ export class Painel {
           .map(([sigla, n]) => `<tr><th scope="row">${esc(sigla)}</th><td><span class="barra-bancada" style="width:${(100 * n) / bancadas[0][1]}%"></span></td><td>${n}</td></tr>`)
           .join("")}</table>`);
         const ordenados = [...ocup].sort((x, y) => x.pessoa.nome.localeCompare(y.pessoa.nome, LOCALE));
-        partes.push(`<details class="lista-ocupantes"><summary>${t("Ver os {n} nomes", { n: ocup.length })}</summary>${ordenados.map(linhaOcupante).join("")}</details>`);
+        this.adiadas.set(e.id, () => ordenados.map(linhaOcupante).join(""));
+        partes.push(`<details class="lista-ocupantes" data-adiada="${esc(e.id)}"><summary>${t("Ver os {n} nomes", { n: ocup.length })}</summary></details>`);
       }
       for (const v of vacancias) {
         const vaga = { n: v.vagas, data: formatarData(v.vigencia.de) };
@@ -349,7 +364,7 @@ export class Painel {
       <dt>${t("Esfera")}</dt><dd>${this.termo("esfera", e.esfera as string)}${e.arquetipo ? ` ${t("(estrutura típica)")}` : ""}</dd>
       ${e.contido_em ? `<dt>${t("Parte de")}</dt><dd>${this.link(e.contido_em as string)}</dd>` : ""}
     </dl>`];
-    const cargos = this.dados.todas("cargo").filter((c) => c.orgao === e.id);
+    const cargos = this.dados.cargosDe(e.id);
     const titulares = this.dados.titularesEm(e.id);
     if (titulares.length) {
       partes.push(`<h3>${t("Titular em {data}", { data: formatarData(this.dados.data) })}</h3>${titulares
@@ -357,7 +372,8 @@ export class Painel {
         .join("")}`);
     }
     if (cargos.length) partes.push(`<h3>${t("Cargos")}</h3><ul>${cargos.map((c) => `<li>${this.link(c.id)}</li>`).join("")}</ul>`);
-    if (e.estrutura_continua) partes.push(`<h3>${t("A estrutura continua")}</h3>${this.fontes(e.estrutura_continua as FonteRef[])}`);
+    // Com a árvore do SIORG, a lista de normas que continuam a estrutura repete o que a árvore mostra (D62).
+    if (e.estrutura_continua && !this.dados.estruturaDe(e.id)) partes.push(`<h3>${t("A estrutura continua")}</h3>${this.fontes(e.estrutura_continua as FonteRef[])}`);
     partes.push(this.estruturaSiorg(e.id));
     return partes.join("");
   }
@@ -382,6 +398,7 @@ export class Painel {
   mostrar(id: string) {
     const e = this.dados.get(id);
     if (!e) return;
+    this.adiadas.clear();
     const partes: string[] = [this.etiquetas(e), `<h2>${esc(e.nome)}${e.sigla ? ` <span class="sub">(${esc(e.sigla)})</span>` : ""}</h2>`];
     if (e.resumo) partes.push(`<p class="resumo">${esc(e.resumo)}</p>`);
     for (const a of this.dados.avisosDe(id)) {

@@ -69,12 +69,20 @@ function elementos(dados: Dados): ElementDefinition[] {
   const { layout, regioes, regiao_de } = dados.grafo;
   const els: ElementDefinition[] = [];
 
+  // Uma passada só para saber quem contém alguém e quais regiões têm um Poder como contêiner.
+  const paiDe = (e: Entidade) => (e.tipo === "cargo" ? e.orgao : e.contido_em) as string | undefined;
+  const pais = new Set<string>();
+  const regioesComPoder = new Set<string>();
+  for (const id of Object.keys(regiao_de)) {
+    const e = dados.get(id)!;
+    const pai = paiDe(e);
+    if (pai) pais.add(pai);
+    if (e.tipo_orgao === "poder") regioesComPoder.add(regiao_de[id]);
+  }
+
   // Títulos das regiões que não têm um "Poder" como contêiner próprio.
   for (const [regiao, caixa] of Object.entries(regioes)) {
-    const temPoder = Object.keys(regiao_de).some(
-      (id) => regiao_de[id] === regiao && dados.get(id)?.tipo_orgao === "poder",
-    );
-    if (temPoder) continue;
+    if (regioesComPoder.has(regiao)) continue;
     els.push({
       group: "nodes",
       data: { id: `regiao:${regiao}`, rotulo: NOMES_REGIAO[regiao] ?? regiao },
@@ -88,11 +96,8 @@ function elementos(dados: Dados): ElementDefinition[] {
   for (const id of Object.keys(regiao_de)) {
     const e = dados.get(id)!;
     const caixa = layout[id];
-    const pai = (e.tipo === "cargo" ? e.orgao : e.contido_em) as string | undefined;
-    const ehPai = Object.keys(regiao_de).some((outro) => {
-      const o = dados.get(outro)!;
-      return (o.tipo === "cargo" ? o.orgao : o.contido_em) === id;
-    });
+    const pai = paiDe(e);
+    const ehPai = pais.has(id);
     els.push({
       group: "nodes",
       data: {
@@ -236,6 +241,7 @@ function estilo(): StylesheetJson {
     { selector: "edge.rel.todas, edge.rel.vizinho", style: { display: "element" } },
     { selector: "edge.vizinho", style: { opacity: 1, width: 2, "line-color": tinta, "target-arrow-color": tinta, label: "data(verbo)" } },
     { selector: "edge.rel.grupo-oculto", style: { display: "none" } },
+    { selector: "node.vizinho", style: { "border-width": 3 } },
     { selector: "node:selected", style: { "border-width": 4, "border-color": destaque } },
     { selector: "node.contem:selected", style: { "border-width": 3 } },
 
@@ -313,29 +319,38 @@ export class Mapa {
     this.cy.edges(".rel").toggleClass("todas", visivel);
   }
 
-  /** Destaca um nó e suas relações. */
+  /** Elementos destacados pela seleção atual: só eles mudam de classe na próxima (D69 a). */
+  private destacados: cytoscape.CollectionReturnValue | null = null;
+
+  /**
+   * Destaca um nó, as relações diretas dele e as pontas delas, sem apagar o resto do mapa (D69 a).
+   * Apagar os outros 1.900 elementos a cada clique custava de 0,4 a 2 s de pintura.
+   */
   selecionar(id: string | null, centralizar = false) {
     const cy = this.cy;
-    cy.elements().removeClass("apagado vizinho");
-    cy.nodes().unselect();
-    if (!id) return;
+    cy.batch(() => {
+      this.destacados?.removeClass("vizinho");
+      this.destacados = null;
+      cy.$(":selected").unselect();
+      if (!id) return;
+      const no = cy.getElementById(id);
+      if (no.empty()) return;
+      no.select();
+      if (this.processoAtivo) return; // o processo já controla o que fica em destaque
+      // Num contêiner (ex.: Senado), só as relações do próprio contêiner: as de dentro aparecem ao clicar nelas.
+      const arestas = no.connectedEdges(".rel, .variacao").not(".grupo-oculto");
+      this.destacados = arestas.union(arestas.connectedNodes().not(no));
+      this.destacados.addClass("vizinho");
+    });
+    if (!id || !centralizar) return;
     const no = cy.getElementById(id);
     if (no.empty()) return;
-    no.select();
-    if (centralizar) {
-      // No celular (D65) a folha cobre a metade de baixo: o nó fica no meio da metade de cima.
-      const zoom = Math.max(cy.zoom(), 0.9);
-      const p = no.position();
-      const alto = cy.height();
-      const cimaCelular = cy.width() < 760 ? alto / 4 : alto / 2;
-      cy.animate({ zoom, pan: { x: cy.width() / 2 - p.x * zoom, y: cimaCelular - p.y * zoom } }, { duration: 300 });
-    }
-    if (this.processoAtivo) return; // o processo já controla o que fica apagado
-    // Num contêiner (ex.: Senado), mostra também as relações de tudo o que está dentro dele.
-    const arestas = no.union(no.descendants()).connectedEdges(".rel, .variacao").not(".grupo-oculto");
-    const vizinhos = arestas.connectedNodes().union(no).union(no.descendants()).union(no.ancestors()).union(arestas.connectedNodes().ancestors());
-    cy.elements().not(vizinhos).not(arestas).not(".regiao").addClass("apagado");
-    arestas.addClass("vizinho");
+    // No celular (D65) a folha cobre a metade de baixo: o nó fica no meio da metade de cima.
+    const zoom = Math.max(cy.zoom(), 0.9);
+    const p = no.position();
+    const alto = cy.height();
+    const cimaCelular = cy.width() < 760 ? alto / 4 : alto / 2;
+    cy.animate({ zoom, pan: { x: cy.width() / 2 - p.x * zoom, y: cimaCelular - p.y * zoom } }, { duration: 300 });
   }
 
   /** Camada de orçamento: valor pago no rótulo e um círculo de área proporcional atrás do nó. */
@@ -371,6 +386,10 @@ ${n.data("valor")}`);
 
   /** Camada de avisos: borda de alerta e ícone ⚠ no rótulo dos nós afetados. */
   mostrarAvisos(visivel: boolean) {
+    this.cy.batch(() => this.marcarAvisos(visivel));
+  }
+
+  private marcarAvisos(visivel: boolean) {
     this.cy.nodes(".com-aviso").forEach((n) => {
       n.removeClass("com-aviso");
       n.data("rotulo", n.data("rotuloBase"));

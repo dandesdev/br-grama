@@ -1,0 +1,26 @@
+{
+  "_comentario": "O que a busca deve devolver (plano da interface v2, A0). 'primeiro': id esperado no 1º resultado. 'ate': aceita o id até essa posição. 'rotulo': trecho que o rótulo do resultado deve conter (unidades do SIORG levam ao órgão dono). Para mudar uma expectativa, registre o motivo no commit.",
+  "casos": [
+    { "q": "senado", "primeiro": "org:senado-federal" },
+    { "q": "stf", "primeiro": "org:stf" },
+    { "q": "supremo", "primeiro": "org:stf" },
+    { "q": "saude", "primeiro": "org:ministerio-da-saude" },
+    { "q": "saúde", "primeiro": "org:ministerio-da-saude" },
+    { "q": "sus", "primeiro": "org:sistema-unico-de-saude" },
+    { "q": "presidente", "primeiro": "cargo:presidente-da-republica" },
+    { "q": "camara", "primeiro": "org:camara-dos-deputados" },
+    { "q": "educacao", "primeiro": "org:ministerio-da-educacao" },
+    { "q": "tcu", "primeiro": "org:tcu" },
+    { "q": "banco central", "primeiro": "org:banco-central" },
+    { "q": "deputado", "primeiro": "cargo:deputado-federal" },
+    { "q": "cgu", "primeiro": "org:cgu" },
+    { "q": "adi", "primeiro": "proc:adi" },
+    { "q": "medida provisoria", "primeiro": "proc:medida-provisoria" },
+    { "q": "atencao primaria", "primeiro": "org:ministerio-da-saude", "ate": 3, "rotulo": "Secretaria de Atenção Primária à Saúde" },
+    { "q": "saps", "primeiro": "org:ministerio-da-saude", "ate": 3, "rotulo": "Secretaria de Atenção Primária à Saúde" },
+    { "q": "supreme court", "lang": "en", "primeiro": "org:stf" },
+    { "q": "health", "lang": "en", "primeiro": "org:ministerio-da-saude" },
+    { "q": "chamber of deputies", "lang": "en", "primeiro": "org:camara-dos-deputados" },
+    { "q": "president", "lang": "en", "primeiro": "cargo:presidente-da-republica" }
+  ]
+}

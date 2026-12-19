@@ -114,6 +114,13 @@ export class Dados {
   private orcamentos = new Map<string, Entidade>();
   private fluxos = new Map<string, Entidade>();
   private estruturas = new Map<string, Entidade>();
+  // Índices montados uma vez (D69): as consultas do painel e do Dinheiro não varrem mais o grafo inteiro.
+  private porTipo = new Map<string, Entidade[]>();
+  private seriesOrcamento = new Map<string, Entidade[]>();
+  private seriesFluxo = new Map<string, Entidade[]>();
+  private titularesPorOrgao = new Map<string, Entidade[]>();
+  private avisosPorAlvo = new Map<string, Entidade[]>();
+  private cargosPorOrgao = new Map<string, Entidade[]>();
   /** Último exercício fechado antes da data de referência (D26). */
   readonly exercicio: number | null;
 
@@ -126,16 +133,34 @@ export class Dados {
       const atual = mapa.get(chave);
       if ((e.exercicio as number) < ano && (!atual || (atual.exercicio as number) < (e.exercicio as number))) mapa.set(chave, e);
     };
+    const juntar = (mapa: Map<string, Entidade[]>, chave: string, e: Entidade) => {
+      const lista = mapa.get(chave);
+      if (lista) lista.push(e);
+      else mapa.set(chave, [e]);
+    };
     for (const e of Object.values(grafo.entidades)) {
-      if (e.tipo === "metrica" && e.medida === "orcamento-executado") ultimo(this.orcamentos, e.de as string, e);
-      if (e.tipo === "fluxo") ultimo(this.fluxos, e.repasse as string, e);
+      if (e.tipo === "metrica" && e.medida === "orcamento-executado") {
+        ultimo(this.orcamentos, e.de as string, e);
+        if ((e.exercicio as number) < ano) juntar(this.seriesOrcamento, e.de as string, e);
+      }
+      if (e.tipo === "fluxo") {
+        ultimo(this.fluxos, e.repasse as string, e);
+        if ((e.exercicio as number) < ano) juntar(this.seriesFluxo, e.repasse as string, e);
+      }
       if (e.tipo === "estrutura") this.estruturas.set(e.de as string, e);
+      if (!vigenteEm(e, this.data)) continue;
+      juntar(this.porTipo, e.tipo, e);
+      if (e.tipo === "relacao") {
+        juntar(this.porOrigem, e.de as string, e);
+        juntar(this.porAlvo, e.para as string, e);
+        if (e.relacao === "ocupa" && e.orgao_exercicio) juntar(this.titularesPorOrgao, e.orgao_exercicio as string, e);
+      }
+      if (e.tipo === "aviso") for (const alvo of e.afeta as string[]) juntar(this.avisosPorAlvo, alvo, e);
+      if (e.tipo === "cargo") juntar(this.cargosPorOrgao, e.orgao as string, e);
     }
+    const porExercicio = (a: Entidade, b: Entidade) => (a.exercicio as number) - (b.exercicio as number);
+    for (const serie of [...this.seriesOrcamento.values(), ...this.seriesFluxo.values()]) serie.sort(porExercicio);
     this.exercicio = Math.max(0, ...[...this.orcamentos.values()].map((m) => m.exercicio as number)) || null;
-    for (const e of this.todas("relacao")) {
-      this.porOrigem.set(e.de as string, [...(this.porOrigem.get(e.de as string) ?? []), e]);
-      this.porAlvo.set(e.para as string, [...(this.porAlvo.get(e.para as string) ?? []), e]);
-    }
   }
 
   get(id: string): Entidade | undefined {
@@ -144,7 +169,13 @@ export class Dados {
 
   /** Entidades de um tipo, em vigor na data de referência. */
   todas(tipo?: string): Entidade[] {
-    return Object.values(this.grafo.entidades).filter((e) => (!tipo || e.tipo === tipo) && vigenteEm(e, this.data));
+    if (tipo) return this.porTipo.get(tipo) ?? [];
+    return [...this.porTipo.values()].flat();
+  }
+
+  /** Cargos de um órgão, em vigor na data de referência. */
+  cargosDe(orgaoId: string): Entidade[] {
+    return this.cargosPorOrgao.get(orgaoId) ?? [];
   }
 
   vigente(x: { vigencia?: Vigencia }): boolean {
@@ -178,8 +209,7 @@ export class Dados {
 
   /** Quem exerce um cargo agregado neste órgão (ex.: o ministro de uma pasta). */
   titularesEm(orgaoId: string): { pessoa: Entidade; cargo: Entidade }[] {
-    return this.todas("relacao")
-      .filter((r) => r.relacao === "ocupa" && r.orgao_exercicio === orgaoId)
+    return (this.titularesPorOrgao.get(orgaoId) ?? [])
       .map((r) => ({ pessoa: this.get(r.de as string), cargo: this.get(r.para as string) }))
       .filter((t): t is { pessoa: Entidade; cargo: Entidade } => !!t.pessoa && !!t.cargo);
   }
@@ -191,18 +221,12 @@ export class Dados {
 
   /** Série do orçamento executado da entidade, do exercício mais antigo ao último fechado (D57). */
   serieOrcamento(id: string): Entidade[] {
-    const ano = Number(this.data.slice(0, 4));
-    return Object.values(this.grafo.entidades)
-      .filter((e) => e.tipo === "metrica" && e.medida === "orcamento-executado" && e.de === id && (e.exercicio as number) < ano)
-      .sort((a, b) => (a.exercicio as number) - (b.exercicio as number));
+    return this.seriesOrcamento.get(id) ?? [];
   }
 
   /** Série dos valores pagos por uma relação repassa-recursos (D57). */
   serieFluxo(relacaoId: string): Entidade[] {
-    const ano = Number(this.data.slice(0, 4));
-    return Object.values(this.grafo.entidades)
-      .filter((e) => e.tipo === "fluxo" && e.repasse === relacaoId && (e.exercicio as number) < ano)
-      .sort((a, b) => (a.exercicio as number) - (b.exercicio as number));
+    return this.seriesFluxo.get(relacaoId) ?? [];
   }
 
   /** Árvore de unidades internas do órgão no SIORG (D62), se houver. */
@@ -225,7 +249,7 @@ export class Dados {
 
   /** Avisos (lacunas e divergências das fontes) que apontam para a entidade. */
   avisosDe(id: string): Entidade[] {
-    return this.todas("aviso").filter((a) => (a.afeta as string[]).includes(id));
+    return this.avisosPorAlvo.get(id) ?? [];
   }
 
   /** Nó do mapa que melhor representa uma entidade (pessoa → cargo que ocupa; relação → origem). */
@@ -303,10 +327,15 @@ function aplicarTraducao(grafo: Grafo, p: PacoteIdioma) {
   }
 }
 
+// Formatadores criados uma vez: toLocaleString cria um a cada chamada, e a aba Dinheiro faz centenas.
+let fmtDecimal: Intl.NumberFormat | undefined;
+let fmtInteiro: Intl.NumberFormat | undefined;
+
 /** Valor em reais, abreviado: "R$ 251,8 bilhões" (ou "R$ 251,8 bi" com curto); em inglês, "R$ 251.8 billion" ("R$ 251.8 bn"). */
 export function reais(x: number, curto = false): string {
   const [n, longo, abrev] = Math.abs(x) >= 1e12 ? [x / 1e12, "trilh", "tri"] : Math.abs(x) >= 1e9 ? [x / 1e9, "bilh", "bi"] : [x / 1e6, "milh", "mi"];
-  const numero = (n as number).toLocaleString(LOCALE, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  fmtDecimal ??= new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const numero = fmtDecimal.format(n as number);
   if (emIngles) {
     const [palavra, curta] = longo === "trilh" ? ["trillion", "tn"] : longo === "bilh" ? ["billion", "bn"] : ["million", "m"];
     return `R$ ${numero} ${curto ? curta : palavra}`;
@@ -317,7 +346,7 @@ export function reais(x: number, curto = false): string {
 }
 
 /** Número inteiro no formato do idioma ("1.234" ou "1,234"). */
-export const numero = (x: number) => x.toLocaleString(LOCALE);
+export const numero = (x: number) => (fmtInteiro ??= new Intl.NumberFormat(LOCALE)).format(x);
 
 /** Remove acentos e caixa, para busca. */
 export const normalizar = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
