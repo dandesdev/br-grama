@@ -1,13 +1,11 @@
-// Aba Processos (D69 c, D72): a lista pesquisável dos processos, agrupada pelo Poder que mais age
+// Aba Processos (D69 c, D72, D81): a lista pesquisável dos processos, agrupada pelo Poder que mais age
 // em cada um, com um filtro por Poder que mostra todo processo em que ele age (um processo pode
-// envolver vários). Os ciclos (orçamento, eleições) ficam à parte. Escolher um processo abre as
+// envolver vários). Cada processo é uma linha com a sequência das etapas desenhada. Os ciclos (orçamento, eleições) ficam à parte. Escolher um processo abre as
 // etapas: em raias no desktop (D33) e em lista no celular.
 import { classeDoPoder } from "./cores.ts";
 import { normalizar, type Dados, type Entidade } from "./dados.ts";
 import { t } from "./i18n.ts";
-
-const esc = (s: unknown) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { cabecalho, esc } from "./pecas.ts";
 
 /** Os grupos, na ordem da página; a chave é o Poder do ator (paginas.ts, poderDoAtor). */
 const GRUPOS: [string, () => string][] = [
@@ -26,28 +24,27 @@ export class ListaProcessos {
   private poder = "";
   private montada = false;
   private poderes = new Map<string, string[]>();
-  /** Em quantas etapas cada Poder age, na ordem de `poderes`, e quantas etapas o processo tem. */
-  private etapas = new Map<string, { total: number; por: number[] }>();
+  /** Quantas etapas o processo tem e a sequência delas, uma letra por etapa (paginas.ts, `seq`). */
+  private etapas = new Map<string, { total: number; seq: string }>();
 
   constructor(private el: HTMLElement, private dados: Dados) {
     for (const r of dados.registros)
       if (r.tipo === "processo") {
         this.poderes.set(r.id, (r.poderes as string[] | undefined) ?? []);
-        this.etapas.set(r.id, { total: (r.etapas_n as number | undefined) ?? 0, por: (r.poderes_n as number[] | undefined) ?? [] });
+        this.etapas.set(r.id, { total: (r.etapas_n as number | undefined) ?? 0, seq: (r.seq as string | undefined) ?? "" });
       }
   }
 
   private cartao(p: Entidade): string {
-    // Quem age: uma faixa com a parte de cada Poder nas etapas e, abaixo, os nomes (a cor nunca vai sozinha, D77).
+    // Uma linha por processo: o número de etapas, o nome e a sequência de quem age, uma casa por etapa
+    // na cor do Poder que age nela (riscada quando agem Poderes diferentes). Os nomes dos Poderes vêm
+    // escritos abaixo: a cor nunca vai sozinha (D77).
     const poderes = this.poderes.get(p.id) ?? [];
-    const { total, por } = this.etapas.get(p.id) ?? { total: 0, por: [] };
-    const faixa = por.length
-      ? `<span class="faixa-poderes" aria-hidden="true">${poderes.map((g, i) => `<span class="${classeDoPoder(g)}" style="flex-grow:${por[i]}"></span>`).join("")}</span>`
-      : "";
-    const quem = poderes.map((g) => `<span class="quem ${classeDoPoder(g)}"><span class="ponto-poder"></span>${esc(nomeDoGrupo(g))}</span>`).join("");
-    return `<li><a class="cartao cartao-processo ${classeDoPoder(poderes[0])}" href="#/p/${p.id}">${faixa}<strong>${esc(p.nome)}</strong>${p.resumo ? `<span class="resumo-curto">${esc(p.resumo)}</span>` : ""}<small class="quem-age">${
-      total ? `<span class="n-etapas">${total > 1 ? t("{n} etapas", { n: total }) : t("{n} etapa", { n: total })}</span>` : ""
-    }${quem}</small></a></li>`;
+    const { total, seq } = this.etapas.get(p.id) ?? { total: 0, seq: "" };
+    const casas = [...seq].map((c) => (c === "m" ? `<i class="varios"></i>` : c === "-" ? `<i class="sem"></i>` : `<i class="${classeDoPoder(poderes[Number(c)])}"></i>`)).join("");
+    const quem = poderes.map((g) => `<span class="quem ${classeDoPoder(g)}"><span class="quadrado"></span>${esc(nomeDoGrupo(g))}</span>`).join("");
+    const rotulo = total > 1 ? t("{n} etapas", { n: total }) : t("{n} etapa", { n: total });
+    return `<li><a class="cartao cartao-processo ${classeDoPoder(poderes[0])}" href="#/p/${p.id}"><span class="lp-n" title="${esc(rotulo)}"><b>${total}</b><span class="so-leitor"> ${esc(total > 1 ? t("etapas") : t("etapa"))}</span></span><span class="lp-nome"><strong>${esc(p.nome)}</strong>${p.resumo ? `<span class="resumo-curto">${esc(p.resumo)}</span>` : ""}</span><span class="lp-quem">${casas ? `<span class="lp-seq" aria-hidden="true">${casas}</span>` : ""}<small class="quem-age">${quem}</small></span></a></li>`;
   }
 
   private desenharListas() {
@@ -57,7 +54,7 @@ export class ListaProcessos {
     const linhas = todos.filter((p) => p.forma !== "ciclo");
     const ciclos = todos.filter((p) => p.forma === "ciclo");
     const ul = (lista: Entidade[]) => `<ul class="lista-processos">${lista.map((p) => this.cartao(p)).join("")}</ul>`;
-    const titulo = (nome: string, n: number, grupo = "") => `<h3 class="titulo-grupo ${classeDoPoder(grupo)}"><span class="quadrado" aria-hidden="true"></span>${esc(nome)} <span class="sub">${n}</span></h3>`;
+    const titulo = (nome: string, n: number, grupo = "") => `<h3 class="titulo-grupo ${classeDoPoder(grupo)}"><span>${esc(nome)}</span> <span class="sub">${n}</span></h3>`;
     let html = "";
     if (this.poder) {
       // Um Poder escolhido: todo processo em que ele age, numa lista só.
@@ -84,20 +81,14 @@ export class ListaProcessos {
     const usados = new Set([...this.poderes.values()].flat());
     const opcoes: [string, string][] = [["", t("Todos")], ...GRUPOS.filter(([g]) => usados.has(g)).map(([g, n]): [string, string] => [g, n()])];
     const chips = opcoes
-      .map(([g, n]) => `<button type="button" class="chip-filtro ${classeDoPoder(g)}" data-poder="${g}" aria-pressed="${g === this.poder}">${g ? `<span class="ponto-poder"></span>` : ""}${esc(n)}</button>`)
+      .map(([g, n]) => `<button type="button" class="chip-filtro ${classeDoPoder(g)}" data-poder="${g}" aria-pressed="${g === this.poder}">${esc(n)}</button>`)
       .join("");
-    const n = [...this.poderes.keys()].length;
     this.el.innerHTML = `<div class="pagina">
-      <header class="cabecalho">
-        <p class="olho">${t("{n} processos", { n })}</p>
-        <h2>${t("Processos")}</h2>
-        <p class="intro">${t("Como uma lei é feita, como um tribunal julga, como o orçamento é votado: cada processo, etapa por etapa, com quem age, os prazos e a base legal.")}</p>
-      </header>
+      ${cabecalho(t("Processos"), t("Como uma lei é feita, como um tribunal julga, como o orçamento é votado: cada processo, etapa por etapa, com quem age, os prazos e a base legal.") + " " + t("Em cada linha, uma casa por etapa, na cor do Poder que age nela; a casa riscada é uma etapa em que agem Poderes diferentes, e a vazia, uma etapa sem ator, como um desfecho."))}
       <div class="filtros">
         <input id="processos-filtro" class="campo" type="search" placeholder="${t("Filtrar processos…")}" aria-label="${t("Filtrar processos")}" autocomplete="off">
         <div class="filtros-poder" role="group" aria-label="${t("Quem age")}">${chips}</div>
       </div>
-      <p class="nota-legenda">${t("A faixa colorida de cada cartão mostra em quantas etapas cada Poder age.")}</p>
       <div class="listas"></div>
     </div>`;
     this.el.querySelector("#processos-filtro")!.addEventListener("input", (ev) => {

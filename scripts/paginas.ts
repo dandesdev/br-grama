@@ -104,6 +104,14 @@ for (const r of registros) {
   // Quantas etapas o processo tem e em quantas cada Poder age (na ordem de `poderes`): a faixa de cada cartão da lista (D77).
   r.etapas_n = etapas.length;
   r.poderes_n = (r.poderes as string[]).map((p) => n.get(p)!);
+  // A sequência do processo, uma letra por etapa (D81): o número do Poder que age nela (posição em
+  // `poderes`), "m" quando agem Poderes diferentes e "-" quando a etapa não tem ator com Poder.
+  r.seq = etapas
+    .map((et) => {
+      const ps = [...new Set(et.atores.map(poderDoAtor).filter((x): x is string => !!x))];
+      return ps.length === 1 ? String((r.poderes as string[]).indexOf(ps[0])) : ps.length ? "m" : "-";
+    })
+    .join("");
 }
 const nucleo: Nucleo = { build, ...geral, registros };
 const porId = new Map(registros.map((r) => [r.id, r as Record<string, unknown>]));

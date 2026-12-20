@@ -6,9 +6,7 @@
 import { classeDoPoder, poderDe } from "./cores.ts";
 import { Dados, formatarData, type Entidade, type Etapa } from "./dados.ts";
 import { LOCALE, emIngles, t } from "./i18n.ts";
-
-const esc = (s: unknown) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { cabecalho, esc, secao } from "./pecas.ts";
 
 const dia = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
 const MESES = emIngles
@@ -127,12 +125,12 @@ export class Calendario {
       .map((o) => {
         const situacao = o.ate && dia(o.de) <= ref && dia(o.ate) >= ref ? "agora" : dia(o.de) < ref ? "antes" : "depois";
         const [, mes, d2] = o.de.split("-");
-        const marca = situacao === "agora" ? `<span class="etiqueta etiqueta-agora">${t("em curso")}</span>` : "";
-        return `<li class="evento ${situacao} ${classeDoPoder(this.poderDoProcesso.get(o.processo.id))}"><span class="evento-data" title="${esc(periodo(o.de, o.ate))}"><strong>${Number(d2)}</strong><span>${MESES[Number(mes) - 1]} ${o.de.slice(0, 4)}</span></span><div class="evento-corpo"><button class="link" data-processo="${esc(o.processo.id)}" data-etapa="${esc(o.etapa.id)}">${esc(o.etapa.acao)}</button><span class="sub">${o.ate ? `${periodo(o.de, o.ate)} · ` : ""}${esc(o.processo.nome)} ${marca}</span></div></li>`;
+        const marca = situacao === "agora" ? `<span class="etiqueta-agora">${t("em curso")}</span>` : "";
+        return `<li class="evento ${situacao} ${classeDoPoder(this.poderDoProcesso.get(o.processo.id))}"><span class="evento-data" title="${esc(periodo(o.de, o.ate))}"><strong>${Number(d2)}</strong><span>${MESES[Number(mes) - 1]} ${o.de.slice(0, 4)}</span></span><div class="evento-corpo"><button class="link" data-processo="${esc(o.processo.id)}" data-etapa="${esc(o.etapa.id)}">${esc(o.etapa.acao)}</button><span class="sub">${o.ate ? `${periodo(o.de, o.ate)}, ` : ""}${esc(o.processo.nome)} ${marca}</span></div></li>`;
       })
       .join("");
     return `${legenda}<div class="tempo" data-rola><div class="linha-tempo cabeca"><div class="rotulo"></div>${regua}</div>${linhas}</div>
-      <h3>${t("Em volta de {data}", { data: formatarData(this.dados.data) })}</h3>
+      <h3 class="titulo-agenda">${t("Em volta de {data}", { data: formatarData(this.dados.data) })}</h3>
       <ul class="agenda">${lista || `<li>${t("Nada datado nesse intervalo.")}</li>`}</ul>`;
   }
 
@@ -196,18 +194,10 @@ export class Calendario {
     const cargos = this.cargosComOcupante();
     if (!this.cargo) this.cargo = cargos.find((c) => c.id === "cargo:presidente-da-republica")?.id ?? cargos[0]?.id ?? "";
     this.el.innerHTML = `<div class="pagina">
-      <header class="cabecalho">
-        <p class="olho">${t("2026 e 2027")}</p>
-        <h2>${t("Calendário")}</h2>
-        <p class="intro">${t("O que o Estado faz em datas certas: o ciclo do orçamento, a sessão legislativa, as eleições, os relatórios fiscais. Cada ponto é uma etapa de um processo, na data que a norma fixa para 2026 e 2027; faixas são períodos. A linha vertical marca a data do retrato. Clique numa etapa para ver o processo.")}</p>
-      </header>
-      <section class="cartao-secao">${this.ciclos()}</section>
-      <section class="cartao-secao">
-        <h3>${t("Mandatos")}</h3>
-        <p class="intro">${t("Quem ocupa o cargo na data do retrato, desde quando e até quando.")}</p>
-        <select id="calendario-cargo" aria-label="${t("Escolha o cargo")}">${cargos.map((c) => `<option value="${esc(c.id)}"${c.id === this.cargo ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select>
-        <div id="calendario-mandatos">${this.mandatos()}</div>
-      </section>
+      ${cabecalho(t("Calendário"), t("O que o Estado faz em datas certas: o ciclo do orçamento, a sessão legislativa, as eleições, os relatórios fiscais. Cada ponto é uma etapa de um processo, na data que a norma fixa para 2026 e 2027; faixas são períodos. A linha vertical marca a data do retrato. Clique numa etapa para ver o processo."))}
+      <section class="tempo-faixa">${this.ciclos()}</section>
+      ${secao(t("Mandatos"), t("Quem ocupa o cargo na data do retrato, desde quando e até quando."), `<select id="calendario-cargo" aria-label="${t("Escolha o cargo")}">${cargos.map((c) => `<option value="${esc(c.id)}"${c.id === this.cargo ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select>
+        <div id="calendario-mandatos">${this.mandatos()}</div>`)}
     </div>`;
   }
 }

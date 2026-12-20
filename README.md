@@ -29,3 +29,5 @@ npm run build     # validação + dados + site estático em dist/
 | `scripts/` | Validação e build dos dados (layout pré-calculado) |
 | `web/` | Site (Vite, sem framework) |
 | `docs/` | Decisões, modelo de dados e protocolo de pesquisa |
+
+O site não baixa nada de fora: a letra (Archivo, da Omnibus-Type, licença SIL Open Font) fica em `web/src/fontes/`, com a licença ao lado, e o desenho do Brasil da primeira tela fica em `web/src/geo/brasil.json`, gerado por `scripts/importar/ibge-malhas.ts` a partir da malha do IBGE (D80).

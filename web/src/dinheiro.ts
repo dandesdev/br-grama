@@ -1,14 +1,13 @@
-// Aba "Dinheiro" (D48, D79): quanto a União pagou no último ano fechado. No alto, o total e um
+// Aba "Dinheiro" (D48, D79, D80): quanto a União pagou no último ano fechado. A página abre com um
 // mosaico em que a área de cada bloco é o que um órgão orçamentário pagou; escolher um Poder (ou o
 // bloco "Outros") aproxima o mosaico dessa parte, e o caminho no alto volta. Abaixo, as mesmas
-// contas em barras, com o valor escrito ao lado: por Poder, os repasses a estados, municípios e
-// outros (D24 c), os órgãos com orçamento próprio, os fundos e os recursos sob supervisão.
+// contas em barras, com o valor escrito ao lado: por Poder (com o total de cada ano), os repasses a
+// estados, municípios e outros (D24 c), os órgãos com orçamento próprio, os fundos e os recursos
+// sob supervisão.
 import { classeDoPoder } from "./cores.ts";
 import { Dados, normalizar, reais, type Entidade, type ValoresOrcamento } from "./dados.ts";
 import { LOCALE, t } from "./i18n.ts";
-
-const esc = (s: unknown) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { cabecalho, esc, secao } from "./pecas.ts";
 
 const PODERES = [
   { id: "org:poder-executivo-federal", nome: t("Executivo"), poder: "executivo" },
@@ -114,7 +113,10 @@ export class Dinheiro {
       if (d.grupo !== undefined) [this.grupo, this.descidas] = [d.grupo, 0];
       else if (d.outros !== undefined) this.descidas++;
       else if (d.descidas !== undefined) this.descidas = Number(d.descidas);
-      this.desenharMosaico(true);
+      // Os blocos que ficam deslizam para o lugar novo, onde o navegador sabe fazer isso (cada bloco tem um nome de transição).
+      const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (document.startViewTransition && !calmo) document.startViewTransition(() => this.desenharMosaico(true));
+      else this.desenharMosaico(true);
     });
     el.addEventListener("input", (ev) => {
       const alvo = ev.target as HTMLInputElement | HTMLSelectElement;
@@ -257,7 +259,7 @@ export class Dinheiro {
         }
         const curto = b.sigla ?? b.nome;
         const nome = tamanho === "g" || tamanho === "m" ? b.nome : tamanho ? curto : "";
-        return `<button type="button" class="bloco-m ${classeDoPoder(b.poder)} t-${tamanho}" data-id="${esc(b.id)}" style="${estilo}" title="${esc(`${b.nome}\n${pct(b.valor)}\n${b.titulo}`)}" aria-label="${esc(`${b.nome}: ${reais(b.valor)} (${pct(b.valor)})`)}">${nome ? `<span class="bm-nome">${esc(nome)}</span>` : ""}${
+        return `<button type="button" class="bloco-m ${classeDoPoder(b.poder)} t-${tamanho}" data-id="${esc(b.id)}" style="${estilo};view-transition-name:m-${b.id.replace(/[^a-z0-9]+/gi, "-")}" title="${esc(`${b.nome}\n${pct(b.valor)}\n${b.titulo}`)}" aria-label="${esc(`${b.nome}: ${reais(b.valor)} (${pct(b.valor)})`)}">${nome ? `<span class="bm-nome">${esc(nome)}</span>` : ""}${
           tamanho === "g" || tamanho === "m" || tamanho === "p" ? `<span class="bm-valor">${reais(b.valor, true)}</span>` : ""
         }${tamanho === "g" || tamanho === "m" ? `<span class="bm-parte">${pct(b.valor)}</span>` : ""}</button>`;
       })
@@ -345,50 +347,27 @@ export class Dinheiro {
       })
       .join("");
     const chips = [["", t("Tudo")] as [string, string], ...GRUPOS.map(([g, n]): [string, string] => [g, n()])]
-      .map(([g, n]) => `<button type="button" class="chip-filtro ${g ? classeDoPoder(g) : ""}" data-grupo="${g}" aria-pressed="${g === this.grupo}">${g ? `<span class="ponto-poder"></span>` : ""}${esc(n)}</button>`)
+      .map(([g, n]) => `<button type="button" class="chip-filtro ${g ? classeDoPoder(g) : ""}" data-grupo="${g}" aria-pressed="${g === this.grupo}">${esc(n)}</button>`)
       .join("");
+    const porAno = serieU.length > 1 ? `<figure class="colunas-ano" aria-label="${esc(t("Pago pelos órgãos em cada ano"))}"><div class="colunas">${colunas}</div><figcaption>${t("Pago pelos órgãos em cada ano, em valores correntes")}</figcaption></figure>` : "";
+    const soma = this.total > vu.pagamentos_totais ? ` ${t("A soma dos blocos passa do total da União em {diferenca}: o total desconta os pagamentos de um órgão federal a outro, que nos blocos aparecem dos dois lados.", { diferenca: reais(this.total - vu.pagamentos_totais) })}` : "";
 
     this.el.innerHTML = `<div class="pagina">
-      <header class="cabecalho dinheiro-topo">
-        <div>
-          <p class="olho">${t("Dinheiro")}</p>
-          <h2>${t("Dinheiro da União em {ano}", { ano })}</h2>
-          <p class="intro">${t("Quanto cada parte do Estado federal pagou no último ano fechado e quanto a União repassou a estados, municípios e outros. Valores pagos no ano, inclusive restos a pagar de anos anteriores; a dotação aprovada aparece ao passar o mouse e no painel. Fonte: Tesouro Nacional.")}</p>
+      ${cabecalho(`${t("Dinheiro")} <span class="vazado">${ano}</span>`, t("Quanto cada parte do Estado federal pagou no último ano fechado e quanto a União repassou a estados, municípios e outros. Valores pagos no ano, inclusive restos a pagar de anos anteriores; a dotação aprovada aparece ao passar o mouse e no painel. Fonte: Tesouro Nacional."), "dinheiro-topo")}
+      <section class="mosaico-faixa">
+        <div class="mosaico-topo">
+          <div class="mosaico-grupos filtros-poder" role="group" aria-label="${t("O que o mosaico mostra")}">${chips}</div>
+          <nav class="mosaico-trilha trilha" aria-label="${t("Onde você está no mosaico")}"></nav>
         </div>
-      </header>
-      <div class="cifras-dinheiro">
-        <div class="cifra-grande">
-          <span class="rotulo">${t("Pago pelos órgãos")}</span>
-          <strong>${reais(vu.pagamentos_totais)}</strong>
-        </div>
-        <div class="cifra-grande segunda">
-          <span class="rotulo">${t("Recursos sob supervisão: encargos, aposentadorias civis, transferências, crédito e dívida")}</span>
-          <strong>${reais(supU)}</strong>
-        </div>
-        ${serieU.length > 1 ? `<figure class="colunas-ano" aria-label="${esc(t("Pago pelos órgãos em cada ano"))}"><div class="colunas">${colunas}</div><figcaption>${t("Pago pelos órgãos em cada ano, em valores correntes")}</figcaption></figure>` : ""}
-      </div>
-      <section class="cartao-secao">
-        <h3>${t("Para onde foi")}</h3>
-        <p class="intro">${t("Cada bloco é um órgão do orçamento e a área é o que ele pagou em {ano}. A cor é o Poder. Escolha um Poder ou o bloco \"Outros\" para ver de perto; clique num órgão para abrir a página dele.", { ano })}</p>
-        <div class="mosaico-grupos filtros-poder" role="group" aria-label="${t("O que o mosaico mostra")}">${chips}</div>
-        <nav class="mosaico-trilha trilha" aria-label="${t("Onde você está no mosaico")}"></nav>
         <div class="mosaico" role="group" aria-label="${t("Mosaico dos pagamentos por órgão")}"></div>
-        ${this.total > vu.pagamentos_totais ? `<p class="nota-legenda">${t("A soma dos blocos passa do total da União em {diferenca}: o total desconta os pagamentos de um órgão federal a outro, que nos blocos aparecem dos dois lados.", { diferenca: reais(this.total - vu.pagamentos_totais) })}</p>` : ""}
+        <p class="nota-legenda">${t("Cada bloco é um órgão do orçamento e a área é o que ele pagou em {ano}. A cor é o Poder. Escolha um Poder ou o bloco \"Outros\" para ver de perto; clique num órgão para abrir a página dele.", { ano })}${soma}</p>
       </section>
-      <section class="cartao-secao">
-        <h3>${t("Por Poder")}</h3>
-        ${serieU.length > 1 ? `<p class="intro">${t("A porcentagem ao lado de cada barra compara com {anterior}, em valores correntes, sem correção pela inflação; num órgão, pode refletir mudança de estrutura e não só de gasto.", { anterior: ano - 1 })}</p>` : ""}
-        ${this.barras(poderes)}
-      </section>
-      <section class="cartao-secao">
-        <h3>${t("Repasses pagos em {ano}, pela relação que os prevê", { ano })}</h3>
-        <p class="intro">${t("Cada barra é uma relação \"repassa recursos\" do mapa. Os repasses aos estados e municípios saem, em boa parte, dos recursos sob supervisão do Ministério da Fazenda.")}</p>
-        ${repasses}
-      </section>
-      <section class="cartao-secao">
-        <h3>${t("Órgãos com orçamento próprio")}</h3>
-        <p class="intro">${t("Ministérios incluem as entidades vinculadas a eles (a Anvisa entra no Ministério da Saúde e aparece também sozinha). Órgãos sem unidade orçamentária própria, como as secretarias da Presidência, não aparecem. Estatais que não dependem do Tesouro (Caixa, Banco do Brasil, Petrobras) também não: elas entram só no orçamento de investimento (CF, art. 165, § 5º, II), que esta base não traz.")}</p>
-        <div class="filtros matriz-filtros">
+      ${secao(t("Por Poder"), serieU.length > 1 ? t("A porcentagem ao lado de cada barra compara com {anterior}, em valores correntes, sem correção pela inflação; num órgão, pode refletir mudança de estrutura e não só de gasto.", { anterior: ano - 1 }) : "", `${porAno}${this.barras(poderes)}`)}
+      ${secao(t("Repasses"), `${t("Repasses pagos em {ano}, pela relação que os prevê", { ano })}. ${t("Cada barra é uma relação \"repassa recursos\" do mapa. Os repasses aos estados e municípios saem, em boa parte, dos recursos sob supervisão do Ministério da Fazenda.")}`, repasses)}
+      ${secao(
+        t("Órgãos com orçamento próprio"),
+        t("Ministérios incluem as entidades vinculadas a eles (a Anvisa entra no Ministério da Saúde e aparece também sozinha). Órgãos sem unidade orçamentária própria, como as secretarias da Presidência, não aparecem. Estatais que não dependem do Tesouro (Caixa, Banco do Brasil, Petrobras) também não: elas entram só no orçamento de investimento (CF, art. 165, § 5º, II), que esta base não traz."),
+        `<div class="filtros matriz-filtros">
           <select id="dinheiro-poder" aria-label="${t("Filtrar por Poder")}">
             <option value="">${t("Todos os Poderes")}</option>
             <option value="executivo">${t("Executivo")}</option>
@@ -398,18 +377,14 @@ export class Dinheiro {
           </select>
           <input id="dinheiro-busca" type="search" placeholder="${t("Filtrar pelo nome…")}" aria-label="${t("Filtrar órgãos pelo nome")}" />
         </div>
-        <div id="dinheiro-orgaos">${this.listaOrgaos()}</div>
-      </section>
-      <section class="cartao-secao">
-        <h3>${t("Fundos")}</h3>
-        <p class="intro">${t("Fundos com unidade orçamentária própria. O que eles pagam já está contado no ministério a que pertencem.")}</p>
-        ${this.barras(fundos)}
-      </section>
-      <section class="cartao-secao">
-        <h3>${t("Recursos sob supervisão")}</h3>
-        <p class="intro">${t("Na lei orçamentária, encargos financeiros da União (inclusive sentenças judiciais), aposentadorias e pensões civis, transferências a estados, DF e municípios (inclusive o Fundo Constitucional do DF), operações oficiais de crédito e o refinanciamento da dívida são órgãos próprios, supervisionados por um ministério. Ficam fora do valor do ministério para não parecer que o Ministério da Fazenda gasta trilhões consigo mesmo. Só o refinanciamento da dívida (rolagem) passa de R$ 2 trilhões.")}</p>
-        ${this.barras(supervisao)}
-      </section>
+        <div id="dinheiro-orgaos">${this.listaOrgaos()}</div>`,
+      )}
+      ${secao(t("Fundos"), t("Fundos com unidade orçamentária própria. O que eles pagam já está contado no ministério a que pertencem."), this.barras(fundos))}
+      ${secao(
+        t("Recursos sob supervisão"),
+        t("Na lei orçamentária, encargos financeiros da União (inclusive sentenças judiciais), aposentadorias e pensões civis, transferências a estados, DF e municípios (inclusive o Fundo Constitucional do DF), operações oficiais de crédito e o refinanciamento da dívida são órgãos próprios, supervisionados por um ministério. Ficam fora do valor do ministério para não parecer que o Ministério da Fazenda gasta trilhões consigo mesmo. Só o refinanciamento da dívida (rolagem) passa de R$ 2 trilhões."),
+        `<p class="soma">${t("Pagamentos em {ano}: {valor}", { ano, valor: reais(supU) })}</p>${this.barras(supervisao)}`,
+      )}
     </div>`;
     this.desenharMosaico();
   }

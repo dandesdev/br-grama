@@ -1,14 +1,54 @@
-// Matriz de competências (D38): matérias nas linhas; União, estados e municípios nas colunas; em
-// cada célula, o tipo de competência e se ela é para legislar ou para executar.
-// É uma tabela HTML, não um grafo: assim continua legível com centenas de matérias.
+// Competências (D38, D82). No alto, um desenho de três planos de cor sobrepostos (União, estados e
+// municípios): cada matéria é uma casa posta na região de quem a tem, e onde dois planos se cruzam
+// a cor é a mistura das duas. Abaixo, a matriz: matérias nas linhas, os três entes nas colunas e,
+// em cada célula, o tipo de competência e se ela é para legislar ou para executar.
+// É HTML, não um grafo: assim continua legível com centenas de matérias.
 import { Dados, normalizar, type Entidade } from "./dados.ts";
 import { LOCALE, t } from "./i18n.ts";
+import { cabecalho, esc } from "./pecas.ts";
 
 const COLUNAS = [
-  { ente: "ente:uniao", nome: t("União") },
-  { ente: "ente:arquetipo-estadual", nome: t("Estados") },
-  { ente: "ente:arquetipo-municipal", nome: t("Municípios") },
+  { ente: "ente:uniao", nome: t("União"), letra: "u" },
+  { ente: "ente:arquetipo-estadual", nome: t("Estados"), letra: "e" },
+  { ente: "ente:arquetipo-municipal", nome: t("Municípios"), letra: "m" },
 ];
+
+/** As sete regiões do desenho: quem tem a matéria (as letras dos entes, na ordem das colunas). */
+const REGIOES: { quem: string; nome: () => string }[] = [
+  { quem: "u", nome: () => t("Só a União") },
+  { quem: "ue", nome: () => t("União e estados") },
+  { quem: "e", nome: () => t("Só os estados") },
+  { quem: "um", nome: () => t("União e municípios") },
+  { quem: "uem", nome: () => t("Os três") },
+  { quem: "em", nome: () => t("Estados e municípios") },
+  { quem: "m", nome: () => t("Só os municípios") },
+];
+type Caixa = [number, number, number, number];
+/**
+ * Onde ficam os planos e as regiões, em porcentagem da área (esquerda, topo, largura, altura).
+ * A União ocupa o canto de cima à esquerda, os estados o de cima à direita e os municípios a parte
+ * de baixo. Os planos se cruzam na coluna do meio (de a até a + b) e na faixa do meio (de t1 a t2);
+ * o dos municípios vai de m0 a m1. Em tela estreita a coluna do meio alarga e o plano dos
+ * municípios toma a largura toda, para os nomes das regiões caberem.
+ */
+function desenho(estreito: boolean): { planos: Record<string, Caixa>; regioes: Record<string, Caixa> } {
+  const [a, b, m0, m1, t1, t2] = estreito ? [34, 32, 0, 100, 42, 68] : [40, 20, 20, 80, 38, 62];
+  return {
+    planos: { u: [0, 0, a + b, t2], e: [a, 0, 100 - a, t2], m: [m0, t1, m1 - m0, 100 - t1] },
+    regioes: {
+      u: [0, 0, a, t1],
+      ue: [a, 0, b, t1],
+      e: [a + b, 0, 100 - a - b, t1],
+      um: [m0, t1, a - m0, t2 - t1],
+      uem: [a, t1, b, t2 - t1],
+      em: [a + b, t1, m1 - a - b, t2 - t1],
+      m: [m0, t2, m1 - m0, 100 - t2],
+    },
+  };
+}
+const posicao = ([x, y, w, h]: Caixa) => `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
+/** Com até este número de matérias, a região escreve os nomes em vez de pôr casas. */
+const NOMES_ATE = 5;
 
 interface Competencia { tipo: string; natureza: string; nota?: string }
 
@@ -27,9 +67,6 @@ const PARTILHA: Record<string, "so" | "dividida"> = {
   suplementar: "dividida",
   compartilhada: "dividida",
 };
-
-const esc = (s: unknown) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Ordena pelo dispositivo da primeira fonte ("art. 22, XI" → 22, 11), para seguir a ordem da CF. */
 function chaveDispositivo(rels: Entidade[]): [number, number] {
@@ -76,19 +113,26 @@ export class Matriz {
   private vista: Vista = "materia";
   private filtroTexto = "";
   private filtroNatureza = "";
+  /** Região do desenho escolhida ("ue", por exemplo): a matriz mostra só as matérias dela. */
+  private filtroRegiao = "";
 
   constructor(private el: HTMLElement, private dados: Dados, private aoSelecionar: (id: string) => void) {
     el.addEventListener("click", (ev) => {
-      const linha = (ev.target as HTMLElement).closest<HTMLElement>("[data-id]");
-      if (linha) this.aoSelecionar(linha.dataset.id!);
+      const alvo = (ev.target as HTMLElement).closest<HTMLElement>("[data-id],[data-regiao]");
+      if (!alvo) return;
+      if (alvo.dataset.id) return this.aoSelecionar(alvo.dataset.id);
+      this.filtroRegiao = this.filtroRegiao === alvo.dataset.regiao ? "" : alvo.dataset.regiao!;
+      this.desenharLinhas();
     });
     el.addEventListener("input", (ev) => {
       const alvo = ev.target as HTMLInputElement | HTMLSelectElement;
       if (alvo.name === "busca-materia") this.filtroTexto = normalizar(alvo.value.trim());
       if (alvo.name === "natureza") this.filtroNatureza = alvo.value;
-      if (alvo.name === "vista") this.vista = alvo.value as Vista;
+      if (alvo.name === "vista") [this.vista, this.filtroRegiao] = [alvo.value as Vista, ""];
       this.desenharLinhas();
     });
+    // As casas do desenho mudam de tamanho com a área.
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => this.desenharLinhas()).observe(el);
   }
 
   mostrar() {
@@ -96,12 +140,7 @@ export class Matriz {
     // com o filtro ainda aplicado).
     if (this.el.querySelector(".matriz")) return;
     this.el.innerHTML = `<div class="pagina">
-      <header class="cabecalho matriz-topo">
-        <p class="olho">${t("Competências")}</p>
-        <h2>${t("Quem cuida de quê")}</h2>
-        <p class="intro"></p>
-      </header>
-      <div class="matriz-resumo"></div>
+      ${cabecalho(t("Competências"), `<span class="matriz-intro"></span>`, "matriz-topo")}
       <div class="filtros matriz-filtros">
         <select name="vista" aria-label="${t("O que mostrar")}">
           ${Object.entries(VISTAS).map(([v, { rotulo }]) => `<option value="${v}"${v === this.vista ? " selected" : ""}>${rotulo}</option>`).join("")}
@@ -113,6 +152,10 @@ export class Matriz {
           <option value="material">${t("Só executar")}</option>
         </select>
       </div>
+      <figure class="sobreposto">
+        <div class="sobreposto-area" role="group" aria-label="${t("Quem tem cada competência")}"></div>
+        <figcaption>${t("Cada casa é uma linha da matriz abaixo, na região de quem tem a competência; onde os planos se cruzam, a matéria é de mais de um ente. Toque numa casa para abrir a matéria ou no nome de uma região para ver só as dela na matriz.")}</figcaption>
+      </figure>
       <ul class="legenda-matriz" aria-label="${t("Legenda")}">
         <li><span class="competencia legislativa so">${t("legislar")}</span></li>
         <li><span class="competencia material so">${t("executar")}</span></li>
@@ -121,7 +164,7 @@ export class Matriz {
         <li><span class="competencia amostra"></span>${t("dada ao ente, sem dizer se é só dele")}</li>
       </ul>
       <table class="matriz">
-        <thead><tr><th scope="col" class="coluna-objeto"></th>${COLUNAS.map((c) => `<th scope="col">${c.nome}</th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col" class="coluna-objeto"></th>${COLUNAS.map((c) => `<th scope="col" class="col-${c.letra}">${c.nome}</th>`).join("")}</tr></thead>
         <tbody></tbody>
       </table>
     </div>`;
@@ -131,7 +174,7 @@ export class Matriz {
   private desenharLinhas() {
     const corpo = this.el.querySelector("tbody");
     if (!corpo) return;
-    const intro = this.el.querySelector(".matriz-topo .intro");
+    const intro = this.el.querySelector(".matriz-intro");
     if (intro) intro.textContent = `${VISTAS[this.vista].intro} ${t("Clique numa linha para ver os detalhes e a base legal.")}`;
     const cabecalho = this.el.querySelector(".coluna-objeto");
     if (cabecalho) cabecalho.textContent = VISTAS[this.vista].singular;
@@ -141,29 +184,43 @@ export class Matriz {
       corpo.innerHTML = `<tr><td colspan="${COLUNAS.length + 1}" class="intro">${t("Ainda em pesquisa.")}</td></tr>`;
       return;
     }
-    const linhas = materias
+    const todas = materias
       .map((m) => {
         const rels = this.dados.relacoesChegando(m.id).filter((r) => r.relacao === "tem-competencia");
-        return { m, rels, chave: chaveDispositivo(rels) };
+        // Quem tem a matéria, com o filtro de natureza: as letras dos entes, na ordem das colunas.
+        const quem = COLUNAS.filter(({ ente }) => rels.some((r) => r.de === ente && (!this.filtroNatureza || (r.competencia as Competencia).natureza === this.filtroNatureza))).map((c) => c.letra).join("");
+        return { m, rels, quem, chave: chaveDispositivo(rels) };
       })
-      .filter(({ m, rels }) => {
+      .filter(({ m, quem }) => {
         if (this.filtroTexto && !normalizar(`${m.nome} ${m.resumo ?? ""}${m.nome_pt ? ` ${m.nome_pt}` : ""}`).includes(this.filtroTexto)) return false;
-        if (this.filtroNatureza && !rels.some((r) => (r.competencia as Competencia).natureza === this.filtroNatureza)) return false;
-        return true;
+        return !!quem;
       })
       .sort((a, b) => a.chave[0] - b.chave[0] || a.chave[1] - b.chave[1] || a.m.nome.localeCompare(b.m.nome, LOCALE));
+    if (this.filtroRegiao && !todas.some((l) => l.quem === this.filtroRegiao)) this.filtroRegiao = "";
+    const linhas = this.filtroRegiao ? todas.filter((l) => l.quem === this.filtroRegiao) : todas;
 
-    // Resumo no alto: em quantas das linhas à vista cada ente legisla e executa.
-    const resumo = this.el.querySelector(".matriz-resumo");
-    if (resumo)
-      resumo.innerHTML = COLUNAS.map(({ ente, nome }) => {
-        const conta = (natureza: string) => linhas.filter(({ rels }) => rels.some((r) => r.de === ente && (r.competencia as Competencia).natureza === natureza)).length;
-        const [leg, exe] = [this.filtroNatureza === "material" ? 0 : conta("legislativa"), this.filtroNatureza === "legislativa" ? 0 : conta("material")];
-        const total = linhas.filter(({ rels }) => rels.some((r) => r.de === ente && (!this.filtroNatureza || (r.competencia as Competencia).natureza === this.filtroNatureza))).length;
-        const barra = (n: number, classe: string, rotulo: string) =>
-          `<div class="medida"><span class="medida-rotulo">${rotulo}</span><span class="medida-trilho"><span class="medida-barra ${classe}" style="width:${linhas.length ? (100 * n) / linhas.length : 0}%"></span></span><span class="medida-n">${n}</span></div>`;
-        return `<div class="cifra-ente"><p class="cifra-nome">${nome}</p><p class="cifra-n"><strong>${total}</strong> ${t("de {n}", { n: linhas.length })}</p>${barra(leg, "legislativa", t("legislar"))}${barra(exe, "material", t("executar"))}</div>`;
+    // O desenho: os três planos e, em cada região, as matérias de quem a região representa.
+    const area = this.el.querySelector<HTMLElement>(".sobreposto-area");
+    if (area) {
+      const [W, H] = [area.clientWidth, area.clientHeight];
+      const estreito = W < 560;
+      const d = desenho(estreito);
+      area.classList.toggle("estreito", estreito);
+      const planos = COLUNAS.map((c) => `<div class="plano plano-${c.letra}" style="${posicao(d.planos[c.letra])}" aria-hidden="true"><span>${c.nome}</span></div>`).join("");
+      const regioes = REGIOES.map((r) => {
+        const dela = todas.filter((l) => l.quem === r.quem);
+        const [, , w, h] = d.regioes[r.quem];
+        // O lado da casa sai da área livre da região e de quantas casas ela leva.
+        const livre = Math.max(0, ((w * W) / 100 - 20) * ((h * H) / 100 - 46));
+        const lado = Math.max(7, Math.min(22, Math.floor(Math.sqrt((livre * 0.72) / Math.max(1, dela.length))) - 3));
+        const conteudo =
+          dela.length <= NOMES_ATE
+            ? `<ul class="regiao-nomes">${dela.map((l) => `<li><button type="button" class="link" data-id="${esc(l.m.id)}">${esc(l.m.nome)}</button></li>`).join("")}</ul>`
+            : `<div class="casas" style="--lado:${lado}px">${dela.map((l) => `<button type="button" class="casa" data-id="${esc(l.m.id)}" title="${esc(l.m.nome)}" aria-label="${esc(l.m.nome)}"></button>`).join("")}</div>`;
+        return `<div class="regiao r-${r.quem}${dela.length ? "" : " vazia"}" style="${posicao(d.regioes[r.quem])}"><button type="button" class="regiao-nome" data-regiao="${r.quem}" aria-pressed="${this.filtroRegiao === r.quem}"${dela.length ? "" : " disabled"}><b>${dela.length}</b> ${esc(r.nome())}</button>${conteudo}</div>`;
       }).join("");
+      area.innerHTML = planos + regioes;
+    }
 
     corpo.innerHTML = linhas
       .map(({ m, rels }) => {

@@ -50,8 +50,8 @@ interface Eventos {
 
 interface Ligacao { de: string; para: string; volta: boolean; quando: string }
 
-/** Caminho em ângulos retos, com os cantos arredondados. */
-function caminho(pontos: [number, number][], raio = 8): string {
+/** Caminho em ângulos retos; com raio maior que zero, os cantos saem arredondados (o site usa cantos vivos, D80). */
+function caminho(pontos: [number, number][], raio = 0): string {
   const p = pontos.filter((q, i) => i === 0 || q[0] !== pontos[i - 1][0] || q[1] !== pontos[i - 1][1]);
   const f = (n: number) => n.toFixed(1);
   let d = `M${f(p[0][0])},${f(p[0][1])}`;

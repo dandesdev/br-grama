@@ -781,7 +781,7 @@ export const numero = (x: number) => (fmtInteiro ??= new Intl.NumberFormat(LOCAL
 export const normalizar = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 export function formatarData(d: string | null): string {
-  if (!d) return "—";
+  if (!d) return t("sem data");
   const [a, m, dia] = d.split("-");
   return [dia, m, a].filter(Boolean).join("/");
 }

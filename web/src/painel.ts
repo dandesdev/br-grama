@@ -4,6 +4,7 @@
 import { classeDoPoder, poderDe } from "./cores.ts";
 import { Dados, GRUPOS_RELACAO, NOMES_TIPO, formatarData, numero, reais, type Entidade, type Etapa, type FonteRef, type Prazo, type Quorum, type Regime, type ValoresOrcamento } from "./dados.ts";
 import { LOCALE, emIngles, t } from "./i18n.ts";
+import { emblema } from "./emblema.ts";
 
 /** Em inglês, o painel avisa que detalhes e fontes ficam em português (D66). */
 const avisoIdioma = () => (emIngles ? `<p class="aviso-idioma">${t("Os detalhes e as fontes legais estão em português.")}</p>` : "");
@@ -303,7 +304,7 @@ export class Painel {
   private cabeca(e: Entidade, nome = e.nome): string {
     const voltar = this.voltarPara ? `<button class="link voltar" data-voltar>← ${esc(this.voltarPara)}</button>` : "";
     // A faixa do alto leva a cor da parte do Estado a que a entidade pertence (D77).
-    return `<header class="capa-pagina ${classeDoPoder(poderDe(this.dados, e.id))}">${voltar}${this.etiquetas(e)}<h2>${esc(nome)}${e.sigla ? ` <span class="sub">(${esc(e.sigla)})</span>` : ""}</h2>${
+    return `<header class="capa-pagina ${classeDoPoder(poderDe(this.dados, e.id))}">${emblema(e.id, 16, 2)}${voltar}${this.etiquetas(e)}<h2>${esc(nome)}${e.sigla ? ` <span class="sub">(${esc(e.sigla)})</span>` : ""}</h2>${
       e.resumo ? `<p class="resumo">${esc(e.resumo)}</p>` : ""
     }</header>${avisoIdioma()}${e.detalhes ? `<p class="detalhe">${esc(e.detalhes)}</p>` : ""}`;
   }
@@ -542,7 +543,7 @@ export class Painel {
         // Cargo agregado exercido em órgãos diferentes (ex.: Ministro de Estado): um titular por órgão.
         const ordenados = [...ocup].sort((x, y) => (x.orgao?.nome ?? "~").localeCompare(y.orgao?.nome ?? "~", LOCALE));
         partes.push(`<table class="titulares">${ordenados
-          .map((o) => `<tr><th scope="row">${o.orgao ? this.link(o.orgao.id) : "—"}</th><td>${linhaOcupante(o)}</td></tr>`)
+          .map((o) => `<tr><th scope="row">${o.orgao ? this.link(o.orgao.id) : ""}</th><td>${linhaOcupante(o)}</td></tr>`)
           .join("")}</table>`);
       } else if (ocup.length <= 12) partes.push(ocup.map(linhaOcupante).join(""));
       else {
@@ -736,7 +737,7 @@ export class Painel {
     const regime = regimes.find((r) => r.id === regimeAtivo);
     const resumo = [p.produz ? this.fato(t("Produz"), this.link(p.produz as string)) : "", this.baseLegal(p)].join("");
     const voltar = this.voltarPara ? `<button class="link voltar" data-voltar>← ${esc(this.voltarPara)}</button>` : "";
-    this.el.innerHTML = `<header class="capa-pagina capa-processo">${voltar}
+    this.el.innerHTML = `<header class="capa-pagina capa-processo">${emblema(p.id, 16, 2)}${voltar}
       ${this.etiquetas(p)}
       <h2>${esc(p.nome)}</h2>
       <p class="resumo">${esc(p.resumo)}</p></header>${avisoIdioma()}
@@ -763,7 +764,7 @@ export class Painel {
     const numero = new Map(etapas.map((e, j) => [e.id, j + 1]));
     const regime = ((p.regimes as Regime[] | undefined) ?? []).find((r) => r.id === regimeAtivo);
     const efeito = regime?.efeitos.find((ef) => ef.etapa === etapaId);
-    this.el.innerHTML = `<header class="capa-pagina capa-processo">
+    this.el.innerHTML = `<header class="capa-pagina capa-processo">${emblema(`${p.id}/${etapaId}`, 16, 2)}
       <button class="link voltar" data-id="${esc(p.id)}">← ${esc(p.nome)}</button>
       <div class="etiquetas"><span class="etiqueta etiqueta-tipo">${t("Etapa {n} de {total}", { n: i + 1, total: etapas.length })}</span>${et.tipo_etapa && et.tipo_etapa !== "acao" ? `<span class="etiqueta">${this.termo("tipo_etapa", et.tipo_etapa)}</span>` : ""}</div>
       <h2>${esc(et.acao)}</h2></header>${avisoIdioma()}
@@ -772,7 +773,7 @@ export class Painel {
       ${et.prazo || et.quorum ? `<h3>${t("Regras")}</h3><p>${[this.prazo(et.prazo), this.quorum(et.quorum)].filter(Boolean).join("<br>")}</p>` : ""}
       ${et.remete_a ? `<p>${t("Segue o rito de: {processo}", { processo: this.link(et.remete_a) })}</p>` : ""}
       ${efeito ? `<div class="aviso"><span class="icone" aria-hidden="true">⏱</span><div>${esc(regime!.nome)}: ${esc(efeito.prazo?.texto ?? efeito.nota ?? "")}</div></div>` : ""}
-      <h3>${t("Base legal")}</h3>${this.fontes(et.fontes) || "<p>—</p>"}
+      <h3>${t("Base legal")}</h3>${this.fontes(et.fontes) || `<p>${t("Sem fonte registrada.")}</p>`}
       ${et.seguintes.length ? `<h3>${t("Depois")}</h3><ul class="seguintes">${et.seguintes
         .map((s) => `<li><button class="link" data-etapa="${esc(s.para)}" data-processo="${esc(p.id)}">→ ${numero.get(s.para)}. ${esc(etapas.find((e) => e.id === s.para)?.acao)}</button>${s.quando ? `<br><span class="dispositivo">${t("se {condicao}", { condicao: esc(s.quando) })}</span>` : ""}</li>`)
         .join("")}</ul>` : `<p class="intro">${t("Fim do processo.")}</p>`}`;

@@ -1,0 +1,24 @@
+{
+  "id": "fonte:ibge-malhas",
+  "tipo": "fonte",
+  "nome": "Malhas geográficas do IBGE (API de malhas, versão 3)",
+  "resumo": "Contornos oficiais dos estados e dos municípios, usados para desenhar o mapa do Brasil no Início.",
+  "tipo_fonte": "dados-abertos",
+  "publicador": "Instituto Brasileiro de Geografia e Estatística (IBGE)",
+  "url": "https://servicodados.ibge.gov.br/api/docs/malhas?versao=3",
+  "acesso_em": "2026-12-20",
+  "arquivo": null,
+  "oficial": true,
+  "vigencia": {
+    "de": null,
+    "ate": null
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "importacao-ibge-malhas",
+    "notas": "Arquivos baixados da API oficial do IBGE (malha do país por estado e por município, qualidade mínima) e conferidos pelo script scripts/importar/ibge-malhas.ts: 27 unidades da federação e 5.569 dos 5.570 municípios de dados/entes, mais Brasília, que não entra como município. Falta na malha Boa Esperança do Norte (MT), código 5101837, instalado em 2025: a API devolve erro para esse código. O site diz isso na legenda do mapa."
+  },
+  "notas": "Cópias em pesquisa/brutos/ibge-malhas/2026-12-20/. A resposta da API não informa o ano da malha. O site desenha um ponto por município no centro de área do maior polígono dele (calculado por nós) e simplifica o contorno dos estados; não serve para medir distância nem área."
+}

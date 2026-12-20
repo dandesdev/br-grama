@@ -1,9 +1,12 @@
-// Início (D70, D77): a primeira tela. Uma capa com o que o site traz em números, as perguntas que
-// levam às outras abas e as partes do Estado, cada uma com a sua cor e os principais órgãos e cargos.
-// Não carrega o organograma: abre rápido e funciona no celular.
-// Os blocos citam entidades pelo id; o nome vem sempre dos dados (e do inglês, quando é o caso).
+// Início (D70, D80): a primeira tela. No alto, o título e a federação em três andares (cena.ts):
+// os municípios, os estados e a União com os Poderes. Depois, as perguntas que levam às outras abas
+// e as partes do Estado, cada uma numa faixa da sua cor, com os principais órgãos e cargos.
+// Não carrega o organograma: abre rápido e funciona no celular. O desenho do Brasil chega depois
+// do texto, num arquivo à parte.
+// As faixas citam entidades pelo id; o nome vem sempre dos dados (e do inglês, quando é o caso).
 import { Dados, formatarData, numero } from "./dados.ts";
 import { t } from "./i18n.ts";
+import type { Geo, Torre } from "./cena.ts";
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -25,60 +28,72 @@ export const BLOCOS: Bloco[] = [
   { titulo: () => t("Federação"), classe: "entes", ids: ["ente:uniao", "ente:arquetipo-estadual", "ente:arquetipo-municipal", "ente:df"] },
 ];
 
-// Desenhos das perguntas: figuras simples com as cores das partes; não trazem dado nenhum.
-const svg = (corpo: string) => `<svg class="desenho" viewBox="0 0 120 64" aria-hidden="true">${corpo}</svg>`;
-const DESENHO = {
-  processo: svg(
-    `<path d="M16 32H104" class="d-fio"/><circle cx="16" cy="32" r="10" class="d-legislativo"/><circle cx="45" cy="32" r="10" class="d-legislativo"/><path d="M74 20l12 12-12 12-12-12z" class="d-executivo"/><circle cx="104" cy="32" r="10" class="d-judiciario"/>`,
-  ),
-  competencias: svg(
-    `<rect x="8" y="6" width="30" height="14" rx="4" class="d-legislativo"/><rect x="45" y="6" width="30" height="14" rx="4" class="d-executivo"/><rect x="82" y="6" width="30" height="14" rx="4" class="d-fundo"/><rect x="8" y="25" width="30" height="14" rx="4" class="d-executivo"/><rect x="45" y="25" width="30" height="14" rx="4" class="d-fundo"/><rect x="82" y="25" width="30" height="14" rx="4" class="d-legislativo"/><rect x="8" y="44" width="30" height="14" rx="4" class="d-fundo"/><rect x="45" y="44" width="30" height="14" rx="4" class="d-legislativo"/><rect x="82" y="44" width="30" height="14" rx="4" class="d-executivo"/>`,
-  ),
-  dinheiro: svg(
-    `<rect x="8" y="6" width="56" height="52" rx="5" class="d-executivo"/><rect x="67" y="6" width="45" height="30" rx="5" class="d-judiciario"/><rect x="67" y="39" width="26" height="19" rx="5" class="d-legislativo"/><rect x="96" y="39" width="16" height="19" rx="5" class="d-funcoes"/>`,
-  ),
-  calendario: svg(
-    `<path d="M8 20H112M8 44H112" class="d-fio"/><rect x="14" y="15" width="40" height="10" rx="5" class="d-legislativo"/><circle cx="76" cy="20" r="7" class="d-legislativo"/><circle cx="24" cy="44" r="7" class="d-executivo"/><rect x="44" y="39" width="54" height="10" rx="5" class="d-executivo"/><path d="M66 4V60" class="d-hoje"/>`,
-  ),
-  organograma: svg(
-    `<path d="M26 32H44M44 12V52M44 12H62M44 32H62M44 52H62M86 12H96M86 32H96" class="d-fio"/><rect x="6" y="24" width="20" height="16" rx="4" class="d-tinta"/><rect x="62" y="5" width="24" height="14" rx="4" class="d-legislativo"/><rect x="62" y="25" width="24" height="14" rx="4" class="d-executivo"/><rect x="62" y="45" width="24" height="14" rx="4" class="d-judiciario"/><rect x="96" y="6" width="18" height="12" rx="4" class="d-fundo"/><rect x="96" y="26" width="18" height="12" rx="4" class="d-fundo"/>`,
-  ),
-};
+/** As colunas da União na cena: os três Poderes e as funções essenciais, na ordem do organograma. */
+const TORRES = ["legislativo", "executivo", "judiciario", "funcoes"];
 
-const PERGUNTAS: { pergunta: () => string; texto: () => string; href: string; desenho: string }[] = [
-  { pergunta: () => t("Como uma lei é feita?"), texto: () => t("Os processos, etapa por etapa: quem age, os prazos e a base legal."), href: "#/p/proc:lei-ordinaria", desenho: DESENHO.processo },
-  { pergunta: () => t("Quem cuida de quê?"), texto: () => t("O que a Constituição dá à União, aos estados e aos municípios."), href: "#/competencias", desenho: DESENHO.competencias },
-  { pergunta: () => t("Para onde vai o dinheiro?"), texto: () => t("O que cada parte do Estado federal pagou e o que a União repassou."), href: "#/dinheiro", desenho: DESENHO.dinheiro },
-  { pergunta: () => t("O que acontece em cada época do ano?"), texto: () => t("Prazos dos ciclos do orçamento, das eleições e dos mandatos."), href: "#/calendario", desenho: DESENHO.calendario },
-  { pergunta: () => t("Como tudo se liga?"), texto: () => t("O organograma: abra uma parte de cada vez e veja quem age sobre quem."), href: "#/mapa", desenho: DESENHO.organograma },
+const PERGUNTAS: { pergunta: () => string; texto: () => string; href: string }[] = [
+  { pergunta: () => t("Como uma lei é feita?"), texto: () => t("Os processos, etapa por etapa: quem age, os prazos e a base legal."), href: "#/p/proc:lei-ordinaria" },
+  { pergunta: () => t("Quem cuida de quê?"), texto: () => t("O que a Constituição dá à União, aos estados e aos municípios."), href: "#/competencias" },
+  { pergunta: () => t("Para onde vai o dinheiro?"), texto: () => t("O que cada parte do Estado federal pagou e o que a União repassou."), href: "#/dinheiro" },
+  { pergunta: () => t("O que acontece em cada época do ano?"), texto: () => t("Prazos dos ciclos do orçamento, das eleições e dos mandatos."), href: "#/calendario" },
+  { pergunta: () => t("Como tudo se liga?"), texto: () => t("O organograma: abra uma parte de cada vez e veja quem age sobre quem."), href: "#/mapa" },
 ];
 
 export class Inicio {
+  private cena: Promise<void> | null = null;
+
   constructor(private el: HTMLElement, private dados: Dados) {}
+
+  /** Busca o desenho do Brasil e o código da cena, e põe a cena na capa. Se falhar, a capa fica só com o texto. */
+  private montarCena(torres: Torre[]) {
+    const figura = this.el.querySelector<HTMLElement>(".cena")!;
+    this.cena ??= Promise.all([import("./cena.ts"), fetch(new URL("./geo/brasil.json", import.meta.url)).then((r) => (r.ok ? (r.json() as Promise<Geo>) : Promise.reject(new Error(String(r.status)))))]).then(
+      ([m, geo]) => {
+        const d = this.dados;
+        const municipios = geo.ufs.reduce((s, u) => s + u.n, 0);
+        const estados = geo.ufs.filter((u) => u.n > 0).length;
+        const andares = figura.querySelectorAll<HTMLElement>(".cena-andares strong");
+        andares[1].textContent = t("{n} estados e o Distrito Federal", { n: estados });
+        andares[2].textContent = t("{n} municípios", { n: numero(municipios) });
+        if (geo.sem_ponto.length)
+          figura.querySelector(".cena-falta")!.textContent = t("Sem ponto, por ainda não estar na malha do IBGE: {lista}.", { lista: geo.sem_ponto.map((m) => `${m.nome} (${m.uf})`).join(", ") });
+        new m.Cena(
+          figura,
+          geo,
+          torres,
+          (id) => d.get(id)?.nome ?? id,
+          {
+            estado: (nome, n) => (n ? t("{nome}: {n} municípios", { nome, n: numero(n) }) : t("{nome}: não se divide em municípios", { nome })),
+            torre: (nome, n) => t("{nome}: {n} órgãos e cargos", { nome, n: numero(n) }),
+          },
+          {
+            abrirEstado: (id) => (location.hash = `#/inicio/e/${id}`),
+            abrirTorre: (href) => (location.hash = href),
+          },
+        );
+        figura.dataset.pronta = "";
+      },
+      () => {
+        figura.hidden = true;
+      },
+    );
+  }
 
   mostrar() {
     if (this.el.childElementCount) return;
     const d = this.dados;
-    const c = d.contagens;
-    const cifras: [number, string][] = [
-      [c.orgao ?? 0, t("Órgãos")],
-      [c.cargo ?? 0, t("Cargos")],
-      [c.relacao ?? 0, t("Relações")],
-      [c.processo ?? 0, t("Processos")],
-      [c.norma ?? 0, t("Normas citadas")],
-    ];
-    const blocos = BLOCOS.map((b) => {
+    const torres: Torre[] = TORRES.map((classe) => ({ parte: classe, nome: BLOCOS.find((b) => b.classe === classe)!.titulo(), n: d.partes[classe] ?? 0, href: `#/mapa?n=regiao:${classe}` }));
+    const tiras = BLOCOS.map((b) => {
       const itens = b.ids
         .map((id) => [id, d.get(id)] as const)
         .filter(([, e]) => !!e)
         .map(([id, e]) => `<li><a href="#/inicio/e/${esc(id)}">${esc(e!.nome)}</a></li>`)
         .join("");
       const n = d.partes[b.classe];
-      return `<section class="bloco p-${b.classe}">
-        <a class="bloco-topo" href="#/mapa?n=regiao:${b.classe}" title="${esc(t("Ver no organograma"))}">
+      return `<section class="tira p-${b.classe}">
+        <a class="tira-topo" href="#/mapa?n=regiao:${b.classe}" title="${esc(t("Ver no organograma"))}">
           <h3>${esc(b.titulo())}</h3>
-          ${n ? `<p>${n > 1 ? t("{n} órgãos e cargos", { n: numero(n) }) : t("{n} órgão", { n })}</p>` : ""}
-          <span class="seta" aria-hidden="true">→</span>
+          ${n ? `<span class="tira-n">${n > 1 ? t("{n} órgãos e cargos", { n: numero(n) }) : t("{n} órgão", { n })}</span>` : ""}
         </a>
         <ul>${itens}</ul>
       </section>`;
@@ -86,20 +101,30 @@ export class Inicio {
     this.el.innerHTML = `
       <div class="inicio">
         <header class="capa">
-          <div class="capa-dentro">
-            <p class="olho">${t("Retrato de {data}", { data: formatarData(d.data) })}</p>
+          <div class="capa-texto">
             <h1>${t("Como funciona o Estado brasileiro")}</h1>
-            <p class="intro">${t("Órgãos, cargos, processos, competências e dinheiro, cada um com a base legal.")}</p>
-            <dl class="cifras">${cifras.map(([n, rotulo]) => `<div><dd>${numero(n)}</dd><dt>${esc(rotulo)}</dt></div>`).join("")}</dl>
+            <p class="capa-nota">${t("Órgãos, cargos, processos, competências e dinheiro, cada um com a base legal.")} ${t("Retrato de {data}", { data: formatarData(d.data) })}.</p>
           </div>
+          <figure class="cena">
+            <div class="cena-palco">
+              <canvas tabindex="0" role="img" aria-label="${esc(t("A federação em três andares: os municípios, os estados e a União com os Poderes. Os mesmos números estão nas faixas abaixo."))}"></canvas>
+              <ol class="cena-andares">
+                <li><strong>${t("União")}</strong><span>${t("Cada coluna é um Poder.")}</span></li>
+                <li><strong></strong><span>${t("A altura é o número de municípios.")}</span></li>
+                <li><strong></strong><span>${t("Um ponto para cada um.")}</span></li>
+              </ol>
+              <p class="cena-dica" hidden></p>
+            </div>
+            <ul class="cena-poderes">${torres.map((x) => `<li class="p-${x.parte}"><a href="${x.href}"><span class="quadrado" aria-hidden="true"></span>${esc(x.nome)} <b>${numero(x.n)}</b></a></li>`).join("")}</ul>
+            <figcaption>${t("Arraste para girar. A altura de cada coluna da União é o número de órgãos e cargos do retrato. Toque num estado para abrir a página dele.")} <span class="cena-falta"></span></figcaption>
+          </figure>
         </header>
-        <div class="pagina">
-          <h2 class="titulo-secao">${t("Comece por uma pergunta")}</h2>
-          <ul class="perguntas">${PERGUNTAS.map((p) => `<li><a class="pergunta" href="${p.href}">${p.desenho}<strong>${esc(p.pergunta())}</strong><span>${esc(p.texto())}</span></a></li>`).join("")}</ul>
-          <h2 class="titulo-secao">${t("As partes do Estado")}</h2>
-          <div class="blocos">${blocos}</div>
-          <p class="rodape">${t("Versão 1.0, retrato de 01/10/2026.")} ${t("Não use como referência oficial: confira a fonte citada.")} <a class="link" href="https://github.com/dandesdev/br-grama" target="_blank" rel="noopener">${t("Código e dados")}</a></p>
-        </div>
+        <ol class="perguntas">${PERGUNTAS.map((p, i) => `<li><a class="pergunta" href="${p.href}"><span class="pergunta-n" aria-hidden="true">${i + 1}</span><strong>${esc(p.pergunta())}</strong><span class="pergunta-texto">${esc(p.texto())}</span></a></li>`).join("")}</ol>
+        <div class="tiras">${tiras}</div>
+        <p class="rodape">${t("Versão 1.0, retrato de 01/10/2026.")} ${t("Não use como referência oficial: confira a fonte citada.")} <a class="link" href="https://github.com/dandesdev/br-grama" target="_blank" rel="noopener">${t("Código e dados")}</a></p>
       </div>`;
+    // A cena entra depois de o texto estar na tela.
+    if (window.requestIdleCallback) window.requestIdleCallback(() => this.montarCena(torres), { timeout: 500 });
+    else setTimeout(() => this.montarCena(torres), 60);
   }
 }

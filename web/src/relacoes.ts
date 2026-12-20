@@ -6,6 +6,7 @@ import { Dados, GRUPOS_RELACAO, numero, type ArquivoMapa } from "./dados.ts";
 import { LOCALE, t } from "./i18n.ts";
 import { classeDoPoder } from "./cores.ts";
 import { formaDoNo } from "./mapa.ts";
+import { emblema } from "./emblema.ts";
 
 /** Quantos nomes um cartão mostra antes do "Ver mais". */
 const PRIMEIROS = 4;
@@ -140,6 +141,7 @@ export class Relacoes {
       <svg class="rel-fios" aria-hidden="true"></svg>
       ${coluna(entra, "rel-entra", t("Recebe a ação de"), t("Nenhuma relação registrada neste sentido."))}
       <div class="rel-centro"><div class="rel-foco ${classeDoPoder(no.p)}">
+        ${emblema(id, 4, 3)}
         ${onde ? `<p class="rel-onde">${esc(onde)}</p>` : ""}
         <p class="rel-nome">${this.marca(id)}<span>${esc(no.n)}</span></p>
         ${sub ? `<p class="rel-sub">${esc(sub)}</p>` : ""}
