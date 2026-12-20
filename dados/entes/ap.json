@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "AP",
   "codigo_ibge": "16",
+  "capital": "ente:ap-macapa",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/ap.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

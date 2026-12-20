@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "ES",
   "codigo_ibge": "32",
+  "capital": "ente:es-vitoria",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/es.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

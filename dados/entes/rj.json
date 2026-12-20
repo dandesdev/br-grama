@@ -6,6 +6,17 @@
   "tipo_ente": "estado",
   "uf": "RJ",
   "codigo_ibge": "33",
+  "capital": "ente:rj-rio-de-janeiro",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/rj.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": "1988-10-05",
     "ate": null

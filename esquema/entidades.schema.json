@@ -13,6 +13,7 @@
         "uf": { "type": "string", "pattern": "^[A-Z]{2}$" },
         "codigo_ibge": { "type": "string", "pattern": "^\\d{1,7}$" },
         "contido_em": { "$ref": "comum.schema.json#/$defs/id", "description": "Para municípios: o estado." },
+        "capital": { "$ref": "comum.schema.json#/$defs/id", "description": "Para estados: o município que é a capital (scripts/importar/ibge-capitais.ts)." },
         "arquetipo": { "enum": ["estadual", "municipal"], "description": "Ente típico: representa todos os estados ou todos os municípios (ex.: na matriz de competências)." }
       },
       "unevaluatedProperties": false
@@ -32,6 +33,10 @@
           "description": "Onde o órgão aparece no organograma (hierarquia visual). Não use a relação 'integra' para dizer a mesma coisa."
         },
         "arquetipo": { "enum": ["estadual", "municipal"] },
+        "instancia_de": {
+          "$ref": "comum.schema.json#/$defs/id",
+          "description": "Só em órgão de um ente específico (com 'ente'): o órgão típico que ele é naquele ente (D83). Ex.: a Controladoria Geral do Município de São Paulo é, na capital paulista, o controle interno do Executivo municipal."
+        },
         "jurisdicao": { "$ref": "comum.schema.json#/$defs/ids", "description": "Entes cujo território o órgão abrange (ex.: um TRF e os estados da sua região)." },
         "estrutura_continua": {
           "description": "Quando a estrutura interna existe mas não foi modelada (D09): onde encontrá-la.",

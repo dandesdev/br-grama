@@ -18,7 +18,7 @@
     "status": "verificado",
     "em": "2026-12-20",
     "tarefa": "importacao-ibge-malhas",
-    "notas": "Arquivos baixados da API oficial do IBGE (malha do país por estado e por município, qualidade mínima) e conferidos pelo script scripts/importar/ibge-malhas.ts: 27 unidades da federação e 5.569 dos 5.570 municípios de dados/entes, mais Brasília, que não entra como município. Falta na malha Boa Esperança do Norte (MT), código 5101837, instalado em 2025: a API devolve erro para esse código. O site diz isso na legenda do mapa."
+    "notas": "Arquivos baixados da API oficial do IBGE (malha do país por estado e por município, qualidade mínima) e conferidos pelo script scripts/importar/ibge-malhas.ts: 27 unidades da federação e 5.569 dos 5.570 municípios de dados/entes, mais Brasília, que não entra como município. Falta na malha Boa Esperança do Norte (MT), código 5101837, instalado em 2025: a API devolve erro para esse código. O site diz isso na aba Sobre."
   },
-  "notas": "Cópias em pesquisa/brutos/ibge-malhas/2026-12-20/. A resposta da API não informa o ano da malha. O site desenha um ponto por município no centro de área do maior polígono dele (calculado por nós) e simplifica o contorno dos estados; não serve para medir distância nem área."
+  "notas": "Cópias em pesquisa/brutos/ibge-malhas/2026-12-20/. A resposta da API não informa o ano da malha. O site desenha as divisas dos municípios e os limites dos estados com as linhas simplificadas (0,03 grau), e marca cada capital no centro de área do maior polígono do município (calculado por nós); não serve para medir distância nem área."
 }

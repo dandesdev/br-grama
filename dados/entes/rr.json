@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "RR",
   "codigo_ibge": "14",
+  "capital": "ente:rr-boa-vista",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/rr.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

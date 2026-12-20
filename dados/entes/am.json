@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "AM",
   "codigo_ibge": "13",
+  "capital": "ente:am-manaus",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/am.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

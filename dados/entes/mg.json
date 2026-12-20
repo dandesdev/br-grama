@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "MG",
   "codigo_ibge": "31",
+  "capital": "ente:mg-belo-horizonte",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/mg.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

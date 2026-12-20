@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "MT",
   "codigo_ibge": "51",
+  "capital": "ente:mt-cuiaba",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/mt.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

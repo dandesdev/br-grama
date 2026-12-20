@@ -61,7 +61,8 @@ function carregarMapa(): Promise<void> {
   pedidoMapa = Promise.all([import("./mapa.ts"), import("./relacoes.ts"), carga.mapa()]).then(([m, rel, arq]) => {
     espera.remove();
     mapa = new m.Mapa($("mapa"), $("mapa-trilha"), dados, arq, {
-      ir: (entidade, raiz) => ir({ aba: "mapa", entidade: entidade ?? undefined, nivel: raiz ?? undefined, processo: estado.processo }),
+      ir: (entidade, raiz, ente) => ir({ aba: "mapa", entidade: entidade ?? undefined, nivel: raiz ?? undefined, ente: ente ?? undefined, processo: estado.processo }),
+      municipios: () => carga.municipios(),
     }, BLOCOS);
     relacoes = new rel.Relacoes($("relacoes"), dados, arq, {
       ir: (id) => ir({ aba: "mapa", entidade: id, vista: "relacoes" }),
@@ -124,7 +125,8 @@ $("carregando").remove();
 
 // ---------- Endereços (D69 e) ----------
 // #/mapa · #/e/<id> (organograma com a entidade) · #/<aba> · #/<aba>/e/<id> · #/processos · #/p/<processo>[/<etapa>]
-// Parâmetros: ?p=<processo> (processo ativo fora da aba Processos), ?r=<regime>, ?n=<raiz da árvore> e ?m=rel (relações).
+// Parâmetros: ?p=<processo> (processo ativo fora da aba Processos), ?r=<regime>, ?n=<raiz da árvore>, ?ente=<estado ou município
+// escolhido no organograma> e ?m=rel (relações).
 type Aba = "inicio" | "mapa" | "processos" | "matriz" | "dinheiro" | "calendario" | "sobre";
 interface Rota {
   aba: Aba;
@@ -138,6 +140,8 @@ interface Rota {
   nivel?: string;
   /** No organograma, as relações da entidade em vez da estrutura (D75). */
   vista?: "relacoes";
+  /** No organograma, o estado ou município escolhido em "Estados e municípios" (D83). */
+  ente?: string;
 }
 const SLUG: Record<Aba, string> = { inicio: "inicio", mapa: "mapa", processos: "processos", matriz: "competencias", dinheiro: "dinheiro", calendario: "calendario", sobre: "sobre" };
 const ABA_DO_SLUG = Object.fromEntries(Object.entries(SLUG).map(([a, s]) => [s, a as Aba])) as Record<string, Aba>;
@@ -157,6 +161,7 @@ function formatar(r: Rota): string {
   if (r.raias && r.processo) params.set("v", "raias");
   if (r.nivel && r.aba === "mapa" && !r.vista) params.set("n", r.nivel);
   if (r.vista && r.aba === "mapa") params.set("m", "rel");
+  if (r.ente && r.aba === "mapa" && !r.vista) params.set("ente", r.ente);
   const q = params.toString().replace(/%3A/gi, ":");
   return `#/${caminho}${q ? `?${q}` : ""}`;
 }
@@ -184,7 +189,10 @@ function ler(hash: string): Rota {
   rota.regime = params.get("r") ?? undefined;
   if (params.get("v") === "raias") rota.raias = true;
   if (rota.aba === "mapa" && params.get("m") === "rel") rota.vista = "relacoes";
-  else if (rota.aba === "mapa") rota.nivel = params.get("n") ?? undefined;
+  else if (rota.aba === "mapa") {
+    rota.nivel = params.get("n") ?? undefined;
+    rota.ente = params.get("ente") ?? undefined;
+  }
   // Uma entidade que não está no núcleo (aviso, relação, exceção) só se confere quando o arquivo dela chega (D70).
   if (rota.processo && dados.get(rota.processo)?.tipo !== "processo") rota.processo = rota.etapa = undefined;
   return rota;
@@ -212,7 +220,7 @@ function abrirEntidade(id: string, centralizar = false) {
   const e = dados.get(id);
   if (e?.tipo === "processo") return ir({ aba: "processos", processo: id });
   // Na aba Processos, a ficha abre ao lado do fluxo; o processo continua no endereço.
-  ir({ aba: estado.aba, entidade: id, processo: estado.processo, etapa: estado.etapa, regime: estado.regime, vista: estado.vista }, { centralizar });
+  ir({ aba: estado.aba, entidade: id, processo: estado.processo, etapa: estado.etapa, regime: estado.regime, vista: estado.vista, ente: estado.ente }, { centralizar });
 }
 
 // ---------- Abas ----------
@@ -283,7 +291,7 @@ let processoNoFluxo: string | undefined;
 /** No organograma, a entidade aparece na árvore ou no centro das relações, conforme a vista. */
 function mostrarNoMapa(r: Rota, no: string | null, centralizar = false) {
   if (r.vista === "relacoes") relacoes?.mostrar(no);
-  else mapa?.mostrar(r.nivel ?? null, no, centralizar);
+  else mapa?.mostrar(r.nivel ?? null, no, centralizar, r.ente ?? null);
 }
 
 function aplicar(r: Rota, graficosAcabaramDeChegar = false) {

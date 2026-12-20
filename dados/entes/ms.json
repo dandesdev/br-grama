@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "MS",
   "codigo_ibge": "50",
+  "capital": "ente:ms-campo-grande",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/ms.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

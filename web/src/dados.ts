@@ -373,7 +373,19 @@ export interface Geral {
   exercicio: number | null;
   /** Quantos órgãos, cargos e objetos o organograma tem em cada parte (região), para o Início (D77). */
   partes?: Record<string, number>;
+  /** O que cada Poder federal pagou no último ano fechado, para o gráfico do Início (D84). */
+  pago?: { ano: number; partes: Record<string, number> };
 }
+
+/** Os órgãos cujo orçamento soma em cada coluna de "dinheiro por Poder" (D48): [id, Poder]. */
+export const ORCAMENTO_POR_PODER: [string, string][] = [
+  ["org:poder-executivo-federal", "executivo"],
+  ["org:poder-judiciario", "judiciario"],
+  ["org:poder-legislativo-federal", "legislativo"],
+  ["org:ministerio-publico-da-uniao", "funcoes"],
+  ["org:dpu", "funcoes"],
+  ["org:cnmp", "funcoes"],
+];
 
 export interface Cobertura { cf: string | null; adct: string | null; leis: number; artigos_leis: number | null; leis_pct: string | null; verificadas?: number; total_entidades?: number }
 
@@ -395,6 +407,7 @@ export class Dados {
   readonly cobertura?: Cobertura;
   readonly contagens: Record<string, number>;
   readonly partes: Record<string, number>;
+  readonly pago?: { ano: number; partes: Record<string, number> };
   private vocabularios: Grafo["vocabularios"];
   /** O grafo inteiro, quando já carregado (o mapa e as abas de vistas precisam dele). */
   grafo: Grafo | null = null;
@@ -411,6 +424,7 @@ export class Dados {
     this.cobertura = geral.cobertura;
     this.contagens = geral.contagens;
     this.partes = geral.partes ?? {};
+    this.pago = geral.pago;
     this.vocabularios = geral.vocabularios;
     if (fonte instanceof FonteCompleta) this.usarGrafo(fonte);
   }
@@ -667,6 +681,15 @@ export class Carga {
 
   private arquivoMapa: Promise<ArquivoMapa> | null = null;
   /** O mapa por níveis (D73). */
+  private arquivoMunicipios: Promise<Municipios> | null = null;
+  /** A lista de municípios de cada estado, para escolher um no organograma (D83). Chega só quando pedem. */
+  municipios(): Promise<Municipios> {
+    this.arquivoMunicipios ??= buscarJson<Municipios>(`${this.base()}/municipios.json`).catch((erro) => {
+      this.arquivoMunicipios = null;
+      throw erro;
+    });
+    return this.arquivoMunicipios;
+  }
   mapa(): Promise<ArquivoMapa> {
     this.arquivoMapa ??= buscarJson<ArquivoMapa>(`${this.base()}/${emIngles ? "en" : "pt"}/mapa.json`).catch((erro) => {
       this.arquivoMapa = null;
@@ -702,13 +725,23 @@ export interface NoMapa {
   /** Cargo de uma vaga com um ocupante: "Nome (PARTIDO)". Vagas, quando passam de uma. */
   o?: string;
   q?: number;
+  /** Só em órgão ou cargo de um estado ou município específico (D83): de quem ele é e, se for o caso, o órgão típico que ele é ali. */
+  en?: string;
+  i?: string;
 }
+
+/** Uma exceção (variação) no arquivo do mapa: onde vale, o órgão típico de que difere e o órgão real que fica no lugar. */
+export interface VariacaoMapa { id: string; n: string; de?: string; por?: string; entes: string[]; ab: string }
+/** municipios.json: os municípios de cada estado, por sigla em minúsculas: [resto do id depois de "ente:<uf>-", nome]. */
+export type Municipios = Record<string, [string, string][]>;
 
 /** Arquivo mapa.json de cada idioma (D73): o mapa por níveis sem o grafo inteiro. */
 export interface ArquivoMapa {
   nos: Record<string, NoMapa>;
   /** Relações entre nós: [id, de, para, relação]; as exceções (variações) levam "variacao". */
   rel: [string, string, string, string][];
+  /** As exceções de estados e municípios (D83), para o organograma de um ente específico. */
+  variacoes?: VariacaoMapa[];
   /** Nós com aviso. */
   avisos: string[];
 }

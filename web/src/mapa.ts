@@ -3,8 +3,10 @@
 // ligados por fios; no celular, a mesma lista fica recuada (o CSS troca a disposição). Listas
 // grandes não aparecem inteiras: os irmãos se juntam por tipo ("Autarquia · 29") e, dentro de um
 // tipo, vêm os primeiros e um "Ver mais". Os dados vêm de mapa.json, não do grafo inteiro.
+// Em "Estados e municípios" o leitor escolhe um ente (D83): a árvore mostra a estrutura típica com
+// os órgãos próprios daquele estado ou município no lugar dos típicos que eles são ali.
 import { classeDoPoder } from "./cores.ts";
-import { Dados, numero, type ArquivoMapa, type Entidade, type Etapa, type NoMapa } from "./dados.ts";
+import { Dados, numero, type ArquivoMapa, type Entidade, type Etapa, type Municipios, type NoMapa } from "./dados.ts";
 import { t } from "./i18n.ts";
 
 /** A raiz de costume; as outras são "regiao:<nome>" ou o id de um nó que contém outros. */
@@ -22,7 +24,7 @@ const NOME_REGIAO: Record<string, () => string> = {
 };
 /** Uma linha sobre as partes que não têm órgãos em destaque para mostrar de prévia. */
 const SOBRE_REGIAO: Record<string, () => string> = {
-  entes: () => t("Estrutura típica e exceções"),
+  entes: () => t("Estrutura típica; escolha um estado ou município"),
   objetos: () => t("Atos, leis e contas sobre os quais os órgãos agem"),
 };
 
@@ -40,9 +42,15 @@ export { classeDoPoder };
 export const formaDoNo = (no: NoMapa) => (no.t === "cargo" ? "m-cargo" : no.t === "objeto" ? "m-objeto" : no.f === "judiciario-tribunal" || no.f === "tribunal-de-contas" ? "m-tribunal" : "m-orgao");
 
 interface Eventos {
-  /** Abre a entidade (ou nenhuma) com a árvore a partir de uma raiz; raiz nula é a de costume. */
-  ir: (entidade: string | null, raiz: string | null) => void;
+  /** Abre a entidade (ou nenhuma) com a árvore a partir de uma raiz; raiz nula é a de costume. O ente é o estado ou município escolhido, se houver. */
+  ir: (entidade: string | null, raiz: string | null, ente: string | null) => void;
+  /** Busca a lista de municípios de cada estado. */
+  municipios: () => Promise<Municipios>;
 }
+
+const ENTES = "regiao:entes";
+/** Tira "Estado de", "Município de" e os equivalentes em inglês do nome de um ente, para as listas. */
+const nomeCurto = (nome: string) => nome.replace(/^(Estado|Município) d[eoa]s? |^(State|Municipality) of /, "");
 
 interface Grupo {
   nome: string;
@@ -84,6 +92,20 @@ export class Mapa {
   private etapasDoAtor = new Map<string, number[]>();
   private atoresDaEtapa = new Set<string>();
   private selecionado: string | null = null;
+  /** O estado ou município escolhido em "Estados e municípios" (D83); nulo é a estrutura típica de todos. */
+  private ente: string | null = null;
+  /** Dentro de "Estados e municípios", quem fica abaixo de quem e o pai de cada nó, com o ente escolhido. */
+  private filhosEntes = new Map<string, string[]>();
+  private paiEntes = new Map<string, string>();
+  /** Órgão típico → órgão próprio do ente que fica no lugar dele, e o contrário. */
+  private troca = new Map<string, string>();
+  private trocaDe = new Map<string, string>();
+  /** Nós em que o ente escolhido difere da estrutura típica (têm uma exceção registrada). */
+  private comExcecao = new Set<string>();
+  /** Os órgãos próprios do ente escolhido e os nós típicos que têm algum dentro. */
+  private comProprios = new Set<string>();
+  private municipios: Municipios | null = null;
+  private pedindoMunicipios = false;
 
   constructor(
     private el: HTMLElement,
@@ -115,7 +137,9 @@ export class Mapa {
       }
     }
     this.avisos = new Set(arq.avisos);
+    this.montarEntes();
     el.dataset.rola = "";
+    el.addEventListener("change", (ev) => this.escolher(ev));
     el.addEventListener("click", (ev) => this.clicar(ev));
     el.addEventListener("keydown", (ev) => this.teclar(ev));
     trilha.addEventListener("click", (ev) => {
@@ -123,8 +147,149 @@ export class Mapa {
       if (!alvo) return;
       ev.preventDefault();
       const raiz = alvo.dataset.raiz!;
-      this.eventos.ir(this.selecionado && this.caminho(this.selecionado).includes(raiz) ? this.selecionado : null, raiz === TOPO ? null : raiz);
+      this.eventos.ir(this.selecionado && this.caminho(this.selecionado).includes(raiz) ? this.selecionado : null, raiz === TOPO ? null : raiz, this.ente);
     });
+  }
+
+  // ---------- Estados e municípios: o ente escolhido (D83) ----------
+
+  private ehMunicipio(ente: string) {
+    return /^ente:[a-z]{2}-/.test(ente);
+  }
+
+  /** O estado de um ente: o próprio, ou o do município. */
+  private estadoDe(ente: string) {
+    return this.ehMunicipio(ente) ? ente.slice(0, 7) : ente;
+  }
+
+  /** Nome do ente escolhido: o dos dados ou, num município que não tem página, o da lista de municípios. */
+  private nomeDoEnte(ente: string): string {
+    const e = this.dados.get(ente);
+    if (e) return e.nome;
+    const [uf, resto] = [ente.slice(5, 7), ente.slice(8)];
+    const m = this.municipios?.[uf]?.find((x) => x[0] === resto);
+    return m ? `${m[1]} (${uf.toUpperCase()})` : "…";
+  }
+
+  /** Um nó de "Estados e municípios" aparece com o ente escolhido? Sem ente, só a estrutura típica. */
+  private visivel(id: string): boolean {
+    const no = this.arq.nos[id];
+    if (!no || no.r !== "entes") return true;
+    if (!this.ente) return !no.en;
+    if (no.en) return no.en === this.ente || this.trocaDe.has(id);
+    return no.e === (this.ehMunicipio(this.ente) ? "municipal" : "estadual") && !this.troca.has(id);
+  }
+
+  /**
+   * Monta a árvore de "Estados e municípios" para o ente escolhido: a estrutura típica da esfera dele,
+   * com cada órgão próprio no lugar do típico que ele é ali, e os demais órgãos próprios onde se encaixam.
+   */
+  private montarEntes() {
+    const { nos } = this.arq;
+    const ente = this.ente;
+    this.troca.clear();
+    this.trocaDe.clear();
+    this.comExcecao.clear();
+    const trocar = (tipico: string, proprio: string) => {
+      if (this.troca.has(tipico) || this.trocaDe.has(proprio) || !nos[tipico] || !nos[proprio]) return;
+      this.troca.set(tipico, proprio);
+      this.trocaDe.set(proprio, tipico);
+    };
+    if (ente) {
+      for (const [id, no] of Object.entries(nos)) if (no.en === ente && no.i) trocar(no.i, id);
+      const estado = this.estadoDe(ente);
+      for (const v of this.arq.variacoes ?? []) {
+        const vale = v.ab === "municipios-do-estado" ? this.ehMunicipio(ente) && v.entes.includes(estado) : v.entes.includes(ente);
+        if (!vale) continue;
+        if (v.de && v.por) trocar(v.de, v.por);
+        const marcado = v.por && this.trocaDe.has(v.por) ? v.por : v.de;
+        if (marcado) this.comExcecao.add(marcado);
+      }
+    }
+    this.filhosEntes.clear();
+    this.paiEntes.clear();
+    const visiveis = Object.keys(nos).filter((id) => nos[id].r === "entes" && this.visivel(id));
+    const naArvore = new Set(visiveis);
+    for (const id of visiveis) {
+      // O lugar de um órgão próprio que troca um típico é o do típico; o que ficava dentro de um típico
+      // trocado passa para o órgão próprio.
+      let pai = nos[this.trocaDe.get(id) ?? id].pai;
+      if (pai && this.troca.has(pai)) pai = this.troca.get(pai);
+      if (pai && !naArvore.has(pai)) pai = undefined;
+      const onde = pai ?? ENTES;
+      this.filhosEntes.set(onde, [...(this.filhosEntes.get(onde) ?? []), id]);
+      if (pai) this.paiEntes.set(id, pai);
+    }
+    this.comProprios.clear();
+    for (const id of visiveis) {
+      if (!nos[id].en) continue;
+      for (let x: string | undefined = id; x && !this.comProprios.has(x); x = this.paiEntes.get(x)) this.comProprios.add(x);
+    }
+    this.grupos.clear();
+    this.listas.clear();
+    this.dentro.clear();
+  }
+
+  /** Abre os ramos típicos até cada órgão próprio do ente escolhido: o que é dele fica à vista. */
+  private revelarProprios() {
+    for (const id of this.comProprios) {
+      const pai = this.paiEntes.get(id);
+      if (this.arq.nos[id].en && (!pai || !this.arq.nos[pai].en)) this.revelar(id);
+    }
+  }
+
+  /** Troca o ente escolhido; devolve se mudou. */
+  private definirEnte(ente: string | null): boolean {
+    if (ente === this.ente) return false;
+    this.ente = ente;
+    this.montarEntes();
+    if (ente && this.ehMunicipio(ente) && !this.dados.get(ente)) this.pedirMunicipios();
+    return true;
+  }
+
+  /** Busca a lista de municípios (uma vez) e redesenha quando ela chega. */
+  private pedirMunicipios() {
+    if (this.municipios || this.pedindoMunicipios) return;
+    this.pedindoMunicipios = true;
+    this.eventos.municipios().then(
+      (m) => {
+        this.municipios = m;
+        this.pedindoMunicipios = false;
+        if (this.el.childElementCount) this.desenhar();
+      },
+      () => {
+        this.pedindoMunicipios = false;
+      },
+    );
+  }
+
+  /** As duas listas no alto de "Estados e municípios": o estado e, dentro dele, o município. */
+  private escolha(): string {
+    const ente = this.ente;
+    const estado = ente ? this.estadoDe(ente) : "";
+    const estados = this.dados.registros
+      .filter((r) => r.tipo === "ente" && /^ente:[a-z]{2}$/.test(r.id))
+      .map((r) => [r.id, nomeCurto(r.nome)] as const)
+      .sort((a, b) => a[1].localeCompare(b[1]));
+    const opcoes = (lista: readonly (readonly [string, string])[], atual: string) => lista.map(([id, nome]) => `<option value="${esc(id)}"${id === atual ? " selected" : ""}>${esc(nome)}</option>`).join("");
+    // O Distrito Federal não tem municípios (CF, art. 32).
+    const uf = estado.slice(5);
+    const lista = estado && estado !== "ente:df" ? this.municipios?.[uf] : undefined;
+    if (estado && estado !== "ente:df" && !this.municipios) this.pedirMunicipios();
+    const municipio = estado === "ente:df" ? "" : `<label><span>${t("Município")}</span><select data-escolha="municipio"${lista ? "" : " disabled"}><option value="${esc(estado)}">${estado ? (lista ? t("O estado") : t("Carregando…")) : t("Escolha o estado")}</option>${lista ? opcoes(lista.map(([resto, nome]) => [`ente:${uf}-${resto}`, nome] as const), ente ?? "") : ""}</select></label>`;
+    let legenda = "";
+    if (ente) {
+      const proprios = Object.entries(this.arq.nos).filter(([id, no]) => no.r === "entes" && no.en && this.visivel(id)).length;
+      const pagina = this.dados.get(ente) ? `<li><a class="link" href="#/e/${esc(ente)}">${t("Página do ente")}</a></li>` : "";
+      legenda = `<ul class="escolha-legenda"><li><span class="forma m-orgao" aria-hidden="true"></span>${proprios ? t("Órgãos e cargos próprios no retrato: {n}", { n: numero(proprios) }) : t("Nenhum órgão próprio no retrato ainda")}</li><li><span class="forma m-orgao tipica" aria-hidden="true"></span>${this.ehMunicipio(ente) ? t("Estrutura típica, igual em todo município") : t("Estrutura típica, igual em todo estado")}</li>${pagina}</ul>`;
+    }
+    return `<li class="ramo ramo-escolha"><div class="escolha"><label><span>${t("Estado")}</span><select data-escolha="estado"><option value="">${t("Estrutura típica")}</option>${opcoes(estados, estado)}</select></label>${municipio}${legenda}</div></li>`;
+  }
+
+  private escolher(ev: Event) {
+    const lista = (ev.target as HTMLElement).closest<HTMLSelectElement>("select[data-escolha]");
+    if (!lista) return;
+    this.eventos.ir(null, this.raiz === TOPO ? null : this.raiz, lista.value || null);
   }
 
   // ---------- Hierarquia ----------
@@ -149,11 +314,19 @@ export class Mapa {
     if (id === TOPO) return REGIOES.filter((r) => this.filhos.get(`regiao:${r}`)?.length).map((r) => `regiao:${r}`);
     const grupo = this.grupos.get(id);
     if (grupo) return grupo.membros;
+    if (id === ENTES) return this.filhosEntes.get(id) ?? [];
     if (id.startsWith("regiao:")) {
       const orgao = this.orgaoDaRegiao.get(id.slice(7));
       return this.filhos.get(orgao ?? id) ?? [];
     }
+    if (this.arq.nos[id]?.r === "entes") return this.filhosEntes.get(id) ?? [];
     return this.filhos.get(id) ?? [];
+  }
+
+  /** O nó que contém outro na árvore (em "Estados e municípios", conforme o ente escolhido). */
+  private paiDe(id: string): string | undefined {
+    const no = this.arq.nos[id];
+    return no?.r === "entes" ? this.paiEntes.get(id) : no?.pai;
   }
 
   /** Quantos órgãos, cargos e objetos há abaixo de um nó, em qualquer profundidade. */
@@ -185,11 +358,15 @@ export class Mapa {
     ];
   }
 
-  /** Ordem entre irmãos: os do Início na ordem de lá, depois os cargos (os de mais relações antes), depois por nome. */
+  /**
+   * Ordem entre irmãos: os do Início na ordem de lá, depois os cargos (os de mais relações antes), depois por nome.
+   * Com um ente escolhido, vem antes de tudo o que é dele ou tem dentro algo dele.
+   */
   private ordenar(ids: string[]): string[] {
     const chave = (id: string) => {
       const no = this.arq.nos[id];
-      return [this.destaque.get(id) ?? 1e6, no.t === "cargo" ? 0 : 1, no.t === "cargo" ? -(this.grau.get(id) ?? 0) : 0] as const;
+      const primeiro = this.ente && this.comProprios.has(id) ? -1 : (this.destaque.get(id) ?? 1e6);
+      return [primeiro, no.t === "cargo" ? 0 : 1, no.t === "cargo" ? -(this.grau.get(id) ?? 0) : 0] as const;
     };
     return [...ids].sort((a, b) => {
       const [ka, kb] = [chave(a), chave(b)];
@@ -202,10 +379,12 @@ export class Mapa {
     const [especie, ...resto] = especies;
     if (!especie || ids.length <= LIMITE) return this.ordenar(ids);
     // Os órgãos e cargos do Início ficam sempre à vista, fora dos grupos: são os que mais se procura.
-    const soltos = ids.filter((id) => this.destaque.has(id));
+    // Com um ente escolhido, o que é dele (ou tem algo dele dentro) também fica fora dos grupos.
+    const solto = (id: string) => this.destaque.has(id) || (!!this.ente && this.comProprios.has(id));
+    const soltos = ids.filter(solto);
     const baldes = new Map<string, { nome: string; membros: string[] }>();
     for (const id of ids) {
-      if (this.destaque.has(id)) continue;
+      if (solto(id)) continue;
       const [chave, nome] = especie(id);
       if (!baldes.has(chave)) baldes.set(chave, { nome, membros: [] });
       baldes.get(chave)!.membros.push(id);
@@ -244,7 +423,7 @@ export class Mapa {
     const no = this.arq.nos[id];
     if (!no) return [TOPO];
     const acima: string[] = [];
-    for (let x: string | undefined = id; x && !this.regiaoDoOrgao.has(x); x = this.arq.nos[x]?.pai) acima.unshift(x);
+    for (let x: string | undefined = id; x && !this.regiaoDoOrgao.has(x); x = this.paiDe(x)) acima.unshift(x);
     return [TOPO, `regiao:${no.r}`, ...acima];
   }
 
@@ -277,6 +456,7 @@ export class Mapa {
 
   private nomeDe(id: string): string {
     if (id === TOPO) return t("Estado brasileiro");
+    if (id === ENTES && this.ente) return this.nomeDoEnte(this.ente);
     if (id.startsWith("regiao:")) return NOME_REGIAO[id.slice(7)]?.() ?? id;
     return this.grupos.get(id)?.nome ?? this.arq.nos[id]?.n ?? id;
   }
@@ -310,6 +490,9 @@ export class Mapa {
     if (id === TOPO) classes.push("no-topo");
     else if (id.startsWith("regiao:")) classes.push("no-regiao");
     else if (grupo) classes.push("no-grupo");
+    // Com um ente escolhido, o que é só estrutura típica fica vazado; o que é dele fica cheio.
+    const tipico = !!this.ente && !!no && no.r === "entes" && !no.en;
+    if (tipico) classes.push("no-tipico");
     // O que há dentro de um ramo fechado conta para ele: a seleção, os avisos e as etapas do processo ativo.
     const meus = entidade ? [entidade] : [];
     const alcance = aberto ? meus : [...meus, ...this.descendentes(id)];
@@ -324,7 +507,7 @@ export class Mapa {
     if (id === TOPO) sub = t("{n} órgãos, cargos e objetos", { n: numero(this.quantosDentro(id)) });
     else if (id.startsWith("regiao:")) {
       const nomes = (this.previa.get(id.slice(7)) ?? []).filter((x) => x !== entidade).slice(0, 3).map((x) => this.arq.nos[x].s ?? this.arq.nos[x].n);
-      sub = nomes.join(" · ") || (SOBRE_REGIAO[id.slice(7)]?.() ?? "");
+      sub = nomes.join(" · ") || (id === ENTES && this.ente ? "" : (SOBRE_REGIAO[id.slice(7)]?.() ?? ""));
     } else if (grupo) {
       // Um grupo diz o que tem dentro pelos primeiros nomes.
       const nomes = this.ordenar(grupo.membros).slice(0, 3).map((x) => this.arq.nos[x].s ?? this.arq.nos[x].n);
@@ -334,9 +517,9 @@ export class Mapa {
     else if (no?.s) sub = no.s;
     const marcas = `${avisos ? `<span class="no-aviso" title="${esc(t("Aviso: lacuna ou divergência nas fontes"))}">⚠${avisos > 1 || !entidade || !this.avisos.has(entidade) ? ` ${avisos}` : ""}</span>` : ""}${
       etapas.length ? `<span class="no-etapas">${esc(listaDeEtapas(etapas))}</span>` : ""
-    }`;
+    }${entidade && this.comExcecao.has(entidade) ? `<span class="no-excecao">${t("exceção")}</span>` : ""}`;
     const texto = `<span class="txt"><span class="nome">${esc(this.nomeDe(id))}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${marcas ? `<span class="marcas">${marcas}</span>` : ""}</span>`;
-    const marca = id === TOPO ? "" : `<span class="forma ${no ? formaDoNo(no) : grupo ? "m-grupo" : "m-orgao"}" aria-hidden="true"></span>`;
+    const marca = id === TOPO ? "" : `<span class="forma ${no ? formaDoNo(no) : grupo ? "m-grupo" : "m-orgao"}${tipico ? " tipica" : ""}" aria-hidden="true"></span>`;
 
     const n = id.startsWith("regiao:") || id === TOPO ? this.quantosDentro(id) : this.reais(id).length;
     const rotuloAbrir = aberto ? t("Recolher {nome}", { nome: this.nomeDe(id) }) : t("Mostrar o que há em {nome}", { nome: this.nomeDe(id) });
@@ -354,7 +537,7 @@ export class Mapa {
     const inteiro = this.completos.has(id) || lista.length <= LIMITE + 1 || lista.some((x) => this.grupos.has(x));
     const visiveis = inteiro ? lista : lista.slice(0, LIMITE);
     const mais = inteiro ? "" : `<li class="ramo"><button type="button" class="no-mais" data-mais="${esc(id)}">${t("Ver mais {n}", { n: lista.length - LIMITE })}</button></li>`;
-    return `<li class="ramo aberto ${cor}" data-no="${esc(id)}">${caixa}<ul class="filhos">${visiveis.map((f) => this.ramo(f)).join("")}${mais}</ul></li>`;
+    return `<li class="ramo aberto ${cor}" data-no="${esc(id)}">${caixa}<ul class="filhos">${id === ENTES ? this.escolha() : ""}${visiveis.map((f) => this.ramo(f)).join("")}${mais}</ul></li>`;
   }
 
   /** O ramo que acabou de abrir: os filhos dele entram com uma transição. */
@@ -365,6 +548,7 @@ export class Mapa {
     const ativo = document.activeElement instanceof HTMLElement && this.el.contains(document.activeElement) ? document.activeElement : null;
     const ramoAtivo = ativo?.closest<HTMLElement>(".ramo")?.dataset.no;
     const eraAbrir = ativo?.classList.contains("no-abrir");
+    const listaAtiva = ativo instanceof HTMLSelectElement ? ativo.dataset.escolha : undefined;
     this.el.innerHTML = `<ul class="org${this.processo ? " com-processo" : ""}">${this.ramo(this.raiz)}</ul>`;
     if (this.ultimoAberto) this.el.querySelector(`[data-no="${CSS.escape(this.ultimoAberto)}"] > .filhos`)?.classList.add("novo");
     this.ultimoAberto = null;
@@ -373,6 +557,7 @@ export class Mapa {
       const caixa = this.el.querySelector<HTMLElement>(`[data-no="${CSS.escape(ramoAtivo)}"] > .no`);
       (caixa?.querySelector<HTMLElement>(eraAbrir ? ".no-abrir" : "button") ?? caixa?.querySelector<HTMLElement>("button"))?.focus({ preventScroll: true });
     }
+    if (listaAtiva) this.el.querySelector<HTMLElement>(`select[data-escolha="${listaAtiva}"]`)?.focus({ preventScroll: true });
   }
 
   /** O caminho da seleção (ou da raiz) no alto; cada passo mostra a árvore só daquela parte. */
@@ -391,13 +576,23 @@ export class Mapa {
     this.trilha.innerHTML = itens.join(` <span class="sep" aria-hidden="true">›</span> `) + soEsta;
   }
 
-  /** Mostra a árvore a partir de uma raiz (sem raiz, o Estado inteiro) e a seleção nela. */
-  mostrar(raizPedida: string | null, selecionado: string | null, centralizar = false) {
+  /** Mostra a árvore a partir de uma raiz (sem raiz, o Estado inteiro) e a seleção nela, com o estado ou município escolhido (se houver). */
+  mostrar(raizPedida: string | null, selecionado: string | null, centralizar = false, entePedido: string | null = null) {
+    if (selecionado && !this.ehNo(selecionado)) selecionado = null;
+    // O ente: o pedido (se existe), senão o dono da seleção. Uma seleção que não aparece com ele decide.
+    let ente = entePedido && (this.ehMunicipio(entePedido) || (/^ente:[a-z]{2}$/.test(entePedido) && this.dados.get(entePedido)?.tipo === "ente")) ? entePedido : null;
+    const dono = selecionado ? (this.arq.nos[selecionado].en ?? null) : null;
+    if (!ente || (dono && dono !== ente)) ente = dono;
+    let mudouEnte = this.definirEnte(ente);
+    if (selecionado && !this.visivel(selecionado) && !this.trocaDe.has(selecionado)) mudouEnte = this.definirEnte(dono) || mudouEnte;
+    if (mudouEnte && this.ente) {
+      this.abertos.add(ENTES);
+      this.revelarProprios();
+    }
     let raiz = raizPedida ? this.noDaArvore(raizPedida) : TOPO;
     if (raiz !== TOPO && !this.itens(raiz).length) raiz = TOPO;
-    if (selecionado && !this.ehNo(selecionado)) selecionado = null;
     if (selecionado && !this.caminho(selecionado).includes(raiz)) raiz = TOPO;
-    const mudou = raiz !== this.raiz || selecionado !== this.selecionado;
+    const mudou = raiz !== this.raiz || selecionado !== this.selecionado || mudouEnte;
     if (raiz !== this.raiz) {
       this.raiz = raiz;
       this.abertos.add(raiz);
@@ -468,7 +663,7 @@ export class Mapa {
       // O foco vai para o primeiro dos que entraram.
       this.el.querySelectorAll<HTMLElement>(`[data-no="${CSS.escape(pai)}"] > .filhos > .ramo`)[LIMITE]?.querySelector<HTMLElement>("button")?.focus();
     } else if (d.abrir) this.alternar(d.abrir);
-    else if (d.sel) this.eventos.ir(d.sel, this.raiz === TOPO ? null : this.raiz);
+    else if (d.sel) this.eventos.ir(d.sel, this.raiz === TOPO ? null : this.raiz, this.ente);
   }
 
   /** Setas: para baixo e para cima andam pelos nós à vista; para a direita abre o ramo; para a esquerda fecha ou sobe ao pai. */

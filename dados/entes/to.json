@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "TO",
   "codigo_ibge": "17",
+  "capital": "ente:to-palmas",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/to.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

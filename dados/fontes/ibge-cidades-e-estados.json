@@ -1,0 +1,24 @@
+{
+  "id": "fonte:ibge-cidades-e-estados",
+  "tipo": "fonte",
+  "nome": "Cidades e Estados do IBGE",
+  "resumo": "Páginas do IBGE com os indicadores de cada estado, entre eles a capital.",
+  "tipo_fonte": "pagina-oficial",
+  "publicador": "Instituto Brasileiro de Geografia e Estatística (IBGE)",
+  "url": "https://www.ibge.gov.br/cidades-e-estados",
+  "acesso_em": "2026-12-20",
+  "arquivo": null,
+  "oficial": true,
+  "vigencia": {
+    "de": null,
+    "ate": null
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "importacao-ibge-capitais",
+    "notas": "Páginas dos 26 estados baixadas do site do IBGE e lidas pelo script scripts/importar/ibge-capitais.ts, que confere se o nome da capital é o de exatamente um município do estado em dados/entes."
+  },
+  "notas": "Cópias em pesquisa/brutos/ibge-cidades-e-estados/2026-12-20/ (uma página por estado, mais a do Distrito Federal). O site usa só o indicador \"Capital\"."
+}

@@ -50,6 +50,10 @@ Histórico: o v0 foi testado no piloto (out/2026). O v1 incorpora os problemas a
 
 **Órgão.** `contido_em` diz onde o órgão aparece no organograma. A fonte que justifica essa posição vai em `campos.contido_em.fontes`. **Não crie uma relação `integra` que repita o `contido_em`.** Use `integra` só quando a pertença não é hierárquica (ex.: um Poder integra a União) e `exerce` quando a norma diz "o Poder X é exercido por Y".
 
+**Órgão de um estado ou município específico (D83).** `ente` diz de quem ele é e `esfera`, se é estadual ou municipal; não leva `arquetipo`. O órgão de topo aponta, em `contido_em`, para o órgão **típico** em que se encaixa (ex.: `org:arquetipo-estadual-poder-executivo`), com a fonte da posição em `campos.contido_em.fontes`; as unidades internas apontam para a unidade de cima, do mesmo ente. `instancia_de` (opcional) diz que órgão típico ele é naquele ente (ex.: o TCE-SP é `instancia_de: "org:arquetipo-estadual-tce"`): no organograma do ente, ele aparece no lugar do típico. Só entra unidade criada por lei ou decreto; o que continua abaixo vai em `estrutura_continua`.
+
+**Ente.** Num estado, `capital` aponta para o município que é a capital (gravado por `scripts/importar/ibge-capitais.ts`, com a fonte em `campos.capital`).
+
 **Cargo.**
 - `vagas`: número de cadeiras (null se variável, com `vagas_nota`).
 - `vacancias`: cadeiras vagas num período, com fonte (ex.: a vaga no STF desde out/2025).

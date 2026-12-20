@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "RO",
   "codigo_ibge": "11",
+  "capital": "ente:ro-porto-velho",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/ro.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

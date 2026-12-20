@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "PR",
   "codigo_ibge": "41",
+  "capital": "ente:pr-curitiba",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/pr.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

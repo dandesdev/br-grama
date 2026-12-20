@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "PE",
   "codigo_ibge": "26",
+  "capital": "ente:pe-recife",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/pe.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

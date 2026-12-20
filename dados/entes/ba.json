@@ -6,6 +6,17 @@
   "tipo_ente": "estado",
   "uf": "BA",
   "codigo_ibge": "29",
+  "capital": "ente:ba-salvador",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/ba.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": "1988-10-05",
     "ate": null

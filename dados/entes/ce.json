@@ -6,6 +6,17 @@
   "tipo_ente": "estado",
   "uf": "CE",
   "codigo_ibge": "23",
+  "capital": "ente:ce-fortaleza",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/ce.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": "1988-10-05",
     "ate": null

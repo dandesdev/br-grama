@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "SC",
   "codigo_ibge": "42",
+  "capital": "ente:sc-florianopolis",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/sc.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

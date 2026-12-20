@@ -1,12 +1,13 @@
-// Início (D70, D80): a primeira tela. No alto, o título e a federação em três andares (cena.ts):
-// os municípios, os estados e a União com os Poderes. Depois, as perguntas que levam às outras abas
-// e as partes do Estado, cada uma numa faixa da sua cor, com os principais órgãos e cargos.
+// Início (D70, D80, D84): a primeira tela. No alto, o título e a federação em três andares (cena.ts):
+// os municípios, os estados e a União. Depois, os Poderes lado a lado, em colunas (pelo número de
+// órgãos e cargos ou pelo dinheiro pago), as perguntas que levam às outras abas e as partes do
+// Estado, cada uma numa faixa da sua cor, com os principais órgãos e cargos.
 // Não carrega o organograma: abre rápido e funciona no celular. O desenho do Brasil chega depois
 // do texto, num arquivo à parte.
 // As faixas citam entidades pelo id; o nome vem sempre dos dados (e do inglês, quando é o caso).
-import { Dados, formatarData, numero } from "./dados.ts";
-import { t } from "./i18n.ts";
-import type { Geo, Torre } from "./cena.ts";
+import { Dados, numero, reais } from "./dados.ts";
+import { LOCALE, t } from "./i18n.ts";
+import type { Geo } from "./cena.ts";
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -28,24 +29,33 @@ export const BLOCOS: Bloco[] = [
   { titulo: () => t("Federação"), classe: "entes", ids: ["ente:uniao", "ente:arquetipo-estadual", "ente:arquetipo-municipal", "ente:df"] },
 ];
 
-/** As colunas da União na cena: os três Poderes e as funções essenciais, na ordem do organograma. */
-const TORRES = ["legislativo", "executivo", "judiciario", "funcoes"];
+/** As colunas do gráfico dos Poderes, na ordem do organograma; no dinheiro, a quarta é o Ministério Público com a Defensoria (D48). */
+const COLUNAS: { classe: string; nome: () => string; nomeNoDinheiro?: () => string }[] = [
+  { classe: "legislativo", nome: () => t("Legislativo") },
+  { classe: "executivo", nome: () => t("Executivo") },
+  { classe: "judiciario", nome: () => t("Judiciário") },
+  { classe: "funcoes", nome: () => t("Funções essenciais à Justiça"), nomeNoDinheiro: () => t("Ministério Público e Defensoria") },
+];
+type Modo = "orgaos" | "dinheiro";
+/** Abaixo desta fração da altura, o texto não cabe dentro da coluna e vai em cima dela. */
+const COLUNA_CURTA = 0.38;
 
-const PERGUNTAS: { pergunta: () => string; texto: () => string; href: string }[] = [
-  { pergunta: () => t("Como uma lei é feita?"), texto: () => t("Os processos, etapa por etapa: quem age, os prazos e a base legal."), href: "#/p/proc:lei-ordinaria" },
-  { pergunta: () => t("Quem cuida de quê?"), texto: () => t("O que a Constituição dá à União, aos estados e aos municípios."), href: "#/competencias" },
-  { pergunta: () => t("Para onde vai o dinheiro?"), texto: () => t("O que cada parte do Estado federal pagou e o que a União repassou."), href: "#/dinheiro" },
-  { pergunta: () => t("O que acontece em cada época do ano?"), texto: () => t("Prazos dos ciclos do orçamento, das eleições e dos mandatos."), href: "#/calendario" },
-  { pergunta: () => t("Como tudo se liga?"), texto: () => t("O organograma: abra uma parte de cada vez e veja quem age sobre quem."), href: "#/mapa" },
+const PERGUNTAS: { pergunta: () => string; href: string }[] = [
+  { pergunta: () => t("Como uma lei é feita?"), href: "#/p/proc:lei-ordinaria" },
+  { pergunta: () => t("Quem cuida de quê?"), href: "#/competencias" },
+  { pergunta: () => t("Para onde vai o dinheiro?"), href: "#/dinheiro" },
+  { pergunta: () => t("O que acontece em cada época do ano?"), href: "#/calendario" },
+  { pergunta: () => t("Como tudo se liga?"), href: "#/mapa" },
 ];
 
 export class Inicio {
   private cena: Promise<void> | null = null;
+  private modo: Modo = "orgaos";
 
   constructor(private el: HTMLElement, private dados: Dados) {}
 
   /** Busca o desenho do Brasil e o código da cena, e põe a cena na capa. Se falhar, a capa fica só com o texto. */
-  private montarCena(torres: Torre[]) {
+  private montarCena() {
     const figura = this.el.querySelector<HTMLElement>(".cena")!;
     this.cena ??= Promise.all([import("./cena.ts"), fetch(new URL("./geo/brasil.json", import.meta.url)).then((r) => (r.ok ? (r.json() as Promise<Geo>) : Promise.reject(new Error(String(r.status)))))]).then(
       ([m, geo]) => {
@@ -55,23 +65,32 @@ export class Inicio {
         const andares = figura.querySelectorAll<HTMLElement>(".cena-andares strong");
         andares[1].textContent = t("{n} estados e o Distrito Federal", { n: estados });
         andares[2].textContent = t("{n} municípios", { n: numero(municipios) });
-        if (geo.sem_ponto.length)
-          figura.querySelector(".cena-falta")!.textContent = t("Sem ponto, por ainda não estar na malha do IBGE: {lista}.", { lista: geo.sem_ponto.map((m) => `${m.nome} (${m.uf})`).join(", ") });
-        new m.Cena(
+        const nome = (id: string) => d.get(id)?.nome ?? id;
+        // Nos dados, uns estados se chamam "Estado do Pará" e outros só "Amazonas": na dica vai o nome curto.
+        const curto = (id: string) => nome(id).replace(/^((Estado|Município) d[eoa]s? |(State|Municipality) of )/, "");
+        const cena = new m.Cena(
           figura,
           geo,
-          torres,
-          (id) => d.get(id)?.nome ?? id,
           {
-            estado: (nome, n) => (n ? t("{nome}: {n} municípios", { nome, n: numero(n) }) : t("{nome}: não se divide em municípios", { nome })),
-            torre: (nome, n) => t("{nome}: {n} órgãos e cargos", { nome, n: numero(n) }),
+            estado: (id, n) => (n ? t("{nome}: {n} municípios", { nome: curto(id), n: numero(n) }) : t("{nome}: não se divide em municípios", { nome: curto(id) })),
+            // No Distrito Federal, a capital é a federal (CF, art. 18, § 1º).
+            capital: (id) => (id === "ente:df" ? t("Brasília, capital federal") : t("Capital: {nome}", { nome: curto(id) })),
+            uniao: nome("ente:uniao"),
           },
-          {
-            abrirEstado: (id) => (location.hash = `#/inicio/e/${id}`),
-            abrirTorre: (href) => (location.hash = href),
-          },
+          { abrir: (id) => (location.hash = `#/inicio/e/${id}`) },
         );
         figura.dataset.pronta = "";
+        // As divisas dos municípios pesam mais que todo o resto do desenho: chegam depois, quando o
+        // navegador estiver livre, e a cena as risca aos poucos. Se não chegarem, o mapa fica sem elas.
+        const buscarDivisas = () =>
+          fetch(new URL("./geo/divisas.json", import.meta.url))
+            .then((r) => (r.ok ? (r.json() as Promise<{ divisas: number[][] }>) : Promise.reject(new Error(String(r.status)))))
+            .then(
+              (j) => cena.porDivisas(j.divisas),
+              () => undefined,
+            );
+        if ("requestIdleCallback" in window) requestIdleCallback(buscarDivisas, { timeout: 3000 });
+        else setTimeout(buscarDivisas, 1200);
       },
       () => {
         figura.hidden = true;
@@ -79,52 +98,85 @@ export class Inicio {
     );
   }
 
+  /** Os valores das colunas no modo dado: o número de órgãos e cargos do organograma ou o que cada Poder pagou. */
+  private valores(modo: Modo): number[] {
+    const d = this.dados;
+    return COLUNAS.map((c) => (modo === "orgaos" ? d.partes[c.classe] : d.pago?.partes[c.classe]) ?? 0);
+  }
+
+  /** Põe nas colunas os valores do modo escolhido: a altura muda devagar (CSS) e o texto troca. */
+  private pintarColunas() {
+    const d = this.dados;
+    const modo = this.modo;
+    const valores = this.valores(modo);
+    const maior = Math.max(1, ...valores);
+    const total = valores.reduce((s, v) => s + v, 0) || 1;
+    this.el.querySelectorAll<HTMLButtonElement>(".poderes-modos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === modo)));
+    this.el.querySelectorAll<HTMLElement>(".poderes-colunas > li").forEach((li, i) => {
+      const c = COLUNAS[i];
+      const v = valores[i];
+      li.style.setProperty("--v", String(v / maior));
+      li.classList.toggle("curta", v / maior < COLUNA_CURTA);
+      const a = li.querySelector<HTMLAnchorElement>("a")!;
+      a.href = modo === "orgaos" ? `#/mapa?n=regiao:${c.classe}` : "#/dinheiro";
+      li.querySelector("strong")!.textContent = modo === "dinheiro" && c.nomeNoDinheiro ? c.nomeNoDinheiro() : c.nome();
+      li.querySelector("b")!.textContent = modo === "orgaos" ? numero(v) : reais(v, true);
+      li.querySelector(".poderes-unidade")!.textContent =
+        modo === "orgaos" ? t("órgãos e cargos") : t("pagos em {ano}: {pct} do total", { ano: d.pago!.ano, pct: `${((100 * v) / total).toLocaleString(LOCALE, { maximumFractionDigits: 1 })}%` });
+    });
+  }
+
   mostrar() {
     if (this.el.childElementCount) return;
     const d = this.dados;
-    const torres: Torre[] = TORRES.map((classe) => ({ parte: classe, nome: BLOCOS.find((b) => b.classe === classe)!.titulo(), n: d.partes[classe] ?? 0, href: `#/mapa?n=regiao:${classe}` }));
     const tiras = BLOCOS.map((b) => {
       const itens = b.ids
         .map((id) => [id, d.get(id)] as const)
         .filter(([, e]) => !!e)
         .map(([id, e]) => `<li><a href="#/inicio/e/${esc(id)}">${esc(e!.nome)}</a></li>`)
         .join("");
-      const n = d.partes[b.classe];
       return `<section class="tira p-${b.classe}">
         <a class="tira-topo" href="#/mapa?n=regiao:${b.classe}" title="${esc(t("Ver no organograma"))}">
           <h3>${esc(b.titulo())}</h3>
-          ${n ? `<span class="tira-n">${n > 1 ? t("{n} órgãos e cargos", { n: numero(n) }) : t("{n} órgão", { n })}</span>` : ""}
         </a>
         <ul>${itens}</ul>
       </section>`;
     }).join("");
+    const modos: [Modo, string][] = [["orgaos", t("Órgãos e cargos")]];
+    if (d.pago) modos.push(["dinheiro", t("Dinheiro")]);
     this.el.innerHTML = `
       <div class="inicio">
         <header class="capa">
-          <div class="capa-texto">
-            <h1>${t("Como funciona o Estado brasileiro")}</h1>
-            <p class="capa-nota">${t("Órgãos, cargos, processos, competências e dinheiro, cada um com a base legal.")} ${t("Retrato de {data}", { data: formatarData(d.data) })}.</p>
-          </div>
+          <h1>${t("Como funciona o Estado brasileiro")}</h1>
           <figure class="cena">
             <div class="cena-palco">
-              <canvas tabindex="0" role="img" aria-label="${esc(t("A federação em três andares: os municípios, os estados e a União com os Poderes. Os mesmos números estão nas faixas abaixo."))}"></canvas>
+              <canvas tabindex="0" role="img" aria-label="${esc(t("A federação em três andares, girando: o mapa dos municípios com as capitais, os estados e a União."))}"></canvas>
               <ol class="cena-andares">
-                <li><strong>${t("União")}</strong><span>${t("Cada coluna é um Poder.")}</span></li>
-                <li><strong></strong><span>${t("A altura é o número de municípios.")}</span></li>
-                <li><strong></strong><span>${t("Um ponto para cada um.")}</span></li>
+                <li><strong>${t("União")}</strong></li>
+                <li><strong></strong></li>
+                <li><strong></strong></li>
               </ol>
               <p class="cena-dica" hidden></p>
             </div>
-            <ul class="cena-poderes">${torres.map((x) => `<li class="p-${x.parte}"><a href="${x.href}"><span class="quadrado" aria-hidden="true"></span>${esc(x.nome)} <b>${numero(x.n)}</b></a></li>`).join("")}</ul>
-            <figcaption>${t("Arraste para girar. A altura de cada coluna da União é o número de órgãos e cargos do retrato. Toque num estado para abrir a página dele.")} <span class="cena-falta"></span></figcaption>
           </figure>
         </header>
-        <ol class="perguntas">${PERGUNTAS.map((p, i) => `<li><a class="pergunta" href="${p.href}"><span class="pergunta-n" aria-hidden="true">${i + 1}</span><strong>${esc(p.pergunta())}</strong><span class="pergunta-texto">${esc(p.texto())}</span></a></li>`).join("")}</ol>
+        <section class="poderes" aria-label="${esc(t("Os Poderes lado a lado"))}">
+          <div class="poderes-modos" role="group">${modos.map(([modo, nome]) => `<button type="button" data-modo="${modo}" aria-pressed="${modo === this.modo}">${esc(nome)}</button>`).join("")}</div>
+          <ol class="poderes-colunas">${COLUNAS.map((c) => `<li class="p-${c.classe}"><a><span class="poderes-barra" aria-hidden="true"></span><span class="poderes-legenda"><strong></strong><b></b><span class="poderes-unidade"></span></span></a></li>`).join("")}</ol>
+        </section>
+        <ol class="perguntas">${PERGUNTAS.map((p, i) => `<li><a class="pergunta" href="${p.href}"><span class="pergunta-n" aria-hidden="true">${i + 1}</span><strong>${esc(p.pergunta())}</strong></a></li>`).join("")}</ol>
         <div class="tiras">${tiras}</div>
         <p class="rodape">${t("Versão 1.0, retrato de 01/10/2026.")} ${t("Não use como referência oficial: confira a fonte citada.")} <a class="link" href="https://github.com/dandesdev/br-grama" target="_blank" rel="noopener">${t("Código e dados")}</a></p>
       </div>`;
+    this.pintarColunas();
+    this.el.querySelector(".poderes-modos")!.addEventListener("click", (ev) => {
+      const modo = (ev.target as HTMLElement).closest<HTMLButtonElement>("button")?.dataset.modo as Modo | undefined;
+      if (!modo || modo === this.modo) return;
+      this.modo = modo;
+      this.pintarColunas();
+    });
     // A cena entra depois de o texto estar na tela.
-    if (window.requestIdleCallback) window.requestIdleCallback(() => this.montarCena(torres), { timeout: 500 });
-    else setTimeout(() => this.montarCena(torres), 60);
+    if (window.requestIdleCallback) window.requestIdleCallback(() => this.montarCena(), { timeout: 500 });
+    else setTimeout(() => this.montarCena(), 60);
   }
 }

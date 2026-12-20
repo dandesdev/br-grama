@@ -199,6 +199,18 @@ function paraOSite(e: Entidade): Entidade {
   return (e.tipo === "estrutura" && notas !== undefined ? { ...resto, notas } : resto) as Entidade;
 }
 
+// Os municípios que ninguém cita não têm página no site, mas o organograma deixa escolher qualquer um
+// (D83): a lista inteira segue à parte, só com o fim do id e o nome, por estado.
+const municipios: Record<string, [string, string][]> = {};
+for (const [id, e] of entidades) {
+  if (e.tipo !== "ente" || e.tipo_ente !== "municipio" || e.arquetipo || typeof e.uf !== "string") continue;
+  const uf = e.uf.toLowerCase();
+  const prefixo = `ente:${uf}-`;
+  if (!id.startsWith(prefixo)) throw new Error(`Município com id fora do padrão: ${id}`);
+  (municipios[uf] ??= []).push([id.slice(prefixo.length), e.nome.replace(/^Município d[eoa]s? /, "")]);
+}
+for (const lista of Object.values(municipios)) lista.sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
+
 const saida = {
   gerado_em: new Date().toISOString(),
   data_referencia: DATA_REFERENCIA,
@@ -212,6 +224,7 @@ const saida = {
   regiao_de: Object.fromEntries(nos.map((n) => [n.id, regiaoDe(n.id)])),
   layout,
   entidades: Object.fromEntries(noSite.map(([id, e]) => [id, paraOSite(e)])),
+  municipios,
 };
 
 const dir = join(RAIZ, "web", "public", "dados");

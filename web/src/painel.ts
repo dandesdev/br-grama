@@ -593,6 +593,9 @@ export class Painel {
       this.fato(t("Poder"), this.termo("poder", e.poder as string), this.chipsCampo(e, "poder")),
       this.fato(t("Esfera"), `${this.termo("esfera", e.esfera as string)}${e.arquetipo ? ` ${t("(estrutura típica)")}` : ""}`, this.chipsCampo(e, "esfera")),
       e.contido_em ? this.fato(t("Parte de"), this.link(e.contido_em as string), this.chipsCampo(e, "contido_em")) : "",
+      // Órgão de um estado ou município específico (D83): de quem é e que órgão típico ele é ali.
+      e.ente && e.ente !== "ente:uniao" && !e.arquetipo ? this.fato(t("Ente"), this.link(e.ente as string)) : "",
+      e.instancia_de ? this.fato(t("Órgão típico"), this.link(e.instancia_de as string)) : "",
     );
     const titulares = this.dados.titularesEm(e.id);
     if (titulares.length) {
@@ -671,6 +674,14 @@ export class Painel {
         this.fato(t("Por quê"), esc(e.porque)),
       );
     }
+    // Estado, Distrito Federal ou município: a capital, o estado e o caminho para o organograma dele (D83).
+    if (e.tipo === "ente" && !e.arquetipo && e.id !== "ente:uniao") {
+      resumo.push(
+        e.capital ? this.fato(t("Capital"), this.link(e.capital as string), this.chipsCampo(e, "capital")) : "",
+        e.contido_em ? this.fato(t("Estado"), this.link(e.contido_em as string)) : "",
+        this.fato(t("Organograma"), `<a class="link" href="#/mapa?n=regiao:entes&amp;ente=${esc(e.id)}">${t("Ver os órgãos deste ente")}</a>`),
+      );
+    }
     resumo.push(this.baseLegal(e));
 
     if (["orgao", "cargo", "objeto"].includes(e.tipo)) {
@@ -685,7 +696,7 @@ export class Painel {
     }
 
     // Campos cujas fontes já aparecem como etiquetas no resumo não se repetem no rodapé.
-    const mostrados = ["provimento", "provimento_casos", "mandato", "vagas", "requisitos", "poder", "esfera", "contido_em", "tipo_objeto", "relativo_a", "orgao_exercicio", "condicao", "quorum"];
+    const mostrados = ["provimento", "provimento_casos", "mandato", "vagas", "requisitos", "poder", "esfera", "contido_em", "capital", "tipo_objeto", "relativo_a", "orgao_exercicio", "condicao", "quorum"];
     const fato = resumo.filter(Boolean).join("");
     this.el.innerHTML = `${this.cabeca(e)}${avisos.join("")}${fato ? `<dl class="ficha resumo-ficha">${fato}</dl>` : ""}${
       e.tipo === "relacao" ? this.fluxo(id) : ""

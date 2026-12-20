@@ -1,7 +1,10 @@
-/* Linguagem visual (D77, D80).
+/* Linguagem visual (D77, D80, D85).
    Cores: cada parte do Estado tem a sua (povo, Legislativo, Executivo, Judiciário, funções
-   essenciais e entes), conferidas com o validador de paleta no claro e no escuro. A cor nunca vai
-   sozinha: o nome está sempre ao lado. Texto nunca usa a cor da parte; dentro de um bloco pintado,
+   essenciais e entes), tiradas da bandeira e do que é daqui: verde, azul e amarelo para os três
+   Poderes, vermelho de urucum, laranja de caju e verde de mata; o papel é cor de palha e a capa,
+   verde-escura. As seis são as mesmas nos dois temas e passaram no validador de paleta em todos os
+   pares. Os níveis da federação têm três cores só deles (União azul, estados amarelo, municípios
+   cor de barro), na cena do Início e nas Competências. A cor nunca vai sozinha: o nome está sempre ao lado. Texto nunca usa a cor da parte; dentro de um bloco pintado,
    usa a tinta "sobre" daquela cor.
    Forma: nada de cantos arredondados, sombras ou cartões. A página se organiza por réguas pretas,
    faixas de cor de lado a lado e letra de cartaz (a Archivo, estreita e pesada, em maiúsculas) nos
@@ -16,36 +19,39 @@
 }
 :root {
   color-scheme: light;
-  --superficie: #ffffff;
-  --plano: #f3f1ea;
-  --plano-2: #e6e3d8;
-  --tinta: #15140f;
-  --tinta-2: #4b4a44;
-  --tinta-3: #8a8881;
-  --linha: #d6d3c7;
-  --povo: #6a4ce2;
-  --legislativo: #eb6834;
-  --executivo: #2672d1;
-  --judiciario: #1baf7a;
-  --funcoes: #f2a600;
-  --entes: #ee7fac;
-  --neutro: #52514e;
+  --superficie: #fffcf5;
+  --plano: #f4eddc;
+  --plano-2: #e7ddc6;
+  --tinta: #1a1712;
+  --tinta-2: #51493c;
+  --tinta-3: #877d6c;
+  --linha: #d8cdb4;
+  --povo: #b8321f;
+  --legislativo: #2faa5a;
+  --executivo: #2a5fe0;
+  --judiciario: #d4b106;
+  --funcoes: #e8731f;
+  --entes: #11704a;
+  --neutro: #6a5d4d;
   --sobre-povo: #ffffff;
-  --sobre-legislativo: #15140f;
+  --sobre-legislativo: #1a1712;
   --sobre-executivo: #ffffff;
-  --sobre-judiciario: #15140f;
-  --sobre-funcoes: #15140f;
-  --sobre-entes: #15140f;
+  --sobre-judiciario: #1a1712;
+  --sobre-funcoes: #1a1712;
+  --sobre-entes: #ffffff;
   --sobre-neutro: #ffffff;
-  --alerta: #a66f00;
-  --alerta-fundo: #fff1c9;
-  --destaque: #15140f;
-  --sobre-destaque: #ffffff;
-  --foco: #2672d1;
-  --capa: #15140f;
-  --capa-tinta: #ffffff;
-  --capa-tinta-2: #c4c2b9;
-  --capa-linha: #45443e;
+  --uniao: #4cc3f0;
+  --estados: #ffd60a;
+  --municipios: #ff8a73;
+  --alerta: #9a5200;
+  --alerta-fundo: #ffe7c0;
+  --destaque: #1a1712;
+  --sobre-destaque: #fffcf5;
+  --foco: #1f5fd0;
+  --capa: #0b3b2c;
+  --capa-tinta: #fff8e6;
+  --capa-tinta-2: #b5c8b4;
+  --capa-linha: #2b5b49;
 
   --fs-1: 13px;
   --fs-2: 16px;
@@ -60,70 +66,70 @@
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-tema="claro"])) {
     color-scheme: dark;
-    --superficie: #1d1d1b;
-    --plano: #111110;
-    --plano-2: #2a2a27;
-    --tinta: #f0efec;
-    --tinta-2: #c9c8bf;
-    --tinta-3: #8f8d86;
-    --linha: #3a3a35;
-    --povo: #9887ef;
-    --legislativo: #e0662f;
-    --executivo: #4a93ea;
-    --judiciario: #22b07f;
-    --funcoes: #d28e05;
-    --entes: #e24d8b;
-    --neutro: #c9c8bf;
-    --sobre-povo: #0e0e0d;
-    --sobre-legislativo: #0e0e0d;
-    --sobre-executivo: #0e0e0d;
-    --sobre-judiciario: #0e0e0d;
-    --sobre-funcoes: #0e0e0d;
-    --sobre-entes: #0e0e0d;
-    --sobre-neutro: #0e0e0d;
-    --alerta: #e8b440;
-    --alerta-fundo: #2c2410;
-    --destaque: #f0efec;
-    --sobre-destaque: #0e0e0d;
-    --foco: #7fb3f5;
-    --capa: #0a0a09;
-    --capa-tinta: #f0efec;
-    --capa-tinta-2: #b0aea6;
-    --capa-linha: #3a3a35;
+    --superficie: #1c1a15;
+    --plano: #12110d;
+    --plano-2: #2a271f;
+    --tinta: #f3eee2;
+    --tinta-2: #cdc5b3;
+    --tinta-3: #948b7a;
+    --linha: #3c372c;
+    --povo: #b8321f;
+    --legislativo: #2faa5a;
+    --executivo: #2a5fe0;
+    --judiciario: #d4b106;
+    --funcoes: #e8731f;
+    --entes: #11704a;
+    --neutro: #cdc5b3;
+    --sobre-povo: #ffffff;
+    --sobre-legislativo: #12110d;
+    --sobre-executivo: #ffffff;
+    --sobre-judiciario: #12110d;
+    --sobre-funcoes: #12110d;
+    --sobre-entes: #ffffff;
+    --sobre-neutro: #12110d;
+    --alerta: #f0a94a;
+    --alerta-fundo: #33240f;
+    --destaque: #f3eee2;
+    --sobre-destaque: #12110d;
+    --foco: #8db4f7;
+    --capa: #072a20;
+    --capa-tinta: #f3eee2;
+    --capa-tinta-2: #a8baa7;
+    --capa-linha: #234a3c;
   }
 }
 :root[data-tema="escuro"] {
   color-scheme: dark;
-  --superficie: #1d1d1b;
-  --plano: #111110;
-  --plano-2: #2a2a27;
-  --tinta: #f0efec;
-  --tinta-2: #c9c8bf;
-  --tinta-3: #8f8d86;
-  --linha: #3a3a35;
-  --povo: #9887ef;
-  --legislativo: #e0662f;
-  --executivo: #4a93ea;
-  --judiciario: #22b07f;
-  --funcoes: #d28e05;
-  --entes: #e24d8b;
-  --neutro: #c9c8bf;
-  --sobre-povo: #0e0e0d;
-  --sobre-legislativo: #0e0e0d;
-  --sobre-executivo: #0e0e0d;
-  --sobre-judiciario: #0e0e0d;
-  --sobre-funcoes: #0e0e0d;
-  --sobre-entes: #0e0e0d;
-  --sobre-neutro: #0e0e0d;
-  --alerta: #e8b440;
-  --alerta-fundo: #2c2410;
-  --destaque: #f0efec;
-  --sobre-destaque: #0e0e0d;
-  --foco: #7fb3f5;
-  --capa: #0a0a09;
-  --capa-tinta: #f0efec;
-  --capa-tinta-2: #b0aea6;
-  --capa-linha: #3a3a35;
+  --superficie: #1c1a15;
+  --plano: #12110d;
+  --plano-2: #2a271f;
+  --tinta: #f3eee2;
+  --tinta-2: #cdc5b3;
+  --tinta-3: #948b7a;
+  --linha: #3c372c;
+  --povo: #b8321f;
+  --legislativo: #2faa5a;
+  --executivo: #2a5fe0;
+  --judiciario: #d4b106;
+  --funcoes: #e8731f;
+  --entes: #11704a;
+  --neutro: #cdc5b3;
+  --sobre-povo: #ffffff;
+  --sobre-legislativo: #12110d;
+  --sobre-executivo: #ffffff;
+  --sobre-judiciario: #12110d;
+  --sobre-funcoes: #12110d;
+  --sobre-entes: #ffffff;
+  --sobre-neutro: #12110d;
+  --alerta: #f0a94a;
+  --alerta-fundo: #33240f;
+  --destaque: #f3eee2;
+  --sobre-destaque: #12110d;
+  --foco: #8db4f7;
+  --capa: #072a20;
+  --capa-tinta: #f3eee2;
+  --capa-tinta-2: #a8baa7;
+  --capa-linha: #234a3c;
 }
 
 * { box-sizing: border-box; }
@@ -159,7 +165,7 @@ h1, h2 { text-wrap: balance; }
 .quadrado { flex: none; display: inline-block; width: 12px; height: 12px; background: var(--cor, var(--neutro)); }
 
 /* Letra de cartaz: estreita, pesada, em maiúsculas. Os títulos todos partem dela. */
-.cabecalho h2, .capa h1, .secao-lado h3, .tira h3, .pergunta strong, .pergunta-n, .titulo-grupo, .lp-n b, .no-topo .nome, .no-regiao .nome,
+.cabecalho h2, .capa h1, .secao-lado h3, .tira h3, .poderes-modos button, .poderes-legenda strong, .poderes-legenda b, .pergunta strong, .pergunta-n, .titulo-grupo, .lp-n b, .no-topo .nome, .no-regiao .nome,
 .raia-nome, .rel-cabeca, .rel-vazio h2, .plano span, .regiao-nome b, .evento-data strong, .titulo-agenda, .cena-andares strong, .processo-topo h2,
 .cobertura-topo strong, .contagem b, .t-g .bm-nome, .regua .marca.ano {
   font-stretch: 62%;
@@ -168,7 +174,7 @@ h1, h2 { text-wrap: balance; }
   letter-spacing: -0.005em;
 }
 /* Rótulo: letra larga, pequena, em maiúsculas. */
-.abas button, .chip-filtro, .etiqueta, .rel-tipo, .tira-n, .etapa-tipo, .resumo-ficha dt, .secoes button, .mais, .segmento button, .chave, .menu summary,
+.abas button, .chip-filtro, .etiqueta, .rel-tipo, .poderes-unidade, .escolha label span, .no-excecao, .etapa-tipo, .resumo-ficha dt, .secoes button, .mais, .segmento button, .chave, .menu summary,
 .matriz thead th, .regiao-nome, .evento-data span, .cobertura-topo span, .contagem li, .botao-texto, .legenda, .legenda-tempo, .legenda-matriz, .n-rotulo {
   font-stretch: 112%;
   font-size: var(--fs-1);
@@ -315,33 +321,48 @@ main { flex: 1; display: flex; min-height: 0; }
 .medida-barra { display: block; height: 100%; background: var(--tinta); }
 
 /* ---------- Início (D70, D80) ---------- */
-.capa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); min-height: min(820px, calc(100dvh - 58px)); background: var(--capa); color: var(--capa-tinta); }
-.capa-texto { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s5); padding: var(--s4) 0 var(--s5) var(--s5); }
-.capa h1 { margin: 0; font-size: clamp(56px, 9.6vw, 156px); line-height: 0.82; }
-.capa-nota { max-width: 40ch; margin: 0; font-size: 17px; line-height: 1.4; color: var(--capa-tinta-2); }
-.cena { display: flex; flex-direction: column; min-height: 540px; margin: 0; padding: 0 var(--s4) 14px 0; }
-.cena-palco { position: relative; flex: 1; min-height: 420px; }
+.capa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); min-height: min(820px, calc(100dvh - 58px)); background: var(--capa); color: var(--capa-tinta); }
+.capa h1 { align-self: start; margin: 0; padding: var(--s4) 0 var(--s5) var(--s5); font-size: clamp(56px, 9.6vw, 156px); line-height: 0.82; }
+.cena { display: flex; flex-direction: column; min-height: 560px; margin: 0; padding: 0 var(--s4) 0 0; }
+.cena-palco { position: relative; flex: 1; min-height: 440px; }
 .cena canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 .cena canvas:active { cursor: grabbing; }
-.cena canvas:focus-visible { outline-offset: -3px; }
-.cena-andares, .cena-poderes { margin: 0; padding: 0; list-style: none; }
-.cena:not([data-pronta]) :is(.cena-andares, .cena-poderes, figcaption) { visibility: hidden; }
+.cena canvas:focus-visible { outline-offset: -3px; outline-color: var(--capa-tinta); }
+.cena-andares { margin: 0; padding: 0; list-style: none; }
+.cena:not([data-pronta]) .cena-andares { visibility: hidden; }
 /* O nome de cada andar acompanha o andar: a cena põe a altura (top) a cada quadro. */
-.cena-andares > li { position: absolute; left: 0; max-width: 168px; transform: translateY(-50%); pointer-events: none; font-size: var(--fs-1); line-height: 1.3; color: var(--capa-tinta-2); }
-.cena-andares strong { display: block; margin-bottom: 4px; font-size: 27px; line-height: 0.9; color: var(--capa-tinta); }
-.cena-poderes { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 10px 0 8px; font-size: 14px; color: var(--capa-tinta-2); }
-.cena-poderes a { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
-.cena-poderes a:hover { color: var(--capa-tinta); text-decoration: underline; text-underline-offset: 3px; }
-.cena-poderes b { color: var(--capa-tinta); font-variant-numeric: tabular-nums; }
+.cena-andares > li { position: absolute; left: 0; max-width: 176px; transform: translateY(-50%); pointer-events: none; }
+/* O nome fica por cima do desenho, sobre um fundo da cor da capa: o mapa passa por trás ao girar. */
+.cena-andares strong { display: inline; padding: 2px 0; font-size: 27px; line-height: 1.12; color: var(--capa-tinta); background: var(--capa); box-shadow: 6px 0 0 var(--capa), -6px 0 0 var(--capa); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cena-andares > li::before { content: ""; display: block; width: 28px; height: 8px; margin-bottom: 8px; background: var(--uniao); }
+.cena-andares > li:nth-child(2)::before { background: var(--estados); }
+.cena-andares > li:nth-child(3)::before { background: var(--municipios); }
 .cena-dica { position: absolute; z-index: 2; margin: 0; padding: 4px 10px; transform: translate(-50%, calc(-100% - 16px)); background: var(--capa-tinta); color: var(--capa); font-size: 14px; font-weight: 700; white-space: nowrap; pointer-events: none; }
-.cena figcaption { font-size: var(--fs-1); line-height: 1.35; color: var(--capa-tinta-2); }
+/* Os Poderes lado a lado (D84): quatro colunas de lado a lado da página; a altura é o valor e o texto
+   vai dentro da coluna (ou em cima dela, quando ela é baixa demais). Os dois botões trocam o que se mede. */
+.poderes { border-bottom: var(--regua) solid var(--tinta); background: var(--plano); }
+.poderes-modos { display: flex; flex-wrap: wrap; gap: 0 var(--s5); padding: var(--s4) var(--s5) 0; }
+.poderes-modos button { padding: 0; border: 0; background: none; font-size: clamp(34px, 5.6vw, 92px); line-height: 0.86; color: transparent; -webkit-text-stroke: 2px var(--tinta); cursor: pointer; }
+.poderes-modos button[aria-pressed="true"] { color: var(--tinta); -webkit-text-stroke: 0; }
+.poderes-modos button:not([aria-pressed="true"]):hover { color: var(--plano-2); }
+.poderes-colunas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: clamp(380px, 56vh, 560px); margin: var(--s4) 0 0; padding: 0; list-style: none; }
+.poderes-colunas > li { position: relative; min-width: 0; }
+.poderes-colunas a { position: absolute; inset: 0; color: var(--sobre); text-decoration: none; }
+.poderes-barra { position: absolute; left: 0; right: 0; bottom: 0; height: max(3px, calc(var(--v, 0) * 100%)); background: var(--cor); transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.poderes-legenda { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 6px; padding: 16px var(--s4) 18px; transition: bottom 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.3s; }
+.poderes-colunas > li:first-child .poderes-legenda { padding-left: var(--s5); }
+.poderes-colunas > li.curta .poderes-legenda { bottom: max(3px, calc(var(--v, 0) * 100%)); color: var(--tinta); }
+.poderes-legenda strong { font-size: clamp(20px, 2.5vw, 40px); line-height: 0.9; }
+.poderes-legenda b { font-size: clamp(36px, 5vw, 84px); line-height: 0.86; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.poderes-unidade { font-size: 14px; line-height: 1.25; }
+.poderes-colunas a:hover .poderes-barra, .poderes-colunas a:focus-visible .poderes-barra { box-shadow: inset 0 var(--regua) 0 var(--tinta); }
+.poderes-colunas a:focus-visible { outline-offset: -5px; outline-color: var(--tinta); }
 /* As perguntas: uma por linha, com o número vazado; ao apontar, a linha se enche com uma cor. */
 .perguntas { margin: 0; padding: 0; list-style: none; border-bottom: var(--regua) solid var(--tinta); }
-.pergunta { --cheia: var(--tinta); --dentro: var(--plano); display: grid; grid-template-columns: 76px minmax(0, 1.25fr) minmax(0, 1fr) 40px; align-items: center; gap: 0 var(--s4); padding: 14px var(--s5); border-top: var(--regua) solid var(--tinta); color: var(--tinta); text-decoration: none; transition: background 0.12s, color 0.12s, padding 0.2s; }
+.pergunta { --cheia: var(--tinta); --dentro: var(--plano); display: grid; grid-template-columns: 76px minmax(0, 1fr) 40px; align-items: center; gap: 0 var(--s4); padding: 14px var(--s5); border-top: var(--regua) solid var(--tinta); color: var(--tinta); text-decoration: none; transition: background 0.12s, color 0.12s, padding 0.2s; }
 .perguntas li:first-child .pergunta { border-top: 0; }
 .pergunta-n { font-size: 84px; line-height: 0.78; color: transparent; -webkit-text-stroke: 2px var(--tinta); }
 .pergunta strong { font-size: clamp(26px, 3.8vw, 58px); line-height: 0.9; }
-.pergunta-texto { font-size: 15px; line-height: 1.4; color: var(--tinta-2); }
 .pergunta::after { content: ""; width: 40px; height: 28px; background: currentColor; clip-path: polygon(0 40%, 62% 40%, 62% 0, 100% 50%, 62% 100%, 62% 60%, 0 60%); }
 .perguntas li:nth-child(1) .pergunta { --cheia: var(--legislativo); --dentro: var(--sobre-legislativo); }
 .perguntas li:nth-child(2) .pergunta { --cheia: var(--entes); --dentro: var(--sobre-entes); }
@@ -350,7 +371,6 @@ main { flex: 1; display: flex; min-height: 0; }
 .perguntas li:nth-child(5) .pergunta { --cheia: var(--povo); --dentro: var(--sobre-povo); }
 .pergunta:hover, .pergunta:focus-visible { background: var(--cheia); color: var(--dentro); padding-left: 48px; }
 .pergunta:hover .pergunta-n, .pergunta:focus-visible .pergunta-n { -webkit-text-stroke-color: currentColor; }
-.pergunta:hover .pergunta-texto, .pergunta:focus-visible .pergunta-texto { color: inherit; }
 .pergunta:focus-visible { outline-offset: -4px; outline-color: var(--dentro); }
 /* As partes do Estado: uma faixa de cor para cada, com o nome grande e os principais órgãos e cargos. */
 .tira { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); background: var(--cor); color: var(--sobre); }
@@ -364,7 +384,7 @@ main { flex: 1; display: flex; min-height: 0; }
 .tira li a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .tira li a:focus-visible { outline-color: var(--sobre); }
 .inicio .rodape { margin: 0; padding: var(--s4) var(--s5) 72px; font-size: var(--fs-1); color: var(--tinta-2); }
-@media (prefers-reduced-motion: reduce) { .pergunta, .tira h3 { transition: none; } .tira-topo:hover h3 { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pergunta, .tira h3, .poderes-barra, .poderes-legenda { transition: none; } .tira-topo:hover h3 { transform: none; } }
 
 /* ---------- Organograma (D74): ferramentas, caminho e legenda ---------- */
 .ferramentas { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; padding: 10px var(--s4); border-bottom: 2px solid var(--tinta); background: var(--plano); }
@@ -469,6 +489,19 @@ button.no-nome { cursor: pointer; }
 .no.estacao-ativa { box-shadow: 0 0 0 4px var(--tinta); }
 .no-mais { width: var(--larg); min-height: 40px; padding: 0 12px; border: 2px dashed var(--tinta); background: none; color: var(--tinta); font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
 .no-mais:hover { background: var(--tinta); color: var(--plano); }
+/* Estados e municípios (D83): as duas listas para escolher o ente, no alto do ramo. Com um ente
+   escolhido, o que é dele fica cheio e o que é só estrutura típica fica vazado. */
+.escolha { display: flex; flex-direction: column; gap: 8px; width: var(--larg); padding: 10px; border: 2px solid var(--tinta); border-left: 10px solid var(--cor); background: var(--plano-2); }
+.escolha label { display: flex; flex-direction: column; gap: 2px; }
+.escolha select { width: 100%; height: 40px; padding: 0 8px; border: 2px solid var(--tinta); border-radius: 0; background: var(--superficie); color: var(--tinta); font: inherit; font-size: 15px; font-weight: 650; }
+.escolha select:disabled { opacity: 0.55; }
+.escolha-legenda { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.3; }
+.escolha-legenda li { display: flex; align-items: flex-start; gap: 8px; }
+.escolha-legenda .forma { margin-top: 3px; }
+.forma.tipica { border: 2px solid var(--cor, var(--neutro)); background: none; }
+.no-tipico { border-color: var(--tinta-3); border-left-color: var(--cor); background: var(--plano); }
+.no-tipico .nome { font-weight: 550; }
+.no-excecao { padding: 0 6px; border: 2px solid currentColor; font-size: var(--fs-1); font-weight: 700; line-height: 16px; }
 /* Fios: o primeiro filho sai em linha reta do pai; os outros descem por um tronco e entram em ângulo reto. */
 .filhos > .ramo::before { content: ""; position: absolute; left: calc(var(--vao) / -2); top: -8px; width: calc(var(--vao) / 2); height: 30px; border: solid var(--fio); border-width: 0 0 2px 2px; pointer-events: none; }
 .filhos > .ramo:first-child::before { left: calc(-1 * var(--vao)); top: 21px; width: var(--vao); height: 0; border-width: 2px 0 0; }
@@ -761,12 +794,12 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 /* ---------- Competências (D38, D82) ---------- */
 /* O desenho é uma folha impressa: papel claro e três tintas que se misturam onde se cruzam, também no tema escuro. */
 .sobreposto { margin: 0 0 var(--s5); }
-.sobreposto-area { --papel: #f4f1e8; --preto: #15140f; position: relative; isolation: isolate; height: clamp(430px, 58vh, 580px); overflow: hidden; border: 2px solid var(--tinta); background: var(--papel); color: var(--preto); }
+.sobreposto-area { --papel: #f6efdd; --preto: #1a1712; position: relative; isolation: isolate; height: clamp(430px, 58vh, 580px); overflow: hidden; border: 2px solid var(--tinta); background: var(--papel); color: var(--preto); }
 /* A posição de cada plano e de cada região vem de matriz.ts (muda em tela estreita). */
 .plano { position: absolute; mix-blend-mode: multiply; }
-.plano-u { background: #ffd60a; }
-.plano-e { background: #ff6fb1; }
-.plano-m { background: #3ec9f0; }
+.plano-u { background: var(--uniao); }
+.plano-e { background: var(--estados); }
+.plano-m { background: var(--municipios); }
 .estreito .plano span { display: none; }
 .estreito .regiao-nome { font-stretch: 100%; letter-spacing: 0; }
 .plano span { position: absolute; bottom: 6px; font-size: clamp(24px, 3.6vw, 60px); line-height: 0.9; }
@@ -785,9 +818,9 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .regiao-nomes { margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 650; line-height: 1.25; }
 .regiao-nomes li { margin-bottom: 3px; }
 .regiao-nomes .link { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
-/* Onde a tinta fica escura (estados com municípios, e os três), o texto vai claro. */
-.r-em, .r-uem { color: var(--papel); }
-.r-em .regiao-nome[aria-pressed="true"], .r-uem .regiao-nome[aria-pressed="true"] { background: var(--papel); color: var(--preto); }
+/* Onde a tinta fica escura (União com municípios, e os três), o texto vai claro. */
+.r-um, .r-uem { color: var(--papel); }
+.r-um .regiao-nome[aria-pressed="true"], .r-uem .regiao-nome[aria-pressed="true"] { background: var(--papel); color: var(--preto); }
 .sobreposto figcaption { max-width: 100ch; margin-top: 10px; font-size: 14px; line-height: 1.45; color: var(--tinta-2); }
 .legenda-matriz { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--s3); margin: 0 0 var(--s3); padding: 0; list-style: none; color: var(--tinta-2); }
 .legenda-matriz li { display: flex; align-items: center; gap: 6px; }
@@ -795,9 +828,9 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .matriz { border-collapse: collapse; width: 100%; }
 .matriz thead th { position: sticky; top: 0; z-index: 1; background: var(--tinta); color: var(--plano); text-align: left; padding: 10px 12px; }
 /* A cor de cada coluna é a tinta do ente no desenho de cima. */
-.matriz thead .col-u { box-shadow: inset 0 -7px 0 #ffd60a; }
-.matriz thead .col-e { box-shadow: inset 0 -7px 0 #ff6fb1; }
-.matriz thead .col-m { box-shadow: inset 0 -7px 0 #3ec9f0; }
+.matriz thead .col-u { box-shadow: inset 0 -7px 0 var(--uniao); }
+.matriz thead .col-e { box-shadow: inset 0 -7px 0 var(--estados); }
+.matriz thead .col-m { box-shadow: inset 0 -7px 0 var(--municipios); }
 .matriz tbody th { text-align: left; font-weight: 700; padding: 9px 12px 9px 0; width: 32%; border-bottom: 1px solid var(--tinta-3); }
 .matriz td { padding: 6px 12px 6px 0; vertical-align: middle; border-bottom: 1px solid var(--tinta-3); }
 .matriz tbody tr { cursor: pointer; }
@@ -931,9 +964,11 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 #folha { display: contents; }
 @media (max-width: 980px) {
   .capa { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .capa-texto { padding: var(--s4) var(--s4) 0; gap: var(--s3); }
+  .capa h1 { padding: var(--s4) var(--s4) 0; }
   .cena { min-height: 0; padding: 0 var(--s4) var(--s4); }
   .cena-palco { flex: none; height: 520px; }
+  .poderes-modos { padding: var(--s4) var(--s4) 0; }
+  .poderes-colunas > li:first-child .poderes-legenda { padding-left: var(--s4); }
   .cabecalho { grid-template-columns: minmax(0, 1fr); }
   .secao-faixa { grid-template-columns: minmax(0, 1fr); }
   .secao-lado { position: static; }
@@ -943,8 +978,7 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   .tira ul { padding: 12px var(--s4) 18px; }
   .pergunta { grid-template-columns: 56px minmax(0, 1fr) 32px; padding: 12px var(--s4); }
   .pergunta-n { font-size: 60px; }
-  .pergunta-texto { grid-column: 2; grid-row: 2; }
-  .pergunta::after { grid-row: 1 / 3; grid-column: 3; width: 32px; height: 22px; }
+  .pergunta::after { width: 32px; height: 22px; }
   .pergunta:hover, .pergunta:focus-visible { padding-left: var(--s4); }
   .cartao { grid-template-columns: 48px minmax(0, 1fr); row-gap: 8px; }
   .lp-n b { font-size: 36px; }
@@ -962,13 +996,20 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   .abas button { flex: none; padding: 0 10px; }
   .pagina { padding: 0 var(--s3) 96px; }
   .cabecalho { padding-top: var(--s3); }
-  .capa-texto { padding: var(--s3) var(--s3) 0; }
-  .cena { padding: 0 var(--s3) var(--s4); }
-  .cena-palco { height: 440px; }
-  /* No celular o nome do andar fica logo abaixo da linha do andar, no canto vazio a sudoeste do mapa. */
-  .cena-andares > li { max-width: 34%; transform: translateY(6px); }
-  .cena-andares strong { font-size: 19px; }
-  .cena-andares span { display: none; }
+  .capa h1 { padding: var(--s3) var(--s3) 0; }
+  .cena { padding: 0 0 var(--s4); }
+  .cena-palco { height: 520px; }
+  /* No celular o nome do andar fica por cima do desenho, à esquerda, sobre um fundo da cor da capa. */
+  .cena-andares > li { left: var(--s3); max-width: 46%; transform: translateY(-50%); }
+  .cena-andares strong { font-size: 19px; line-height: 1.15; box-shadow: 4px 0 0 var(--capa), -4px 0 0 var(--capa); }
+  .cena-andares > li::before { width: 20px; height: 6px; margin-bottom: 4px; }
+  /* As colunas dos Poderes ficam estreitas: o texto encolhe e perde o respiro dos lados. */
+  .poderes-modos { gap: 0 var(--s4); padding: var(--s3) var(--s3) 0; }
+  .poderes-colunas { height: 420px; margin-top: var(--s3); }
+  .poderes-legenda, .poderes-colunas > li:first-child .poderes-legenda { gap: 4px; padding: 10px 6px 12px; }
+  .poderes-legenda strong { font-size: 17px; line-height: 0.95; overflow-wrap: anywhere; }
+  .poderes-legenda b { font-size: 30px; white-space: normal; }
+  .poderes-unidade { font-size: 13px; font-stretch: 85%; }
   .pergunta { padding: 12px var(--s3); gap: 0 12px; }
   .pergunta:hover, .pergunta:focus-visible { padding-left: var(--s3); }
   .tira-topo { padding: 14px var(--s3) 0; }
@@ -987,7 +1028,7 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   .org { --vao: 18px; display: block; }
   .org .ramo { display: block; }
   .org .filhos { margin: 8px 0 0 var(--vao); }
-  .org .no, .org .no-mais { width: auto; max-width: none; }
+  .org .no, .org .no-mais, .org .escolha { width: auto; max-width: none; }
   .no-nome { padding: 10px; }
   .no-abrir { min-width: 52px; justify-content: center; }
   .filhos > .ramo::before, .filhos > .ramo:first-child::before { left: -10px; top: -8px; width: 10px; height: 31px; border-width: 0 0 2px 2px; }

@@ -6,6 +6,17 @@
   "tipo_ente": "estado",
   "uf": "GO",
   "codigo_ibge": "52",
+  "capital": "ente:go-goiania",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/go.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": "1988-10-05",
     "ate": null

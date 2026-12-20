@@ -6,6 +6,17 @@
   "tipo_ente": "estado",
   "uf": "MA",
   "codigo_ibge": "21",
+  "capital": "ente:ma-sao-luis",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/ma.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": "1988-10-05",
     "ate": null

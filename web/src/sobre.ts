@@ -56,7 +56,7 @@ export function mostrarSobre(el: HTMLElement, dados: Dados) {
       t("De onde vêm os dados"),
       "",
       `<p>${t("Constituição, leis e decretos no Planalto; regimentos nos sites da Câmara, do Senado, do Congresso e dos tribunais; ocupantes no Diário Oficial e nas páginas oficiais; números no Tesouro Nacional. Os textos são escritos por nós, curtos, sem copiar obras protegidas.")}</p>
-      <p>${t("O mapa do Início usa a malha de estados e municípios do IBGE; o ponto de cada município é o centro do contorno dele, calculado por nós, e o contorno dos estados é simplificado.")}</p>`,
+      <p>${t("O mapa do Início usa a malha de estados e municípios do IBGE, com as linhas simplificadas; o ponto de cada capital é o centro do contorno do município, calculado por nós. A malha ainda não traz Boa Esperança do Norte (MT), instalado em 2025: o território dele aparece dentro dos municípios de que saiu.")}</p>`,
     )}
     ${secao(
       t("Método e código"),

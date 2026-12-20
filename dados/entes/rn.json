@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "RN",
   "codigo_ibge": "24",
+  "capital": "ente:rn-natal",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/rn.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

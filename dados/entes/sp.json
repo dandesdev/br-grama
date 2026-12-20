@@ -6,6 +6,17 @@
   "tipo_ente": "estado",
   "uf": "SP",
   "codigo_ibge": "35",
+  "capital": "ente:sp-sao-paulo",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/sp.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": "1988-10-05",
     "ate": null

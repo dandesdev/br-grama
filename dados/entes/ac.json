@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "AC",
   "codigo_ibge": "12",
+  "capital": "ente:ac-rio-branco",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/ac.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

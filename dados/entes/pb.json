@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "PB",
   "codigo_ibge": "25",
+  "capital": "ente:pb-joao-pessoa",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/pb.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,

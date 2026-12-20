@@ -45,12 +45,13 @@ const pacoteEn = JSON.parse(textoEn);
 // i18n.ts lê o pacote daqui fora do navegador; precisa estar definido antes de importar o site.
 (globalThis as Record<string, unknown>).brGramaPacote = idioma === "en" ? pacoteEn : null;
 
-const { Dados, FonteCompleta, FonteParcial, PRIMITIVAS, chaveResposta, aplicarTraducao, arquivoDaPagina, contagens } = await import("../web/src/dados.ts");
+const { Dados, FonteCompleta, FonteParcial, PRIMITIVAS, ORCAMENTO_POR_PODER, chaveResposta, aplicarTraducao, arquivoDaPagina, contagens } = await import("../web/src/dados.ts");
 type Entidade = import("../web/src/dados.ts").Entidade;
 type Fonte = import("../web/src/dados.ts").Fonte;
 type ArquivoPagina = import("../web/src/dados.ts").ArquivoPagina;
 type Registro = import("../web/src/dados.ts").Registro;
 type Nucleo = import("../web/src/dados.ts").Nucleo;
+type Geral = import("../web/src/dados.ts").Geral;
 type Grafo = import("../web/src/dados.ts").Grafo;
 type NoMapa = import("../web/src/dados.ts").NoMapa;
 type ArquivoMapa = import("../web/src/dados.ts").ArquivoMapa;
@@ -60,7 +61,14 @@ const { chavesDaBusca, TIPOS_DA_BUSCA } = await import("../web/src/busca.ts");
 const grafo = JSON.parse(textoGrafo) as Grafo;
 if (idioma === "en") aplicarTraducao(grafo, pacoteEn);
 const completa = new FonteCompleta(grafo);
-const geral = { data_referencia: grafo.data_referencia, vocabularios: grafo.vocabularios, cobertura: grafo.cobertura, contagens: contagens(Object.values(grafo.entidades)), exercicio: completa.exercicio };
+// O que cada Poder pagou no último ano fechado (as mesmas contas da aba Dinheiro), para o gráfico do Início.
+const pagoPorPoder: Record<string, number> = {};
+for (const [id, poder] of ORCAMENTO_POR_PODER) {
+  const m = completa.orcamento(id);
+  if (m) pagoPorPoder[poder] = (pagoPorPoder[poder] ?? 0) + (m.valores as { pagamentos_totais: number }).pagamentos_totais;
+}
+const geral: Geral = { data_referencia: grafo.data_referencia, vocabularios: grafo.vocabularios, cobertura: grafo.cobertura, contagens: contagens(Object.values(grafo.entidades)), exercicio: completa.exercicio };
+if (completa.exercicio && Object.keys(pagoPorPoder).length) geral.pago = { ano: completa.exercicio, partes: pagoPorPoder };
 
 // ---------- Núcleo ----------
 // O bastante para um link, a busca, o Início, a lista de processos e as raias do fluxo.
@@ -333,6 +341,11 @@ for (const id of Object.keys(regiaoDe)) {
     if (esfera) no.e = esfera;
   }
   if (orgao?.poder) no.p = orgao.poder as string;
+  // Órgão (ou cargo de órgão) de um estado ou município específico: de quem é e que órgão típico ele é ali (D83).
+  if (regiaoDe[id] === "entes" && orgao?.ente && orgao.ente !== "ente:uniao" && !orgao.arquetipo) {
+    no.en = orgao.ente as string;
+    if (e.instancia_de && ehNoMapa(e.instancia_de as string)) no.i = e.instancia_de as string;
+  }
   if (pai && ehNoMapa(pai)) no.pai = pai;
   if (e.tipo === "cargo") {
     const q = e.quantidade as number | null;
@@ -358,7 +371,17 @@ for (const a of dadosCompletos.todas("aviso"))
 // Quantos nós o organograma tem em cada parte: o Início mostra sem baixar o mapa (D77).
 nucleo.partes = {};
 for (const no of Object.values(nosMapa)) nucleo.partes[no.r] = (nucleo.partes[no.r] ?? 0) + 1;
-const textoMapa = JSON.stringify({ nos: nosMapa, rel: relMapa, avisos: [...avisosMapa] } satisfies ArquivoMapa);
+// As exceções de estados e municípios, para o organograma de um ente específico (D83).
+const variacoesMapa: NonNullable<ArquivoMapa["variacoes"]> = dadosCompletos.todas("variacao").map((v) => {
+  const [de, por] = [v.difere_de as string | undefined, v.instancia as string | undefined];
+  return { id: v.id, n: v.nome, ...(de && ehNoMapa(de) ? { de } : {}), ...(por && ehNoMapa(por) ? { por } : {}), entes: (v.entes as string[]) ?? [], ab: (v.abrangencia as string) ?? "ente" };
+});
+const textoMapa = JSON.stringify({ nos: nosMapa, rel: relMapa, avisos: [...avisosMapa], variacoes: variacoesMapa } satisfies ArquivoMapa);
+// Os municípios de cada estado, para escolher um no organograma: a lista inteira vem do build dos dados
+// (a maioria não tem página no site), e o nome é o mesmo nos dois idiomas.
+const municipiosPorUf = (grafo as unknown as { municipios?: Record<string, [string, string][]> }).municipios;
+if (!municipiosPorUf) throw new Error("grafo.json sem a lista de municípios: rode scripts/build-dados.ts.");
+writeFileSync(join(DIR_BUILD, "municipios.json"), JSON.stringify(municipiosPorUf));
 writeFileSync(join(DIR_BUILD, idioma, "mapa.json"), textoMapa);
 const gzMapa = gzipSync(textoMapa).length;
 
@@ -370,8 +393,9 @@ console.log(
 );
 if (linksSemPagina.size) console.log(`  ${linksSemPagina.size} links para entidades sem página (ex.: ${[...linksSemPagina].slice(0, 3).map(([a, de]) => `${a} em ${de}`).join("; ")})`);
 if (grandes.length) console.log(`  aviso: ${grandes.length} páginas passam de 40 KB comprimidos: ${grandes.slice(0, 5).join(", ")}`);
-if (gzNucleo > 60 * 1024) {
-  console.error(`paginas.ts: o núcleo passou de 60 KB comprimidos (${(gzNucleo / 1024).toFixed(1)} KB; D67).`);
+// O limite era 60 KB (D67); passou a 70 KB quando entraram os órgãos próprios de estados e municípios (D83).
+if (gzNucleo > 70 * 1024) {
+  console.error(`paginas.ts: o núcleo passou de 70 KB comprimidos (${(gzNucleo / 1024).toFixed(1)} KB; D67, D83).`);
   process.exit(1);
 }
 void statSync;

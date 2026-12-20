@@ -7,6 +7,17 @@
   "tipo_ente": "estado",
   "uf": "SE",
   "codigo_ibge": "28",
+  "capital": "ente:se-aracaju",
+  "campos": {
+    "capital": {
+      "fontes": [
+        {
+          "ref": "fonte:ibge-cidades-e-estados",
+          "dispositivo": "cidades-e-estados/se.html, indicador \"Capital\""
+        }
+      ]
+    }
+  },
   "vigencia": {
     "de": null,
     "ate": null,
