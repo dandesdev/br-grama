@@ -1,0 +1,47 @@
+{
+  "id": "org:sp-cge-diretoria-de-governo-aberto-e-fomento-ao-controle-social",
+  "tipo": "orgao",
+  "nome": "Diretoria de Governo Aberto e Fomento ao Controle Social",
+  "resumo": "Cuida da transparência ativa e dos dados abertos do Executivo paulista: administra o Portal da Transparência Estadual, monitora os órgãos e fomenta o controle social.",
+  "detalhes": "Exerce a função de secretaria executiva do Conselho de Transparência da Administração Pública (art. 17, XVI).",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-cge-subsecretaria-de-integridade-publica-e-privada",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, VIII, b"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 17"
+    }
+  ],
+  "estrutura_continua": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo II; art. 3º",
+      "nota": "O quadro de cargos (Anexo II) lista abaixo desta unidade, nesta ordem: Coordenadoria de Transparência Ativa e Dados Abertos e Coordenadoria de Estudos e Desenvolvimento do Controle Social. O detalhamento das unidades de nível inferior a 14 cabe a resolução do Controlador Geral do Estado (art. 3º), não lida."
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}

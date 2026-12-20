@@ -1,0 +1,47 @@
+{
+  "id": "org:sp-cge-diretoria-de-auditoria-em-politicas-publicas",
+  "tipo": "orgao",
+  "nome": "Diretoria de Auditoria em Políticas Públicas",
+  "resumo": "Coordena as auditorias e consultorias em políticas públicas de saúde, proteção social, educação, cultura, turismo, esporte, economia, gestão, infraestrutura e segurança.",
+  "detalhes": "As auditorias são as definidas no plano anual de auditoria (art. 13, I).",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-cge-auditoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, VII, a"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 13"
+    }
+  ],
+  "estrutura_continua": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo II; art. 3º",
+      "nota": "O quadro de cargos (Anexo II) lista abaixo desta unidade, nesta ordem: Coordenadoria de Auditoria em Políticas Sociais, Departamento de Auditoria na Área da Saúde e Proteção Social, Departamento de Auditoria na Área da Educação e Cultura, Coordenadoria de Auditoria em Políticas Econômicas, Gestão e Segurança e Coordenadoria de Auditoria em Políticas de Infraestrutura. O quadro não diz a que coordenadoria cada departamento pertence. O detalhamento das unidades de nível inferior a 14 cabe a resolução do Controlador Geral do Estado (art. 3º), não lida."
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}

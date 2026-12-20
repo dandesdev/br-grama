@@ -1,0 +1,46 @@
+{
+  "id": "org:sp-cge-diretoria-de-planejamento-e-governanca",
+  "tipo": "orgao",
+  "nome": "Diretoria de Planejamento e Governança",
+  "resumo": "Cuida do planejamento estratégico e da governança da Controladoria: propõe o plano plurianual e o orçamento do órgão, avalia metas e custos e orienta processos e projetos.",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-cge-subsecretaria-de-gestao-corporativa",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, VI, b"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 9º"
+    }
+  ],
+  "estrutura_continua": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo II; art. 3º",
+      "nota": "O quadro de cargos (Anexo II) lista abaixo desta unidade, nesta ordem: Coordenadoria de Gestão Estratégica para Resultados e Coordenadoria de Desenvolvimento Institucional. O detalhamento das unidades de nível inferior a 14 cabe a resolução do Controlador Geral do Estado (art. 3º), não lida."
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}

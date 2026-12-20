@@ -1,0 +1,41 @@
+{
+  "id": "org:sp-sao-paulo-cgm-centro-de-formacao-em-controle-interno",
+  "tipo": "orgao",
+  "nome": "Centro de Formação em Controle Interno",
+  "sigla": "CFCI",
+  "resumo": "Escola da Controladoria: planeja cursos e programas de formação para o Sistema de Controle Interno do Município e promove estudos e pesquisas sobre os temas do órgão.",
+  "detalhes": "Pode fazer parcerias com outras escolas de governo. Mantém regimento interno e projeto político-pedagógico próprios.",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "municipal",
+  "ente": "ente:sp-sao-paulo",
+  "contido_em": "org:sp-sao-paulo-cgm-coordenadoria-de-promocao-da-integridade-e-boas-praticas",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+          "dispositivo": "art. 8º, I"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "art. 30"
+    }
+  ],
+  "vigencia": {
+    "de": "2023-10-04",
+    "ate": null,
+    "nota": "Início da vigência do Decreto 62.809/2023, ato de organização em vigor. A unidade é anterior a ele (não está entre as criadas ou renomeadas nos arts. 53 a 55); não pesquisamos desde quando existe. O decreto, assinado em 3/10/2023, entrou em vigor na publicação (art. 57): Diário Oficial da Cidade de 4/10/2023, segundo a ficha do portal de legislação da Prefeitura."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, sigla, posição e dispositivos conferidos no Decreto 62.809/2023, em texto baixado de novo do portal da Prefeitura; corrigido o início da vigência de 2023-10-03 (assinatura) para 2023-10-04 (publicação no Diário Oficial da Cidade, pela ficha do portal)"
+  }
+}

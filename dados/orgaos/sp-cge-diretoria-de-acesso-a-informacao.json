@@ -1,0 +1,47 @@
+{
+  "id": "org:sp-cge-diretoria-de-acesso-a-informacao",
+  "tipo": "orgao",
+  "nome": "Diretoria de Acesso à Informação",
+  "resumo": "Orienta e monitora o cumprimento da Lei de Acesso à Informação no Executivo paulista, apoia o julgamento de recursos e assiste o encarregado de dados da administração direta.",
+  "detalhes": "Assessora o Ouvidor Geral do Estado na condução da Comissão Estadual de Acesso à Informação e orienta a classificação de sigilo das informações (art. 24, VII a IX).",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-cge-ouvidoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, X, b"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 24"
+    }
+  ],
+  "estrutura_continua": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo II; art. 3º",
+      "nota": "O quadro de cargos (Anexo II) lista abaixo desta unidade, nesta ordem: Coordenadoria de Transparência Passiva e Coordenadoria de Proteção de Dados. O detalhamento das unidades de nível inferior a 14 cabe a resolução do Controlador Geral do Estado (art. 3º), não lida."
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}

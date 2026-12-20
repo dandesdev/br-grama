@@ -1,0 +1,71 @@
+{
+  "id": "org:sp-sao-paulo-controladoria-geral-do-municipio",
+  "tipo": "orgao",
+  "nome": "Controladoria Geral do Município de São Paulo",
+  "sigla": "CGM-SP",
+  "resumo": "Órgão de controle interno da Prefeitura de São Paulo: auditoria, correição, ouvidoria, integridade, transparência e proteção de dados pessoais. Assiste diretamente o Prefeito.",
+  "detalhes": "É o órgão central do Sistema de Controle Interno, do Sistema de Corregedorias e do Sistema de Ouvidorias do Município e tem autonomia técnica, administrativa e orçamentária. Sua atuação alcança os órgãos municipais, as entidades da administração indireta e, no que couber, entidades privadas que administrem receitas públicas por convênio ou parceria. Os órgãos municipais devem atender com prioridade às suas demandas. Também atua na defesa do usuário do serviço público municipal.",
+  "tipo_orgao": "executivo-direta",
+  "poder": "executivo",
+  "esfera": "municipal",
+  "ente": "ente:sp-sao-paulo",
+  "contido_em": "org:arquetipo-municipal-poder-executivo",
+  "instancia_de": "org:arquetipo-municipal-controle-interno",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-lei-15764-2013",
+          "dispositivo": "arts. 118 e 119, caput"
+        }
+      ],
+      "nota": "A lei a cria como órgão da Administração Municipal Direta (Lei 15.764/2013, art. 118) e manda que assista direta e imediatamente o Prefeito (art. 119). Não está dentro de nenhuma secretaria. No organograma entra no Poder Executivo típico dos municípios, porque o mapa não tem a Prefeitura de São Paulo como órgão próprio."
+    },
+    "instancia_de": {
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-lei-15764-2013",
+          "dispositivo": "art. 119, § 1º"
+        },
+        {
+          "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+          "dispositivo": "art. 2º"
+        }
+      ],
+      "nota": "A lei e o decreto a definem como órgão central do Sistema de Controle Interno do Município."
+    },
+    "sigla": {
+      "confianca": "inferido",
+      "nota": "A lei e o decreto usam a sigla 'CGM'; o sufixo '-SP' é nosso, para distinguir das controladorias de outros municípios."
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-sao-paulo-lei-15764-2013",
+      "dispositivo": "arts. 118 a 120 e 141"
+    },
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "arts. 1º a 3º"
+    }
+  ],
+  "vigencia": {
+    "de": "2013-05-28",
+    "ate": null,
+    "nota": "Criada pela Lei 15.764/2013, assinada em 27/5/2013 e em vigor na publicação (art. 273): Diário Oficial da Cidade de 28/5/2013, segundo a ficha do portal de legislação da Prefeitura. Reorganizada por decretos; hoje vale o Decreto 62.809/2023."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: conferidos a Lei 15.764/2013 (arts. 118 a 121 e 141), o Decreto 62.809/2023 (arts. 1º a 3º) e as duas páginas do site, em cópias baixadas de novo; a ficha do portal confirma que o Decreto 62.809/2023 só foi alterado pelo Decreto 65.117/2026; corrigido o início da vigência de 2013-05-27 (assinatura da lei) para 2013-05-28 (publicação no Diário Oficial da Cidade)"
+  },
+  "mais_informacoes": [
+    {
+      "titulo": "Controladoria Geral do Município de São Paulo (site oficial)",
+      "url": "https://prefeitura.sp.gov.br/web/controladoria_geral"
+    }
+  ],
+  "notas": "Órgão de ente específico (D83): sem 'arquetipo'. Estrutura em vigor em 2026-10-01: Decreto 62.809, de 3/10/2023, que revogou os arts. 2º a 41 do Decreto 59.496/2020; só foi alterado pelo Decreto 65.117, de 23/4/2026 (atribuições da Coordenadoria de Proteção de Dados Pessoais e de suas duas divisões, arts. 34 a 36). A estrutura básica de 2013 (Lei 15.764/2013, arts. 121 a 128) ainda aparece no texto compilado da lei, mas foi substituída pelos decretos de reorganização. Conferido em 2026-12-20: a página 'Coordenadorias' do site oficial (cópia em pesquisa/brutos/prefeitura-sp/2026-12-20/site-cgm-apresentacao-coordenadorias.html) lista as mesmas sete unidades específicas do art. 3º, II, do decreto, com as mesmas siglas, e a página 'Quem é Quem' (cópia em site-cgm-quem-e-quem.html, na mesma pasta) lista as mesmas quatro assessorias do Gabinete."
+}

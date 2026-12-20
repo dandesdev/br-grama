@@ -1,0 +1,59 @@
+{
+  "id": "org:sp-cge-assessoria-tecnica",
+  "tipo": "orgao",
+  "nome": "Assessoria Técnica",
+  "resumo": "Assessora o Controlador Geral em estudos e pareceres, prepara seus atos e cuida da comunicação, do cerimonial, da relação com o Legislativo e da área internacional da Controladoria.",
+  "detalhes": "Também acompanha o atendimento às demandas dos órgãos de controle externo e às recomendações do Tribunal de Contas do Estado (art. 6º, XI e XII). Na comunicação, atua integrada ao sistema de comunicação do governo (art. 6º, § 1º).",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-controladoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, II",
+          "nota": "lista a assessoria fora do Gabinete do Controlador Geral"
+        },
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, Capítulo III, Seção I, art. 6º",
+          "nota": "competências na seção 'Do Gabinete do Secretário'"
+        },
+        {
+          "ref": "fonte:sp-cge-estrutura-e-competencias",
+          "dispositivo": null,
+          "nota": "lista a assessoria no item '1. Gabinete da Controladoria'"
+        },
+        {
+          "ref": "fonte:sp-cge-organograma",
+          "dispositivo": null,
+          "nota": "caixa 'Assessoria' ao lado do Controlador Geral do Estado"
+        }
+      ],
+      "confianca": "oficial-contraditorio",
+      "nota": "Fontes oficiais divergem. O art. 2º do Anexo I do Decreto 69.183/2024, que fixa a estrutura, põe no Gabinete do Controlador Geral só a Chefia de Gabinete, a Controladoria Geral Executiva e a Consultoria Jurídica (inciso I) e lista esta assessoria em inciso próprio, fora dele. Já o mesmo decreto trata das competências dela na seção do Gabinete (Capítulo III, Seção I, 'Do Gabinete do Secretário'), e a página 'Estrutura e Competências' do site oficial a lista dentro de '1. Gabinete da Controladoria'. O organograma do site a desenha ao lado do Controlador Geral, sem caixa de Gabinete. Seguimos o art. 2º."
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 6º"
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  },
+  "notas": "Há outra Assessoria Técnica, na Subsecretaria de Gestão Corporativa (art. 2º, VI, a): org:sp-cge-sgc-assessoria-tecnica."
+}

@@ -1,0 +1,59 @@
+{
+  "id": "org:sp-sao-paulo-cgm-conselho-municipal-de-transparencia-e-controle-social",
+  "tipo": "orgao",
+  "nome": "Conselho Municipal de Transparência e Controle Social",
+  "sigla": "CMTCS",
+  "resumo": "Colegiado permanente, consultivo e deliberativo, que avalia e fiscaliza a Política Municipal de Prevenção da Corrupção. A presidência cabe à Controladoria Geral do Município.",
+  "detalhes": "Tem 16 membros, com mandato de dois anos e uma recondução: oito da sociedade civil, eleitos por seus pares (sete de entidades sem fins lucrativos e um da comunidade acadêmica), e oito da administração municipal. Propõe e delibera sobre políticas de transparência, controle social e combate à corrupção, zela pelo acesso à informação, expede recomendações aos órgãos municipais, publica relatório anual e convoca a Conferência Municipal de Transparência e Controle Social. Reúne-se todo mês, em reuniões abertas ao público, e decide por resoluções.",
+  "tipo_orgao": "colegiado",
+  "poder": "executivo",
+  "esfera": "municipal",
+  "ente": "ente:sp-sao-paulo",
+  "contido_em": "org:sp-sao-paulo-controladoria-geral-do-municipio",
+  "campos": {
+    "sigla": {
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-lei-17273-2020",
+          "dispositivo": "art. 7º, § 5º"
+        }
+      ]
+    },
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-lei-17273-2020",
+          "dispositivo": "art. 6º"
+        },
+        {
+          "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+          "dispositivo": "art. 3º, III, b"
+        }
+      ],
+      "nota": "A lei que o criou o define como órgão colegiado autônomo, administrativamente vinculado à Controladoria Geral do Município (Lei 17.273/2020, art. 6º); o decreto de organização o lista entre os colegiados vinculados (Decreto 62.809/2023, art. 3º, III, b). Não é unidade da estrutura hierárquica."
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-sao-paulo-lei-17273-2020",
+      "dispositivo": "arts. 6º a 8º e 15 a 19"
+    },
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "art. 3º, III, b, e parágrafo único"
+    }
+  ],
+  "vigencia": {
+    "de": "2020-01-15",
+    "ate": null,
+    "nota": "Criado pela Lei 17.273/2020, assinada em 14/1/2020 e em vigor na publicação (art. 91): Diário Oficial da Cidade de 15/1/2020, segundo a ficha do portal de legislação da Prefeitura. Não pesquisamos quando o conselho foi instalado."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: conferidos a Lei 17.273/2020 (arts. 6º a 8º e 15 a 19) e o Decreto 62.809/2023 (art. 3º, III), em textos baixados de novo do portal; corrigido o início da vigência de 2020-01-14 (assinatura) para 2020-01-15 (publicação no Diário Oficial da Cidade)"
+  },
+  "notas": "As alíneas do art. 8º, II, que diriam quais órgãos da administração ocupam as oito vagas do governo, foram vetadas, e o art. 9º também; não pesquisamos a regulamentação que as define. A sigla CMTCS aparece no art. 7º, § 5º."
+}

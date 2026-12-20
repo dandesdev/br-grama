@@ -1,0 +1,36 @@
+{
+  "id": "rel:sp-sao-paulo-prefeito-nomeia-controlador-geral-do-municipio",
+  "tipo": "relacao",
+  "nome": "O Prefeito de São Paulo nomeia o Controlador Geral do Município",
+  "relacao": "nomeia",
+  "de": "cargo:arquetipo-municipal-prefeito",
+  "para": "cargo:sp-sao-paulo-controlador-geral-do-municipio",
+  "restrita_a": [
+    "ente:sp-sao-paulo"
+  ],
+  "condicao": "Livre nomeação e exoneração.",
+  "fontes": [
+    {
+      "ref": "norma:sp-sao-paulo-lei-organica-1990",
+      "dispositivo": "art. 69, V; art. 70, II",
+      "nota": "o Prefeito nomeia e exonera os Secretários Municipais e demais auxiliares e provê cargos e funções públicas"
+    },
+    {
+      "ref": "norma:sp-sao-paulo-lei-15764-2013",
+      "dispositivo": "art. 267",
+      "nota": "o cargo tem o símbolo SM e segue a Lei 15.401/2011, do subsídio do Prefeito, do Vice-Prefeito e dos Secretários Municipais"
+    }
+  ],
+  "vigencia": {
+    "de": "2013-05-28",
+    "ate": null
+  },
+  "confianca": "inferido",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: conferidos a Lei Orgânica (arts. 69, V, e 70, II) e a Lei 15.764/2013 (art. 267); corrigidos o início da vigência, de 2013-05-27 (assinatura da lei) para 2013-05-28 (publicação no Diário Oficial da Cidade), e a nota da fonte, que dizia que SM é o símbolo dos Secretários Municipais; a relação segue inferida, como a nota descreve"
+  },
+  "notas": "Nenhum dispositivo lido diz expressamente que o Prefeito nomeia o Controlador Geral; a relação decorre da competência geral do Prefeito na Lei Orgânica e de o cargo, de símbolo SM, seguir a lei do subsídio dos Secretários Municipais. Por isso a confiança é 'inferido'."
+}

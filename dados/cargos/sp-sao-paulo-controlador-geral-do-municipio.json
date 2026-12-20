@@ -1,0 +1,69 @@
+{
+  "id": "cargo:sp-sao-paulo-controlador-geral-do-municipio",
+  "tipo": "cargo",
+  "nome": "Controlador Geral do Município de São Paulo",
+  "resumo": "Dirige a Controladoria Geral do Município de São Paulo. Cargo de símbolo SM, regido pela lei do subsídio dos Secretários Municipais, de livre nomeação pelo Prefeito.",
+  "detalhes": "Determina a instauração de apurações, inspeções e sindicâncias, pode avocar procedimentos em curso nos órgãos municipais, requisita informações, documentos, servidores e estrutura, suspende servidores preventivamente e suspende licitações por cautela. Pelo decreto de organização, instaura e julga processos de responsabilização de empresas e celebra acordos de leniência da Lei Anticorrupção, aprova a priorização e os relatórios de auditoria e define onde atuam os Auditores Municipais de Controle Interno. Encaminha à Procuradoria Geral do Município os casos que configurem, em tese, improbidade administrativa.",
+  "orgao": "org:sp-sao-paulo-controladoria-geral-do-municipio",
+  "provimento": "nomeacao-livre",
+  "provimento_nota": "A Lei Orgânica dá ao Prefeito a competência de nomear e exonerar os Secretários Municipais e demais auxiliares (art. 69, V) e de prover cargos e funções públicas (art. 70, II). A Lei 15.764/2013 dá ao cargo o símbolo SM e manda aplicar a ele a lei do subsídio dos Secretários Municipais (art. 267).",
+  "vagas": 1,
+  "mandato": {
+    "anos": null,
+    "vitalicio": false,
+    "nota": "Sem prazo: livre nomeação e exoneração."
+  },
+  "requisitos": [],
+  "campos": {
+    "provimento": {
+      "confianca": "inferido",
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-lei-organica-1990",
+          "dispositivo": "art. 69, V; art. 70, II"
+        },
+        {
+          "ref": "norma:sp-sao-paulo-lei-15764-2013",
+          "dispositivo": "art. 267"
+        }
+      ],
+      "nota": "Nenhum dispositivo lido diz, com essas palavras, que o Prefeito nomeia o Controlador Geral. A nomeação livre pelo Prefeito decorre da competência geral da Lei Orgânica e de a Lei 15.764/2013 aplicar ao cargo, de símbolo SM, a lei do subsídio dos Secretários Municipais (art. 267). As normas lidas não dizem que SM é o símbolo dos Secretários."
+    },
+    "requisitos": {
+      "nota": "A Lei 15.764/2013 e o Decreto 62.809/2023 não fixam requisito para o cargo. A Lei Orgânica exige dos Secretários Municipais e Subprefeitos mais de 18 anos, pleno exercício dos direitos políticos e não incidir em inelegibilidade (art. 76, caput e § 1º), mas o texto não cita o Controlador Geral; não registramos esses requisitos como dele."
+    },
+    "vagas": {
+      "confianca": "inferido",
+      "nota": "A lei fala em 'o cargo de Controlador Geral do Município', no singular (art. 267), e em um Controlador Geral à frente do órgão; não achamos o dispositivo que cria o cargo com a quantidade."
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-sao-paulo-lei-15764-2013",
+      "dispositivo": "arts. 138 e 267",
+      "nota": "competências do Controlador Geral; cargo de símbolo SM, com o regime da Lei 15.401/2011 (subsídio dos Secretários Municipais)"
+    },
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "art. 47",
+      "nota": "competências no decreto de organização"
+    },
+    {
+      "ref": "norma:sp-sao-paulo-lei-organica-1990",
+      "dispositivo": "art. 69, V; art. 70, II"
+    }
+  ],
+  "vigencia": {
+    "de": "2013-05-28",
+    "ate": null,
+    "nota": "Início da vigência da Lei 15.764/2013, que criou a Controladoria e fixou as competências do Controlador Geral: assinada em 27/5/2013 e publicada no Diário Oficial da Cidade de 28/5/2013, segundo a ficha do portal de legislação da Prefeitura."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: conferidos a Lei 15.764/2013 (arts. 138, 265, V, e 267), o Decreto 62.809/2023 (art. 47), a Lei 15.401/2011 e a Lei Orgânica (arts. 69, V, 70, II, e 76); corrigidos o início da vigência, de 2013-05-27 (assinatura) para 2013-05-28 (publicação), e o resumo, que dizia que SM é o símbolo dos Secretários Municipais, o que as normas lidas não dizem; o provimento segue inferido, como a nota descreve"
+  },
+  "notas": "Sem ocupante registrado (D11). Provimento 'nomeacao-livre' é o termo mais próximo do vocabulário. A Lei 15.401/2011, citada no art. 267, fixa o subsídio do Prefeito, do Vice-Prefeito e dos Secretários Municipais (lida em 2026-12-20; cópia em pesquisa/brutos/prefeitura-sp/2026-12-20/lei-15401-de-06-de-julho-de-2011.html; não virou entidade). A lei cria também um cargo de Controlador Adjunto e um de Chefe de Gabinete na Controladoria (art. 265, V), não registrados. A redação original do art. 34, I, do Decreto 62.809/2023 tratava o Controlador Geral como encarregado da proteção de dados pessoais dos órgãos municipais; o Decreto 65.117/2026 reescreveu o inciso e passou a mandar cada Secretaria e Subprefeitura designar seu encarregado (nova redação do art. 5º do Decreto 59.767/2020), por isso não registramos essa função."
+}

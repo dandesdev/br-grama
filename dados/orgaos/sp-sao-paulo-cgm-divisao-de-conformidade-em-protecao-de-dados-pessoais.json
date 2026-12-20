@@ -1,0 +1,50 @@
+{
+  "id": "org:sp-sao-paulo-cgm-divisao-de-conformidade-em-protecao-de-dados-pessoais",
+  "tipo": "orgao",
+  "nome": "Divisão de Conformidade em Proteção de Dados Pessoais",
+  "sigla": "DCPD",
+  "resumo": "Supervisiona os programas de privacidade e proteção de dados dos órgãos municipais, faz recomendações, encaminha denúncias de tratamento ilegal de dados e responde a consultas dos encarregados.",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "municipal",
+  "ente": "ente:sp-sao-paulo",
+  "contido_em": "org:sp-sao-paulo-cgm-coordenadoria-de-protecao-de-dados-pessoais",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+          "dispositivo": "art. 9º, I"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "art. 35"
+    },
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "art. 53, II, a"
+    },
+    {
+      "ref": "norma:sp-sao-paulo-decreto-65117-2026",
+      "dispositivo": "art. 3º; art. 4º, II, a",
+      "nota": "nova redação dos incisos I a IV e do parágrafo único do art. 35 do Decreto 62.809/2023; revogação do inciso V"
+    }
+  ],
+  "vigencia": {
+    "de": "2023-10-04",
+    "ate": null,
+    "nota": "Unidade criada pelo Decreto 62.809/2023 (art. 53). O decreto, assinado em 3/10/2023, entrou em vigor na publicação (art. 57): Diário Oficial da Cidade de 4/10/2023, segundo a ficha do portal de legislação da Prefeitura."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, sigla, posição e dispositivos conferidos no Decreto 62.809/2023, em texto baixado de novo do portal da Prefeitura e a redação do Decreto 65.117/2026 (art. 3º); corrigido o início da vigência de 2023-10-03 (assinatura) para 2023-10-04 (publicação no Diário Oficial da Cidade, pela ficha do portal)"
+  },
+  "notas": "Atribuições na redação do Decreto 65.117, de 23/4/2026 (art. 3º), que trocou os planos de adequação à LGPD pelos Programas de Governança em Privacidade e Proteção de Dados Pessoais. O texto compilado do portal mostra a redação antiga e a nova; usamos a nova. O mesmo decreto revogou o inciso V do art. 35 (art. 4º, II, a)."
+}

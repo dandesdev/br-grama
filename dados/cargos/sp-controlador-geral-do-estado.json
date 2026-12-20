@@ -1,0 +1,85 @@
+{
+  "id": "cargo:sp-controlador-geral-do-estado",
+  "tipo": "cargo",
+  "nome": "Controlador Geral do Estado de São Paulo",
+  "resumo": "Dirige a Controladoria Geral do Estado de São Paulo e assiste o Governador. Cargo em comissão único, com subsídio igual ao de Secretário de Estado.",
+  "detalhes": "Coordena as unidades da Controladoria, instaura e avoca sindicâncias e processos disciplinares e de responsabilização, aplica penalidades (salvo as que cabem ao Governador), requisita informações, documentos e servidores a qualquer órgão estadual e propõe medidas ao Governador. Pelo decreto de organização, celebra acordos de leniência, julga processos de responsabilização de empresas da Lei Anticorrupção e aprova o Plano Anual de Auditoria. É substituído pelo Controlador Geral do Estado Executivo.",
+  "orgao": "org:sp-controladoria-geral-do-estado",
+  "provimento": "nomeacao-livre",
+  "provimento_nota": "Cargo de provimento em comissão: integra a Tabela I do Subquadro de Cargos Públicos (SQC-I) do quadro da Controladoria (LC 1.419/2024, art. 13, § 1º), tabela que reúne os cargos em comissão (LC 180/1978, art. 7º, § 1º, item 1). Cabe ao Governador prover os cargos públicos do Estado (Constituição do Estado, art. 47, V).",
+  "vagas": 1,
+  "mandato": {
+    "anos": null,
+    "vitalicio": false,
+    "nota": "Sem prazo: cargo em comissão."
+  },
+  "requisitos": [
+    {
+      "texto": "não se enquadrar nas condições de inelegibilidade da legislação federal, regra da Constituição do Estado para todos os cargos de livre provimento",
+      "fontes": [
+        {
+          "ref": "norma:sp-constituicao-1989",
+          "dispositivo": "art. 111-A"
+        }
+      ]
+    }
+  ],
+  "campos": {
+    "provimento": {
+      "confianca": "inferido",
+      "fontes": [
+        {
+          "ref": "norma:sp-lc-1419-2024",
+          "dispositivo": "art. 13, § 1º"
+        },
+        {
+          "ref": "norma:sp-lc-180-1978",
+          "dispositivo": "art. 7º, § 1º, item 1"
+        },
+        {
+          "ref": "norma:sp-constituicao-1989",
+          "dispositivo": "art. 47, V"
+        }
+      ],
+      "nota": "Nenhum dispositivo lido diz, com essas palavras, que o Governador nomeia o Controlador Geral. A nomeação livre pelo Governador decorre de o cargo ser em comissão e de a Constituição do Estado dar ao Governador o provimento dos cargos estaduais."
+    },
+    "requisitos": {
+      "nota": "A LC 1.361/2021, a LC 1.419/2024 e o Decreto 69.183/2024 não fixam requisito próprio para o cargo (formação, carreira ou experiência). O único requisito achado é a regra geral do art. 111-A da Constituição do Estado."
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-lc-1361-2021",
+      "dispositivo": "art. 20, I",
+      "nota": "cria um cargo de Controlador Geral do Estado, pela transformação do cargo de Presidente da Corregedoria Geral da Administração"
+    },
+    {
+      "ref": "norma:sp-lc-1419-2024",
+      "dispositivo": "arts. 5º e 6º, I; art. 13, § 1º",
+      "nota": "competências; substituição pelo Controlador Geral do Estado Executivo; cargo no SQC-I"
+    },
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 28",
+      "nota": "atribuições no decreto de organização"
+    },
+    {
+      "ref": "norma:sp-lc-1395-2023",
+      "dispositivo": "art. 26",
+      "nota": "subsídio equivalente ao de Secretário de Estado"
+    }
+  ],
+  "vigencia": {
+    "de": "2021-10-22",
+    "ate": null,
+    "nota": "Cargo criado pela LC 1.361/2021, cujo art. 20 entrou em vigor na publicação (DOE de 22/10/2021). As competências atuais são as da LC 1.419/2024, em vigor desde 30/12/2024."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: dispositivos citados da LC 1.419/2024, da LC 1.361/2021, da LC 1.395/2023, da LC 180/1978, do Decreto 69.183/2024 e da Constituição do Estado (art. 47, V) conferidos em textos baixados de novo da Alesp; o provimento segue inferido, como a nota descreve"
+  },
+  "notas": "Sem ocupante registrado (D11). Provimento 'nomeacao-livre' é o termo mais próximo do vocabulário para cargo em comissão. O art. 28 do Anexo I do Decreto 69.183/2024 ainda cita o art. 17 da LC 1.361/2021, revogado pela LC 1.419/2024 (art. 35, II); as competências legais estão hoje no art. 5º da LC 1.419/2024. O art. 5º, parágrafo único, dessa lei permite delegar a instauração de processos e a declaração de nulidade (incisos II e VII), vedada a subdelegação."
+}

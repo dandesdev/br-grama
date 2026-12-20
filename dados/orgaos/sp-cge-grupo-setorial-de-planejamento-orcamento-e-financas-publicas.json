@@ -1,0 +1,49 @@
+{
+  "id": "org:sp-cge-grupo-setorial-de-planejamento-orcamento-e-financas-publicas",
+  "tipo": "orgao",
+  "nome": "Grupo Setorial de Planejamento, Orçamento e Finanças Públicas",
+  "sigla": "GSPOFP",
+  "resumo": "Colegiado setorial de planejamento, orçamento e finanças da Controladoria. Seu coordenador relata às autoridades superiores a execução orçamentária do órgão.",
+  "tipo_orgao": "colegiado",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-controladoria-geral-do-estado",
+  "campos": {
+    "sigla": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, XV"
+        }
+      ]
+    },
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, XV"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 2º, XV; arts. 40 e 41"
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  },
+  "notas": "Composição e atribuições vêm de legislação própria (Decreto 56.149, de 31/8/2010, citado no art. 40 e não lido)."
+}

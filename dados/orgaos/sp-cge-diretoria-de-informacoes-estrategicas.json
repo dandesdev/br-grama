@@ -1,0 +1,53 @@
+{
+  "id": "org:sp-cge-diretoria-de-informacoes-estrategicas",
+  "tipo": "orgao",
+  "nome": "Diretoria de Informações Estratégicas",
+  "resumo": "Faz inteligência de dados para a Controladoria: monitora gastos públicos nas bases do governo, apura a evolução patrimonial de agentes públicos e publica as declarações de bens.",
+  "detalhes": "Os incisos V e VI do art. 26 têm a redação do Decreto 70.091/2025. A Diretoria também administra o Cadastro Estadual de Entidades (art. 26, IX).",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-cge-subsecretaria-de-combate-a-corrupcao",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, XI, a"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 26"
+    },
+    {
+      "ref": "norma:sp-decreto-70091-2025",
+      "dispositivo": "art. 22, II",
+      "nota": "Nova redação dos incisos V e VI do art. 26 do Anexo I do Decreto 69.183/2024."
+    }
+  ],
+  "estrutura_continua": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo II; art. 3º",
+      "nota": "O quadro de cargos (Anexo II) lista abaixo desta unidade, nesta ordem: Coordenadoria de Análise e Difusão de Informações Estratégicas, Departamento de Inteligência de Dados, Departamento de Análise de Dados de Evolução Patrimonial, Coordenadoria de Inteligência e Contrainteligência, Departamento de Busca e Produção do Conhecimento, Departamento de Contrainteligência e Coordenadoria de Informações do Terceiro Setor. O quadro não diz a que coordenadoria cada departamento pertence. O detalhamento das unidades de nível inferior a 14 cabe a resolução do Controlador Geral do Estado (art. 3º), não lida."
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  },
+  "notas": "O art. 26, II, fala em subsidiar as atividades da 'Controladoria-Geral da União'; pelo contexto, parece erro de redação do decreto (seria a Controladoria Geral do Estado). O Decreto 70.246, de 19/12/2025, deu nova disciplina ao Cadastro Estadual de Entidades; não foi lido."
+}

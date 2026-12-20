@@ -1,0 +1,65 @@
+{
+  "id": "org:sp-controladoria-geral-do-estado",
+  "tipo": "orgao",
+  "nome": "Controladoria Geral do Estado de São Paulo",
+  "sigla": "CGE-SP",
+  "resumo": "Órgão de controle interno do Executivo paulista: auditoria interna, correição, ouvidoria, integridade, transparência e combate à corrupção. É vinculada diretamente ao Governador.",
+  "detalhes": "Assessora o Governador e é o órgão central de cinco sistemas do Executivo estadual: controle interno, ouvidoria, corregedoria, integridade e transparência (LC 1.419/2024, art. 3º, VIII, e arts. 8º a 12). Pode instaurar e avocar sindicâncias e processos disciplinares e de responsabilização, celebra com exclusividade os acordos de leniência da Lei Anticorrupção, julga recursos de acesso à informação e monitora a Lei de Acesso à Informação no Executivo (art. 3º, III, IX, XI e XII, e § 1º). A lei fixa a estrutura básica (art. 7º) e o Decreto 69.183/2024 detalha as unidades.",
+  "tipo_orgao": "executivo-direta",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:arquetipo-estadual-poder-executivo",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-lc-1361-2021",
+          "dispositivo": "art. 14"
+        },
+        {
+          "ref": "norma:sp-decreto-68742-2024",
+          "dispositivo": "art. 2º, IV"
+        }
+      ],
+      "nota": "A lei que criou a Controladoria a define como órgão vinculado diretamente ao Governador do Estado (LC 1.361/2021, art. 14, não revogado pela LC 1.419/2024). O decreto que organiza a administração direta a lista ao lado da Governadoria, das Secretarias de Estado e da Procuradoria Geral do Estado, e não dentro de nenhuma delas (Decreto 68.742/2024, art. 2º, IV). No organograma ela entra no Poder Executivo típico dos estados, porque o mapa não tem a Governadoria de São Paulo como órgão próprio."
+    },
+    "sigla": {
+      "confianca": "inferido",
+      "nota": "As normas lidas não fixam sigla. O Anexo IV do Decreto 69.183/2024 usa 'CGE'; o sufixo '-SP' é nosso, para distinguir das controladorias de outros estados."
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-lc-1361-2021",
+      "dispositivo": "art. 14"
+    },
+    {
+      "ref": "norma:sp-lc-1419-2024",
+      "dispositivo": "arts. 1º, 3º e 7º a 12"
+    },
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, arts. 1º e 2º"
+    }
+  ],
+  "vigencia": {
+    "de": "2021-10-22",
+    "ate": null,
+    "nota": "Criada pela LC 1.361/2021, cujos arts. 14 a 21 entraram em vigor na publicação (art. 30, I; DOE de 22/10/2021). Os órgãos que ela sucedeu só foram extintos com o primeiro decreto de organização (Decreto 66.850, de 15/6/2022; LC 1.361/2021, Disposições Transitórias, art. 5º). Reorganizada pela LC 1.419/2024."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: conferidos a LC 1.361/2021 (art. 14), a LC 1.419/2024 (arts. 1º, 3º e 7º a 12), o Decreto 68.742/2024 (art. 2º, IV) e o Decreto 69.183/2024 (Anexo I, arts. 1º e 2º), em textos baixados de novo da Alesp; a ficha da Alesp confirma que o Decreto 69.183/2024 valia em 2026-10-01, alterado só pelos Decretos 70.061/2025 e 70.091/2025"
+  },
+  "mais_informacoes": [
+    {
+      "titulo": "Controladoria Geral do Estado de São Paulo (site oficial)",
+      "url": "https://www.controladoriageral.sp.gov.br/"
+    }
+  ],
+  "notas": "Órgão de ente específico (D83): sem 'arquetipo' e sem 'instancia_de', porque não há órgão típico de controle interno estadual no mapa. Estrutura em vigor em 2026-10-01: Decreto 69.183, de 18/12/2024 (em vigor desde 2/1/2025, primeiro dia útil do mês seguinte à publicação), que revogou o Decreto 66.850/2022; alterado pelos Decretos 70.061 e 70.091, de novembro de 2025, que não mexeram no art. 2º do Anexo I (a lista de unidades). A LC 1.419/2024, de 27/12/2024, é posterior ao decreto e chama de 'Subsecretaria de Integridade' a unidade que o decreto chama de 'Subsecretaria de Integridade Pública e Privada do Estado'. Conferido em 2026-12-20 com o site oficial (fonte:sp-cge-estrutura-e-competencias e fonte:sp-cge-organograma): as subsecretarias, a Auditoria, a Corregedoria, a Ouvidoria e as 14 diretorias são as do decreto, e o organograma se apresenta como o do Decreto 69.183/2024. A única divergência de posição está em aviso:sp-cge-assessorias-dentro-ou-fora-do-gabinete."
+}

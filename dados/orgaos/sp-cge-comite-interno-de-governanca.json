@@ -1,0 +1,40 @@
+{
+  "id": "org:sp-cge-comite-interno-de-governanca",
+  "tipo": "orgao",
+  "nome": "Comitê Interno de Governança da Controladoria Geral do Estado",
+  "resumo": "Comitê de governança interna da Controladoria, regido pelo Decreto 68.159/2023.",
+  "tipo_orgao": "colegiado",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-controladoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, XVIII"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 2º, XVIII; art. 44"
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  },
+  "notas": "O Decreto 69.183/2024 só o lista e remete ao Decreto 68.159, de 9/12/2023, não lido. A Diretoria de Fomento à Integridade o assessora na definição de limites de risco (art. 16, II, que o chama de 'Comitê de Governança Interna')."
+}

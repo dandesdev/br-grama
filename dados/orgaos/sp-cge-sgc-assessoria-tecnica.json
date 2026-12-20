@@ -1,0 +1,46 @@
+{
+  "id": "org:sp-cge-sgc-assessoria-tecnica",
+  "tipo": "orgao",
+  "nome": "Assessoria Técnica da Subsecretaria de Gestão Corporativa",
+  "resumo": "Assessoria da Subsecretaria de Gestão Corporativa. O decreto a lista na estrutura e no quadro de cargos, sem artigo próprio de competências.",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-cge-subsecretaria-de-gestao-corporativa",
+  "campos": {
+    "nome": {
+      "nota": "No decreto o nome é só 'Assessoria Técnica' (art. 2º, VI, a). Acrescentamos 'da Subsecretaria de Gestão Corporativa' para distinguir da Assessoria Técnica do art. 2º, II."
+    },
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, VI, a"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 2º, VI, a"
+    },
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo II"
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}

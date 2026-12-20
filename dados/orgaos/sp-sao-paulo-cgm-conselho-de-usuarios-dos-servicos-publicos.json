@@ -1,0 +1,51 @@
+{
+  "id": "org:sp-sao-paulo-cgm-conselho-de-usuarios-dos-servicos-publicos",
+  "tipo": "orgao",
+  "nome": "Conselho de Usuários dos Serviços Públicos",
+  "sigla": "CONDEUSP",
+  "resumo": "Órgão consultivo pelo qual os usuários acompanham e avaliam os serviços municipais e propõem melhorias. Funciona em plataforma eletrônica, com seleção aberta ao público.",
+  "detalhes": "Também acompanha e avalia a atuação da Ouvidoria Geral do Município e dos responsáveis por ouvidoria em cada órgão. Podem ser conselheiros usuários de serviço municipal com 18 anos ou mais, por autodeclaração, e servidores indicados por portaria de seu órgão. A Coordenadoria de Defesa do Usuário do Serviço Público Municipal faz a seleção e apoia o conselho. Os conselheiros participam por enquetes e por propostas de melhoria e não são remunerados.",
+  "tipo_orgao": "colegiado",
+  "poder": "executivo",
+  "esfera": "municipal",
+  "ente": "ente:sp-sao-paulo",
+  "contido_em": "org:sp-sao-paulo-controladoria-geral-do-municipio",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-decreto-58426-2018",
+          "dispositivo": "art. 5º, caput"
+        },
+        {
+          "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+          "dispositivo": "art. 3º, III, a"
+        }
+      ],
+      "nota": "O decreto que o regula o define como órgão consultivo vinculado à Controladoria Geral do Município (Decreto 58.426/2018, art. 5º), e o decreto de organização o lista entre os colegiados vinculados (Decreto 62.809/2023, art. 3º, III, a). Não é unidade da estrutura hierárquica."
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-sao-paulo-decreto-58426-2018",
+      "dispositivo": "arts. 5º a 8º, 10 e 12"
+    },
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "art. 3º, III, a, e parágrafo único; art. 27, II"
+    }
+  ],
+  "vigencia": {
+    "de": "2018-09-19",
+    "ate": null,
+    "nota": "Início da vigência do Decreto 58.426/2018, assinado em 18/9/2018 e em vigor na publicação (art. 46): Diário Oficial da Cidade de 19/9/2018, segundo a ficha do portal de legislação da Prefeitura. O funcionamento por plataforma eletrônica vem do Decreto 62.959/2023."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: conferidos o Decreto 58.426/2018 (arts. 5º a 12) e o Decreto 62.809/2023 (arts. 3º, III, e 27, II), em textos baixados de novo do portal; corrigido o início da vigência de 2018-09-18 (assinatura) para 2018-09-19 (publicação no Diário Oficial da Cidade)"
+  },
+  "notas": "O conselho é previsto na Lei federal 13.460/2017, que o Decreto 58.426/2018 regulamenta no Município. Arts. 6º a 8º e 10 na redação do Decreto 62.959/2023; arts. 10 e 12 na redação do Decreto 64.057/2025 (marcas do texto compilado do portal; esses decretos não foram lidos em separado). A sigla CONDEUSP aparece na redação de 2023. O Decreto 62.809/2023, art. 27, II, chama-o de 'Conselho de Usuários dos Serviços Públicos do Município de São Paulo'."
+}

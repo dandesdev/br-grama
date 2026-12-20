@@ -1,0 +1,41 @@
+{
+  "id": "rel:sp-governador-nomeia-controlador-geral-do-estado",
+  "tipo": "relacao",
+  "nome": "O Governador de São Paulo nomeia o Controlador Geral do Estado",
+  "relacao": "nomeia",
+  "de": "cargo:arquetipo-estadual-governador",
+  "para": "cargo:sp-controlador-geral-do-estado",
+  "restrita_a": [
+    "ente:sp"
+  ],
+  "condicao": "Livre nomeação e exoneração: cargo em comissão. Vedada a nomeação de quem se enquadre em hipótese de inelegibilidade.",
+  "fontes": [
+    {
+      "ref": "norma:sp-constituicao-1989",
+      "dispositivo": "art. 47, V; art. 111-A",
+      "nota": "o Governador provê os cargos públicos do Estado; vedação a inelegíveis nos cargos de livre provimento"
+    },
+    {
+      "ref": "norma:sp-lc-1419-2024",
+      "dispositivo": "art. 13, § 1º",
+      "nota": "o cargo integra o SQC-I"
+    },
+    {
+      "ref": "norma:sp-lc-180-1978",
+      "dispositivo": "art. 7º, § 1º, item 1",
+      "nota": "o SQC-I reúne os cargos de provimento em comissão"
+    }
+  ],
+  "vigencia": {
+    "de": "2021-10-22",
+    "ate": null
+  },
+  "confianca": "inferido",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: dispositivos citados conferidos em textos baixados de novo da Alesp; nenhum diz com essas palavras que o Governador nomeia o Controlador Geral, e a relação segue inferida, como a nota descreve"
+  },
+  "notas": "Nenhum dispositivo lido diz expressamente que o Governador nomeia o Controlador Geral; a relação decorre da natureza do cargo (em comissão) e da competência do Governador para prover os cargos do Estado. Por isso a confiança é 'inferido'."
+}

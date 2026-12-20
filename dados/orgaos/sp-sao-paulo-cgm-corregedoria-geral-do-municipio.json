@@ -1,0 +1,41 @@
+{
+  "id": "org:sp-sao-paulo-cgm-corregedoria-geral-do-municipio",
+  "tipo": "orgao",
+  "nome": "Corregedoria Geral do Município",
+  "sigla": "CORR",
+  "resumo": "Órgão central do Sistema de Correição da Prefeitura. Analisa denúncias, apura enriquecimento ilícito e faltas graves de agentes públicos e conduz a responsabilização de empresas.",
+  "detalhes": "Acompanha, com a assessoria de inteligência, a evolução patrimonial dos agentes públicos do Executivo, pelo exame das declarações de bens e renda. Apura a responsabilidade pelo descumprimento injustificado de recomendações do controle interno e de decisões do controle externo, inspeciona as unidades do sistema de correição e avalia a regularidade de processos, inclusive licitatórios e disciplinares. Propõe ao Controlador Geral a instauração de apurações e a suspensão preventiva de servidores.",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "municipal",
+  "ente": "ente:sp-sao-paulo",
+  "contido_em": "org:sp-sao-paulo-controladoria-geral-do-municipio",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+          "dispositivo": "art. 3º, II, f"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "arts. 10 e 37"
+    }
+  ],
+  "vigencia": {
+    "de": "2023-10-04",
+    "ate": null,
+    "nota": "Início da vigência do Decreto 62.809/2023, ato de organização em vigor. A Corregedoria Geral do Município já constava da estrutura de 2013 (Lei 15.764/2013, art. 121, IV, então com a sigla CGM). O decreto, assinado em 3/10/2023, entrou em vigor na publicação (art. 57): Diário Oficial da Cidade de 4/10/2023, segundo a ficha do portal de legislação da Prefeitura."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, sigla, posição e dispositivos conferidos no Decreto 62.809/2023, em texto baixado de novo do portal da Prefeitura; corrigido o início da vigência de 2023-10-03 (assinatura) para 2023-10-04 (publicação no Diário Oficial da Cidade, pela ficha do portal)"
+  }
+}

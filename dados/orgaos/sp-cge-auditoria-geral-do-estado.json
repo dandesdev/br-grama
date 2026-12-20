@@ -1,0 +1,55 @@
+{
+  "id": "org:sp-cge-auditoria-geral-do-estado",
+  "tipo": "orgao",
+  "nome": "Auditoria Geral do Estado",
+  "resumo": "Órgão central do controle interno do Executivo paulista: audita e fiscaliza órgãos e entidades, programas de governo e metas do plano plurianual e recomenda melhorias.",
+  "detalhes": "Elabora o plano anual de auditoria interna, propõe normas e metodologias de auditoria ao Controlador Geral e pode requisitar informações, documentos e acesso a sistemas dos órgãos e entidades do Executivo (art. 12, VII, IX e X). A lei chama de Sistema de Controle Interno as atividades de auditoria interna governamental (LC 1.419/2024, art. 8º).",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-controladoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, VII"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 12"
+    },
+    {
+      "ref": "norma:sp-lc-1419-2024",
+      "dispositivo": "art. 7º, II; art. 8º"
+    },
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo IV"
+    }
+  ],
+  "estrutura_continua": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo II; art. 3º",
+      "nota": "O quadro de cargos (Anexo II) lista abaixo desta unidade, nesta ordem: Assistência Técnica e Setor de Apoio Administrativo. Além das duas diretorias. O detalhamento das unidades de nível inferior a 14 cabe a resolução do Controlador Geral do Estado (art. 3º), não lida."
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}

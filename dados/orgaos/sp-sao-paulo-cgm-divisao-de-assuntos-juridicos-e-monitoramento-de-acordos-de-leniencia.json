@@ -1,0 +1,44 @@
+{
+  "id": "org:sp-sao-paulo-cgm-divisao-de-assuntos-juridicos-e-monitoramento-de-acordos-de-leniencia",
+  "tipo": "orgao",
+  "nome": "Divisão de Assuntos Jurídicos e Monitoramento de Acordos de Leniência",
+  "sigla": "DAJ",
+  "resumo": "Analisa as denúncias que chegam à Controladoria, propõe ao Corregedor Geral a abertura de apurações e gere a avaliação, a negociação e o monitoramento de acordos de leniência.",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "municipal",
+  "ente": "ente:sp-sao-paulo",
+  "contido_em": "org:sp-sao-paulo-cgm-corregedoria-geral-do-municipio",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+          "dispositivo": "art. 10, I"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "art. 38"
+    },
+    {
+      "ref": "norma:sp-sao-paulo-decreto-62809-2023",
+      "dispositivo": "art. 55, V"
+    }
+  ],
+  "vigencia": {
+    "de": "2023-10-04",
+    "ate": null,
+    "nota": "Nome dado pelo Decreto 62.809/2023 (art. 55, V): antes, Divisão de Gerenciamento de Informação (DGI). O decreto, assinado em 3/10/2023, entrou em vigor na publicação (art. 57): Diário Oficial da Cidade de 4/10/2023, segundo a ficha do portal de legislação da Prefeitura."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, sigla, posição e dispositivos conferidos no Decreto 62.809/2023, em texto baixado de novo do portal da Prefeitura; corrigido o início da vigência de 2023-10-03 (assinatura) para 2023-10-04 (publicação no Diário Oficial da Cidade, pela ficha do portal)"
+  }
+}

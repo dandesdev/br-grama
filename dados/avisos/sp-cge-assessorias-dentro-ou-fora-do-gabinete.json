@@ -1,0 +1,46 @@
+{
+  "id": "aviso:sp-cge-assessorias-dentro-ou-fora-do-gabinete",
+  "tipo": "aviso",
+  "nome": "Assessoria Técnica e Assessoria Executiva da CGE-SP: dentro ou fora do Gabinete",
+  "resumo": "O decreto lista a Assessoria Técnica e a Assessoria Executiva da CGE-SP fora do Gabinete do Controlador Geral; a página de estrutura do site oficial as põe dentro dele.",
+  "detalhes": "O art. 2º do Anexo I do Decreto 69.183/2024 diz que o Gabinete do Controlador Geral do Estado tem a Chefia de Gabinete, a Controladoria Geral Executiva e a Consultoria Jurídica (inciso I) e lista a Assessoria Técnica e a Assessoria Executiva em incisos próprios (II e III). O mesmo decreto, porém, trata das competências das duas na seção do Gabinete (Capítulo III, Seção I, arts. 6º e 7º), e a página 'Estrutura e Competências' do site da Controladoria as lista como itens 1.4 e 1.5 de '1. Gabinete da Controladoria'. O organograma do site desenha uma caixa 'Assessoria' ao lado do Controlador Geral e outra ao lado do Controlador Executivo, sem caixa de Gabinete. Seguimos o art. 2º: no mapa, as duas ficam diretamente na Controladoria.",
+  "tipo_aviso": "contradicao",
+  "gravidade": "baixa",
+  "afeta": [
+    "org:sp-cge-assessoria-tecnica",
+    "org:sp-cge-assessoria-executiva",
+    "fonte:sp-cge-estrutura-e-competencias"
+  ],
+  "vigencia": {
+    "de": null,
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 2º, I a III; Capítulo III, Seção I, arts. 6º e 7º"
+    },
+    {
+      "ref": "fonte:sp-cge-estrutura-e-competencias",
+      "dispositivo": null,
+      "nota": "'1. Gabinete da Controladoria', itens 1.4 Assessoria Técnica e 1.5 Assessoria Executiva; página baixada em 2026-12-20, sem data de atualização"
+    },
+    {
+      "ref": "fonte:sp-cge-organograma",
+      "dispositivo": null,
+      "nota": "imagem do organograma, baixada em 2026-12-20"
+    }
+  ],
+  "onde_procuramos": [
+    "Decreto 69.183/2024 na Alesp (cópia em pesquisa/brutos/alesp/2026-12-20/)",
+    "Páginas 'Estrutura e Competências' e 'Organograma' do site da Controladoria Geral do Estado (cópias em pesquisa/brutos/cge-sp/2026-12-20/)"
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: a divergência foi conferida no Decreto 69.183/2024 (Anexo I, arts. 2º, 6º e 7º) e nas cópias das duas páginas do site; corrigida a descrição do organograma (uma caixa 'Assessoria' ao lado do Controlador Geral e outra ao lado do Controlador Executivo)"
+  },
+  "notas": "A diferença não muda as competências das duas assessorias, só a posição no organograma. A resolução do Controlador Geral que detalha a estrutura (art. 3º do decreto) não foi lida e pode resolver a dúvida."
+}

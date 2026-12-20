@@ -1,0 +1,41 @@
+{
+  "id": "org:sp-cge-assessoria-policial-civil",
+  "tipo": "orgao",
+  "nome": "Assessoria Policial Civil",
+  "resumo": "Unidade da Polícia Civil junto à Controladoria. Subordina-se à Assistência Policial Administrativa, da Delegacia Geral de Polícia Adjunta, e não ao Controlador.",
+  "detalhes": "Suas atribuições são definidas em resolução conjunta do Controlador Geral do Estado e do Secretário da Segurança Pública (art. 2º, § 1º), não lida.",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-controladoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, V"
+        }
+      ],
+      "nota": "O art. 2º, V, lista a Assessoria na estrutura da Controladoria, mas diz que ela é unidade da Assistência Policial Administrativa, da Delegacia Geral de Polícia Adjunta, da Polícia Civil, à qual se subordina hierárquica, administrativa e funcionalmente."
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 2º, V e § 1º"
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}

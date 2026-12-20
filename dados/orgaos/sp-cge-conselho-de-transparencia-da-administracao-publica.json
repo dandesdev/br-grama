@@ -1,0 +1,44 @@
+{
+  "id": "org:sp-cge-conselho-de-transparencia-da-administracao-publica",
+  "tipo": "orgao",
+  "nome": "Conselho de Transparência da Administração Pública",
+  "resumo": "Conselho consultivo que propõe diretrizes e mecanismos para aumentar a transparência do governo paulista. Tem 9 membros do Executivo e 6 da sociedade civil.",
+  "detalhes": "É presidido pelo Controlador Geral do Estado, segundo a lei (LC 1.419/2024, art. 7º, § 2º); o decreto diz que um dos três representantes da Controladoria é o presidente (art. 39, I, a). Os membros são designados pelo Governador para mandato de dois anos, com uma recondução, sem remuneração (art. 39, §§ 1º a 3º). Os seis da sociedade civil são três de entidades não governamentais e três cidadãos residentes no Estado, com mais de 35 anos.",
+  "tipo_orgao": "colegiado",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-controladoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, XIV"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 2º, XIV e § 3º; arts. 38 e 39"
+    },
+    {
+      "ref": "norma:sp-lc-1419-2024",
+      "dispositivo": "art. 7º, § 2º"
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}

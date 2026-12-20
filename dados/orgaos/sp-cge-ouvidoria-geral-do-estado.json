@@ -1,0 +1,59 @@
+{
+  "id": "org:sp-cge-ouvidoria-geral-do-estado",
+  "tipo": "orgao",
+  "nome": "Ouvidoria Geral do Estado",
+  "resumo": "Órgão central do sistema de ouvidoria do Executivo paulista e da transparência passiva: defende o usuário do serviço público e decide recursos de acesso à informação.",
+  "detalhes": "Mantém a Plataforma Integrada de Ouvidoria e Acesso à Informação, recebe as manifestações dirigidas à Controladoria e as denúncias de retaliação no Executivo e recepciona os pedidos de compromisso de proteção antirretaliação (art. 22, V, IX, XI e XII). O Ouvidor Geral do Estado preside a Comissão Estadual de Acesso à Informação (art. 2º, § 4º).",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-controladoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, X"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 22"
+    },
+    {
+      "ref": "norma:sp-lc-1419-2024",
+      "dispositivo": "art. 4º; art. 7º, V; art. 9º"
+    },
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 2º, § 4º"
+    },
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo IV"
+    }
+  ],
+  "estrutura_continua": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo II; art. 3º",
+      "nota": "O quadro de cargos (Anexo II) lista abaixo desta unidade, nesta ordem: Assistência Técnica e Setor de Apoio Administrativo. Além das duas diretorias. O detalhamento das unidades de nível inferior a 14 cabe a resolução do Controlador Geral do Estado (art. 3º), não lida."
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}

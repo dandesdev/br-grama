@@ -1,0 +1,40 @@
+{
+  "id": "org:sp-cge-conselho-de-usuario-de-servico-publico",
+  "tipo": "orgao",
+  "nome": "Conselho de Usuário de Serviço Público da Controladoria Geral do Estado",
+  "resumo": "Conselho de usuários dos serviços prestados pela Controladoria, regido pelo decreto do Sistema de Ouvidoria do Executivo (Decreto 68.156/2023).",
+  "tipo_orgao": "colegiado",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-controladoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, XVII"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 2º, XVII; art. 43"
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  },
+  "notas": "O art. 2º, XVII, escreve 'Conselho de Usuário de Serviço Público'; o art. 43, 'Conselho do Usuário do Serviço Público'. O Decreto 68.156, de 9/12/2023 (Capítulo IV), não foi lido."
+}

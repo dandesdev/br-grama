@@ -1,0 +1,55 @@
+{
+  "id": "org:sp-cge-corregedoria-geral-do-estado",
+  "tipo": "orgao",
+  "nome": "Corregedoria Geral do Estado",
+  "resumo": "Órgão central do sistema de corregedoria do Executivo paulista: apura a conduta de agentes públicos, responsabiliza empresas pela Lei Anticorrupção e negocia acordos de leniência.",
+  "detalhes": "O sistema de corregedoria leva o nome de Sistema de Ética e Responsabilização Paulista (art. 18, I). A Corregedoria verifica a regularidade de procedimentos disciplinares de outros órgãos, pode instaurá-los quando a autoridade competente se omite, propõe ao Controlador Geral a celebração de acordos de leniência e firma compromissos antirretaliação com denunciantes (art. 18, V, VI, XIII e XX).",
+  "tipo_orgao": "orgao-interno",
+  "poder": "executivo",
+  "esfera": "estadual",
+  "ente": "ente:sp",
+  "contido_em": "org:sp-controladoria-geral-do-estado",
+  "campos": {
+    "contido_em": {
+      "fontes": [
+        {
+          "ref": "norma:sp-decreto-69183-2024",
+          "dispositivo": "Anexo I, art. 2º, IX"
+        }
+      ]
+    }
+  },
+  "fontes": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo I, art. 18"
+    },
+    {
+      "ref": "norma:sp-lc-1419-2024",
+      "dispositivo": "art. 7º, IV; art. 10"
+    },
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo IV"
+    }
+  ],
+  "estrutura_continua": [
+    {
+      "ref": "norma:sp-decreto-69183-2024",
+      "dispositivo": "Anexo II; art. 3º",
+      "nota": "O quadro de cargos (Anexo II) lista abaixo desta unidade, nesta ordem: Assistência Técnica e Setor de Apoio Administrativo. Além das três diretorias. O detalhamento das unidades de nível inferior a 14 cabe a resolução do Controlador Geral do Estado (art. 3º), não lida."
+    }
+  ],
+  "vigencia": {
+    "de": "2025-01-02",
+    "ate": null,
+    "nota": "Data de entrada em vigor do Decreto 69.183/2024 (primeiro dia útil do mês seguinte à publicação, de 19/12/2024; conta nossa). Não pesquisamos se a unidade já existia, com este ou outro nome, no decreto anterior (Decreto 66.850/2022)."
+  },
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-20",
+    "tarefa": "verificacao-e1-controladorias-sp",
+    "notas": "coletado em e1-controladorias-sp; verificador diferente do coletor: nome, posição e dispositivos conferidos no Anexo I do Decreto 69.183/2024 (art. 2º e artigos de competência) e no Anexo II, em texto baixado de novo da Alesp, igual à cópia do coletor"
+  }
+}
