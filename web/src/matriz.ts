@@ -12,6 +12,22 @@ const COLUNAS = [
 
 interface Competencia { tipo: string; natureza: string; nota?: string }
 
+/**
+ * Como a cor de cada competência se preenche (D77), pelo que a definição do tipo diz (vocabulário
+ * tipo_competencia): cheia quando só aquele ente a exerce; clara quando é dividida com outros entes;
+ * só o contorno quando a Constituição dá a matéria ao ente sem dizer se é só dele ("própria").
+ */
+const PARTILHA: Record<string, "so" | "dividida"> = {
+  exclusiva: "so",
+  privativa: "so",
+  residual: "so",
+  "interesse-local": "so",
+  comum: "dividida",
+  concorrente: "dividida",
+  suplementar: "dividida",
+  compartilhada: "dividida",
+};
+
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -79,26 +95,36 @@ export class Matriz {
     // Monta uma vez: voltar à aba mantém os filtros na tela e no estado (antes o campo voltava vazio
     // com o filtro ainda aplicado).
     if (this.el.querySelector(".matriz")) return;
-    this.el.innerHTML = `
-      <div class="matriz-topo">
+    this.el.innerHTML = `<div class="pagina">
+      <header class="cabecalho matriz-topo">
+        <p class="olho">${t("Competências")}</p>
         <h2>${t("Quem cuida de quê")}</h2>
         <p class="intro"></p>
-        <div class="matriz-filtros">
-          <select name="vista" aria-label="${t("O que mostrar")}">
-            ${Object.entries(VISTAS).map(([v, { rotulo }]) => `<option value="${v}"${v === this.vista ? " selected" : ""}>${rotulo}</option>`).join("")}
-          </select>
-          <input type="search" name="busca-materia" aria-label="${t("Filtrar")}" />
-          <select name="natureza" aria-label="${t("Natureza da competência")}">
-            <option value="">${t("Legislar e executar")}</option>
-            <option value="legislativa">${t("Só legislar")}</option>
-            <option value="material">${t("Só executar")}</option>
-          </select>
-        </div>
+      </header>
+      <div class="matriz-resumo"></div>
+      <div class="filtros matriz-filtros">
+        <select name="vista" aria-label="${t("O que mostrar")}">
+          ${Object.entries(VISTAS).map(([v, { rotulo }]) => `<option value="${v}"${v === this.vista ? " selected" : ""}>${rotulo}</option>`).join("")}
+        </select>
+        <input type="search" name="busca-materia" aria-label="${t("Filtrar")}" />
+        <select name="natureza" aria-label="${t("Natureza da competência")}">
+          <option value="">${t("Legislar e executar")}</option>
+          <option value="legislativa">${t("Só legislar")}</option>
+          <option value="material">${t("Só executar")}</option>
+        </select>
       </div>
+      <ul class="legenda-matriz" aria-label="${t("Legenda")}">
+        <li><span class="competencia legislativa so">${t("legislar")}</span></li>
+        <li><span class="competencia material so">${t("executar")}</span></li>
+        <li class="sep"><span class="competencia amostra so"></span>${t("só deste ente")}</li>
+        <li><span class="competencia amostra dividida"></span>${t("dividida com outros entes")}</li>
+        <li><span class="competencia amostra"></span>${t("dada ao ente, sem dizer se é só dele")}</li>
+      </ul>
       <table class="matriz">
         <thead><tr><th scope="col" class="coluna-objeto"></th>${COLUNAS.map((c) => `<th scope="col">${c.nome}</th>`).join("")}</tr></thead>
         <tbody></tbody>
-      </table>`;
+      </table>
+    </div>`;
     this.desenharLinhas();
   }
 
@@ -127,6 +153,18 @@ export class Matriz {
       })
       .sort((a, b) => a.chave[0] - b.chave[0] || a.chave[1] - b.chave[1] || a.m.nome.localeCompare(b.m.nome, LOCALE));
 
+    // Resumo no alto: em quantas das linhas à vista cada ente legisla e executa.
+    const resumo = this.el.querySelector(".matriz-resumo");
+    if (resumo)
+      resumo.innerHTML = COLUNAS.map(({ ente, nome }) => {
+        const conta = (natureza: string) => linhas.filter(({ rels }) => rels.some((r) => r.de === ente && (r.competencia as Competencia).natureza === natureza)).length;
+        const [leg, exe] = [this.filtroNatureza === "material" ? 0 : conta("legislativa"), this.filtroNatureza === "legislativa" ? 0 : conta("material")];
+        const total = linhas.filter(({ rels }) => rels.some((r) => r.de === ente && (!this.filtroNatureza || (r.competencia as Competencia).natureza === this.filtroNatureza))).length;
+        const barra = (n: number, classe: string, rotulo: string) =>
+          `<div class="medida"><span class="medida-rotulo">${rotulo}</span><span class="medida-trilho"><span class="medida-barra ${classe}" style="width:${linhas.length ? (100 * n) / linhas.length : 0}%"></span></span><span class="medida-n">${n}</span></div>`;
+        return `<div class="cifra-ente"><p class="cifra-nome">${nome}</p><p class="cifra-n"><strong>${total}</strong> ${t("de {n}", { n: linhas.length })}</p>${barra(leg, "legislativa", t("legislar"))}${barra(exe, "material", t("executar"))}</div>`;
+      }).join("");
+
     corpo.innerHTML = linhas
       .map(({ m, rels }) => {
         const celulas = COLUNAS.map(({ ente, nome }) => {
@@ -135,7 +173,7 @@ export class Matriz {
             .map((r) => {
               const c = r.competencia as Competencia;
               const dispositivo = (r.fontes ?? []).map((f) => f.dispositivo).filter(Boolean).join("; ");
-              return `<span class="competencia ${esc(c.natureza)}" title="${esc(this.dados.definicao("tipo_competencia", c.tipo))} ${esc(dispositivo)}">${esc(this.dados.nomeDe("tipo_competencia", c.tipo))} · ${esc(this.dados.nomeDe("natureza_competencia", c.natureza).toLowerCase())}</span>`;
+              return `<span class="competencia ${esc(c.natureza)} ${PARTILHA[c.tipo] ?? ""}" title="${esc(this.dados.definicao("tipo_competencia", c.tipo))} ${esc(dispositivo)}">${esc(this.dados.nomeDe("tipo_competencia", c.tipo))} · ${esc(this.dados.nomeDe("natureza_competencia", c.natureza).toLowerCase())}</span>`;
             })
             .join("")}</td>`;
         }).join("");

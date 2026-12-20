@@ -3,6 +3,7 @@
 // ligados por fios; no celular, a mesma lista fica recuada (o CSS troca a disposição). Listas
 // grandes não aparecem inteiras: os irmãos se juntam por tipo ("Autarquia · 29") e, dentro de um
 // tipo, vêm os primeiros e um "Ver mais". Os dados vêm de mapa.json, não do grafo inteiro.
+import { classeDoPoder } from "./cores.ts";
 import { Dados, numero, type ArquivoMapa, type Entidade, type Etapa, type NoMapa } from "./dados.ts";
 import { t } from "./i18n.ts";
 
@@ -33,8 +34,7 @@ const MINIMO_DO_GRUPO = 3;
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** Classe de cor de um Poder: só os três Poderes têm cor própria (D23). */
-export const classeDoPoder = (poder: string | undefined) => (poder === "executivo" || poder === "legislativo" || poder === "judiciario" ? `p-${poder}` : "p-neutro");
+export { classeDoPoder };
 
 /** Forma da marca de um nó: órgão, cargo, tribunal ou objeto (D23: forma = tipo). */
 export const formaDoNo = (no: NoMapa) => (no.t === "cargo" ? "m-cargo" : no.t === "objeto" ? "m-objeto" : no.f === "judiciario-tribunal" || no.f === "tribunal-de-contas" ? "m-tribunal" : "m-orgao");
@@ -305,7 +305,8 @@ export class Mapa {
     const no = this.arq.nos[id] as NoMapa | undefined;
     const entidade = this.entidadeDe(id);
     const grupo = this.grupos.get(id);
-    const classes = ["no", classeDoPoder(this.poderDe(id))];
+    const cor = classeDoPoder(this.poderDe(id));
+    const classes = ["no", cor];
     if (id === TOPO) classes.push("no-topo");
     else if (id.startsWith("regiao:")) classes.push("no-regiao");
     else if (grupo) classes.push("no-grupo");
@@ -346,13 +347,14 @@ export class Mapa {
       : id === TOPO
         ? `<div class="${classes.join(" ")}"><span class="no-nome">${texto}</span></div>`
         : `<div class="${classes.join(" ")}"><button type="button" class="no-nome" data-abrir="${esc(id)}" aria-expanded="${aberto}">${marca}${texto}<span class="n">${numero(n)}</span><span class="sinal" aria-hidden="true"></span></button></div>`;
-    if (!aberto) return `<li class="ramo" data-no="${esc(id)}">${caixa}</li>`;
+    // A cor vai também no ramo: os fios que chegam à caixa são desenhados nele.
+    if (!aberto) return `<li class="ramo ${cor}" data-no="${esc(id)}">${caixa}</li>`;
 
     // "Ver mais" só corta listas de irmãos soltos; uma lista já agrupada por tipo aparece inteira, para nenhum tipo ficar escondido.
     const inteiro = this.completos.has(id) || lista.length <= LIMITE + 1 || lista.some((x) => this.grupos.has(x));
     const visiveis = inteiro ? lista : lista.slice(0, LIMITE);
     const mais = inteiro ? "" : `<li class="ramo"><button type="button" class="no-mais" data-mais="${esc(id)}">${t("Ver mais {n}", { n: lista.length - LIMITE })}</button></li>`;
-    return `<li class="ramo aberto" data-no="${esc(id)}">${caixa}<ul class="filhos">${visiveis.map((f) => this.ramo(f)).join("")}${mais}</ul></li>`;
+    return `<li class="ramo aberto ${cor}" data-no="${esc(id)}">${caixa}<ul class="filhos">${visiveis.map((f) => this.ramo(f)).join("")}${mais}</ul></li>`;
   }
 
   /** O ramo que acabou de abrir: os filhos dele entram com uma transição. */

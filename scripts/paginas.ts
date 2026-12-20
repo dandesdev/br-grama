@@ -101,6 +101,9 @@ for (const r of registros) {
   const n = new Map<string, number>();
   for (const et of etapas) for (const p of new Set(et.atores.map(poderDoAtor).filter((x): x is string => !!x))) n.set(p, (n.get(p) ?? 0) + 1);
   r.poderes = [...n.keys()].sort((a, b) => n.get(b)! - n.get(a)! || PODERES.indexOf(a) - PODERES.indexOf(b));
+  // Quantas etapas o processo tem e em quantas cada Poder age (na ordem de `poderes`): a faixa de cada cartão da lista (D77).
+  r.etapas_n = etapas.length;
+  r.poderes_n = (r.poderes as string[]).map((p) => n.get(p)!);
 }
 const nucleo: Nucleo = { build, ...geral, registros };
 const porId = new Map(registros.map((r) => [r.id, r as Record<string, unknown>]));
@@ -344,6 +347,9 @@ for (const a of dadosCompletos.todas("aviso"))
     const no = dadosCompletos.noDe(alvo);
     if (no) avisosMapa.add(no);
   }
+// Quantos nós o organograma tem em cada parte: o Início mostra sem baixar o mapa (D77).
+nucleo.partes = {};
+for (const no of Object.values(nosMapa)) nucleo.partes[no.r] = (nucleo.partes[no.r] ?? 0) + 1;
 const textoMapa = JSON.stringify({ nos: nosMapa, rel: relMapa, avisos: [...avisosMapa] } satisfies ArquivoMapa);
 writeFileSync(join(DIR_BUILD, idioma, "mapa.json"), textoMapa);
 const gzMapa = gzipSync(textoMapa).length;

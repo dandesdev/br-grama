@@ -27,7 +27,7 @@
   </head>
   <body data-painel="nao">
     <header class="barra">
-      <a class="marca" href="#/"><strong>br-grama</strong></a>
+      <a class="marca" href="#/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="3" class="d-legislativo"/><rect x="14" y="1" width="11" height="11" rx="3" class="d-executivo"/><rect x="1" y="14" width="11" height="11" rx="3" class="d-judiciario"/><rect x="14" y="14" width="11" height="11" rx="3" class="d-funcoes"/></svg><strong>br-grama</strong></a>
       <nav class="abas" role="tablist" aria-label="Seções" data-t-attr="aria-label">
         <button role="tab" data-aba="inicio" aria-selected="true" data-t>Início</button>
         <button role="tab" data-aba="mapa" aria-selected="false" data-t>Organograma</button>
@@ -67,9 +67,12 @@
           <div id="mapa" class="so-estrutura" tabindex="-1"></div>
           <div id="relacoes" class="so-relacoes"></div>
           <ul class="legenda so-estrutura" aria-label="Legenda" data-t-attr="aria-label">
-            <li><span class="forma m-orgao p-executivo" aria-hidden="true"></span><span data-t>Executivo</span></li>
+            <li><span class="forma m-orgao p-povo" aria-hidden="true"></span><span data-t>Povo</span></li>
             <li><span class="forma m-orgao p-legislativo" aria-hidden="true"></span><span data-t>Legislativo</span></li>
+            <li><span class="forma m-orgao p-executivo" aria-hidden="true"></span><span data-t>Executivo</span></li>
             <li><span class="forma m-orgao p-judiciario" aria-hidden="true"></span><span data-t>Judiciário</span></li>
+            <li><span class="forma m-orgao p-funcoes" aria-hidden="true"></span><span data-t>Funções essenciais à Justiça</span></li>
+            <li><span class="forma m-orgao p-entes" aria-hidden="true"></span><span data-t>Entes federativos</span></li>
             <li><span class="forma m-orgao p-neutro" aria-hidden="true"></span><span data-t>Outros</span></li>
             <li class="sep"><span class="forma m-orgao p-neutro" aria-hidden="true"></span><span data-t>Órgão</span></li>
             <li><span class="forma m-cargo p-neutro" aria-hidden="true"></span><span data-t>Cargo</span></li>
@@ -85,7 +88,7 @@
               <h2 id="processo-titulo"></h2>
               <a id="ver-lista" class="link so-celular" href="#/processos" data-t>Ver como lista</a>
             </div>
-            <div id="fluxo" aria-label="Fluxo do processo em raias" data-t-attr="aria-label"></div>
+            <div id="fluxo" tabindex="-1" aria-label="Fluxo do processo em raias" data-t-attr="aria-label"></div>
           </div>
         </section>
         <div id="matriz" class="aba" aria-label="Matriz de competências" data-t-attr="aria-label" hidden></div>

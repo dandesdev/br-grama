@@ -371,6 +371,8 @@ export interface Geral {
   cobertura?: Cobertura;
   contagens: Record<string, number>;
   exercicio: number | null;
+  /** Quantos órgãos, cargos e objetos o organograma tem em cada parte (região), para o Início (D77). */
+  partes?: Record<string, number>;
 }
 
 export interface Cobertura { cf: string | null; adct: string | null; leis: number; artigos_leis: number | null; leis_pct: string | null; verificadas?: number; total_entidades?: number }
@@ -392,6 +394,7 @@ export class Dados {
   readonly exercicio: number | null;
   readonly cobertura?: Cobertura;
   readonly contagens: Record<string, number>;
+  readonly partes: Record<string, number>;
   private vocabularios: Grafo["vocabularios"];
   /** O grafo inteiro, quando já carregado (o mapa e as abas de vistas precisam dele). */
   grafo: Grafo | null = null;
@@ -407,6 +410,7 @@ export class Dados {
     this.exercicio = geral.exercicio;
     this.cobertura = geral.cobertura;
     this.contagens = geral.contagens;
+    this.partes = geral.partes ?? {};
     this.vocabularios = geral.vocabularios;
     if (fonte instanceof FonteCompleta) this.usarGrafo(fonte);
   }

@@ -1,23 +1,18 @@
-// Vista de processo em raias (D33): uma faixa por ator, etapas da esquerda para a direita.
+// Vista de processo em raias (D33, D78): uma faixa por ator, etapas da esquerda para a direita.
 // Raia: atores do Legislativo ficam na raia da sua Casa (ou do parlamento, nas sessões
 // conjuntas); os demais, na raia do seu Poder. Etapas com atores de raias diferentes vão para
 // a raia "Vários atores", no topo.
-import cytoscape, { type Core, type ElementDefinition, type StylesheetJson } from "cytoscape";
+// É HTML com fios em SVG, sem biblioteca de grafos: as etapas são botões, o texto tem o tamanho do
+// resto do site e a área rola como qualquer outra. Os fios correm pelos vãos entre as colunas e
+// pelas margens das raias, e por isso nunca passam por cima de uma etapa.
+import { classeDoPoder } from "./cores.ts";
 import { Dados, type ArquivoMapa, type Entidade, type Etapa, type Regime } from "./dados.ts";
 import { t } from "./i18n.ts";
 
-const LARGURA_ETAPA = 190;
-const ALTURA_ETAPA = 92;
-const PASSO_X = LARGURA_ETAPA + 70;
-const ESPACO_Y = 18;
-const MARGEM_RAIA = 22;
-const LARGURA_ROTULO = 170;
+const esc = (s: unknown) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 interface Raia { chave: string; nome: string; poder: string }
-
-const cor = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const corDoPoder = (poder: string) =>
-  ["executivo", "legislativo", "judiciario"].includes(poder) ? cor(`--${poder}`) : cor("--neutro");
 
 function raiaDe(dados: Dados, arq: ArquivoMapa, atorId: string): Raia {
   // Atores que são nós do mapa: a cadeia vem de mapa.json (D73), sem precisar do grafo inteiro.
@@ -46,128 +41,89 @@ function raiaDe(dados: Dados, arq: ArquivoMapa, atorId: string): Raia {
   return { chave: `poder:${poder}`, nome: poder === "povo" ? t("Povo") : `${dados.nomeDe("poder", poder)}`, poder };
 }
 
-function estilo(): StylesheetJson {
-  const tinta = cor("--tinta");
-  const tinta2 = cor("--tinta-2");
-  const tinta3 = cor("--tinta-3");
-  const superficie = cor("--superficie");
-  const plano = cor("--plano");
-  const destaque = cor("--destaque");
-  const fonte = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-  return [
-    {
-      selector: "node.raia",
-      style: {
-        shape: "rectangle",
-        width: "data(w)",
-        height: "data(h)",
-        "background-color": plano,
-        "border-width": 1,
-        "border-color": cor("--linha"),
-        events: "no",
-        // As faixas ficam atrás das setas: por padrão o Cytoscape desenha nós sobre arestas.
-        "z-index-compare": "manual",
-        "z-index": 0,
-      },
-    },
-    {
-      selector: "node.raia-rotulo",
-      style: {
-        label: "data(rotulo)",
-        width: 1,
-        height: 1,
-        "background-opacity": 0,
-        "border-width": 0,
-        "font-family": fonte,
-        "font-size": 13,
-        "font-weight": 600,
-        color: tinta2,
-        "text-wrap": "wrap",
-        "text-max-width": `${LARGURA_ROTULO - 24}px`,
-        events: "no",
-      },
-    },
-    {
-      selector: "node.etapa",
-      style: {
-        label: "data(rotulo)",
-        shape: "round-rectangle",
-        width: LARGURA_ETAPA,
-        height: ALTURA_ETAPA,
-        "background-color": superficie,
-        "border-width": 2,
-        "border-color": "data(cor)",
-        "font-family": fonte,
-        "font-size": 11.5,
-        color: tinta,
-        "text-wrap": "wrap",
-        "text-max-width": `${LARGURA_ETAPA - 18}px`,
-        "text-valign": "center",
-        "min-zoomed-font-size": 6,
-        "z-index-compare": "manual",
-        "z-index": 20,
-      },
-    },
-    { selector: "node.etapa.fim", style: { "corner-radius": "999", "background-color": tinta3, "background-opacity": 0.15 } },
-    { selector: "node.etapa:selected", style: { "border-width": 5, "border-color": destaque } },
-    { selector: "node.etapa.regime", style: { "border-width": 4, "border-style": "double" } },
-    {
-      selector: "edge",
-      style: {
-        width: 1.5,
-        "curve-style": "taxi",
-        "taxi-direction": "horizontal",
-        "taxi-turn": "50%",
-        "line-color": tinta3,
-        "target-arrow-color": tinta3,
-        "target-arrow-shape": "triangle",
-        "arrow-scale": 0.9,
-        "font-family": fonte,
-        "font-size": 11,
-        color: tinta,
-        "text-background-color": superficie,
-        "text-background-opacity": 1,
-        "text-background-padding": "2px",
-        "text-wrap": "wrap",
-        "text-max-width": "160px",
-        "z-index-compare": "manual",
-        "z-index": 10,
-      },
-    },
-    // Voltas (para uma etapa anterior, como Senado → Câmara) em curva, para não cruzar as colunas.
-    { selector: "edge.volta", style: { "curve-style": "unbundled-bezier", "control-point-distances": [-90], "line-style": "dashed" } },
-    { selector: "edge.saindo", style: { width: 3, "line-color": destaque, "target-arrow-color": destaque, label: "data(quando)", "z-index": 10 } },
-    { selector: ".apagado", style: { opacity: 0.25 } },
-  ];
+interface Eventos {
+  /** O leitor escolheu uma etapa. */
+  etapa: (etapaId: string) => void;
+  /** Toque fora das etapas: tira a seleção. */
+  fundo: () => void;
+}
+
+interface Ligacao { de: string; para: string; volta: boolean; quando: string }
+
+/** Caminho em ângulos retos, com os cantos arredondados. */
+function caminho(pontos: [number, number][], raio = 8): string {
+  const p = pontos.filter((q, i) => i === 0 || q[0] !== pontos[i - 1][0] || q[1] !== pontos[i - 1][1]);
+  const f = (n: number) => n.toFixed(1);
+  let d = `M${f(p[0][0])},${f(p[0][1])}`;
+  for (let i = 1; i < p.length - 1; i++) {
+    const [x0, y0] = p[i - 1];
+    const [x1, y1] = p[i];
+    const [x2, y2] = p[i + 1];
+    const d1 = Math.hypot(x1 - x0, y1 - y0);
+    const d2 = Math.hypot(x2 - x1, y2 - y1);
+    const r = Math.min(raio, d1 / 2, d2 / 2);
+    if (r < 0.5) {
+      d += ` L${f(x1)},${f(y1)}`;
+      continue;
+    }
+    d += ` L${f(x1 - ((x1 - x0) / d1) * r)},${f(y1 - ((y1 - y0) / d1) * r)} Q${f(x1)},${f(y1)} ${f(x1 + ((x2 - x1) / d2) * r)},${f(y1 + ((y2 - y1) / d2) * r)}`;
+  }
+  const u = p[p.length - 1];
+  return `${d} L${f(u[0])},${f(u[1])}`;
 }
 
 export class Fluxo {
-  readonly cy: Core;
   private processo: Entidade | null = null;
+  private foco: string | null = null;
+  private regime: Regime | null = null;
+  private ligacoes: Ligacao[] = [];
+  private coluna = new Map<string, number>();
+  private raiaDaEtapa = new Map<string, string>();
+  private quadro = 0;
+  /** O arrasto com o mouse rola a área; o clique que o termina não conta como toque no fundo. */
+  private arrastou = false;
 
-  constructor(container: HTMLElement, private dados: Dados, private arq: ArquivoMapa, aoTocarEtapa: (etapaId: string) => void) {
-    this.cy = cytoscape({ container, style: estilo(), minZoom: 0.15, maxZoom: 2.5, autoungrabify: true, boxSelectionEnabled: false });
-    this.cy.on("tap", "node.etapa", (ev) => aoTocarEtapa(ev.target.data("etapa")));
+  constructor(private el: HTMLElement, private dados: Dados, private arq: ArquivoMapa, private eventos: Eventos) {
+    el.dataset.rola = "";
+    el.addEventListener("click", (ev) => {
+      const botao = (ev.target as HTMLElement).closest<HTMLElement>("[data-etapa]");
+      if (botao) this.eventos.etapa(botao.dataset.etapa!);
+      else if (!this.arrastou) this.eventos.fundo();
+      this.arrastou = false;
+    });
+    this.arrastar();
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => this.pedirFios()).observe(el);
   }
 
-  reaplicarEstilo() {
-    this.cy.style(estilo());
-    if (this.processo) this.mostrar(this.processo);
+  /** Com o mouse, segurar e arrastar o fundo rola as raias (o toque e a roda já rolam sozinhos). */
+  private arrastar() {
+    let inicio: { x: number; y: number; esq: number; topo: number } | null = null;
+    this.el.addEventListener("pointerdown", (ev) => {
+      if (ev.pointerType !== "mouse" || ev.button !== 0 || (ev.target as HTMLElement).closest("button")) return;
+      inicio = { x: ev.clientX, y: ev.clientY, esq: this.el.scrollLeft, topo: this.el.scrollTop };
+      this.arrastou = false;
+    });
+    this.el.addEventListener("pointermove", (ev) => {
+      if (!inicio) return;
+      const [dx, dy] = [ev.clientX - inicio.x, ev.clientY - inicio.y];
+      if (!this.arrastou && Math.hypot(dx, dy) < 5) return;
+      this.arrastou = true;
+      this.el.classList.add("arrastando");
+      this.el.scrollTo(inicio.esq - dx, inicio.topo - dy);
+    });
+    const soltar = () => {
+      inicio = null;
+      this.el.classList.remove("arrastando");
+    };
+    this.el.addEventListener("pointerup", soltar);
+    this.el.addEventListener("pointerleave", soltar);
   }
 
   mostrar(processo: Entidade) {
     this.processo = processo;
+    this.foco = null;
     const etapas = processo.etapas as Etapa[];
     const indice = new Map(etapas.map((e, i) => [e.id, i]));
-
-    // Coluna: maior caminho desde o início, considerando só ligações para etapas posteriores.
-    const coluna = etapas.map(() => 0);
-    etapas.forEach((e, i) => {
-      for (const s of e.seguintes) {
-        const j = indice.get(s.para)!;
-        if (j > i) coluna[j] = Math.max(coluna[j], coluna[i] + 1);
-      }
-    });
 
     // Raias, na ordem em que aparecem; "Vários atores" sempre no topo.
     const VARIOS: Raia = { chave: "varios", nome: t("Vários atores"), poder: "" };
@@ -180,105 +136,183 @@ export class Fluxo {
     });
     raias.sort((a, b) => (a === VARIOS ? -1 : b === VARIOS ? 1 : 0));
 
-    // Empilha etapas que caem na mesma raia e coluna.
-    const pilha = new Map<string, number>();
-    const posicao = etapas.map((_, i) => {
-      const chave = `${raiaDaEtapa[i].chave}|${coluna[i]}`;
-      const n = pilha.get(chave) ?? 0;
-      pilha.set(chave, n + 1);
-      return n;
-    });
-    const altura = new Map(raias.map((r) => [r.chave, 1]));
-    for (const [chave, n] of pilha) {
-      const raia = chave.split("|")[0];
-      altura.set(raia, Math.max(altura.get(raia)!, n));
-    }
-
-    const larguraTotal = LARGURA_ROTULO + (Math.max(...coluna) + 1) * PASSO_X;
-    const topo = new Map<string, number>();
-    let y = 0;
-    const els: ElementDefinition[] = [];
-    for (const r of raias) {
-      const h = altura.get(r.chave)! * (ALTURA_ETAPA + ESPACO_Y) - ESPACO_Y + 2 * MARGEM_RAIA;
-      topo.set(r.chave, y);
-      els.push({ data: { id: `raia:${r.chave}`, w: larguraTotal, h }, position: { x: larguraTotal / 2 - LARGURA_ROTULO, y: y + h / 2 }, classes: "raia" });
-      els.push({ data: { id: `rotulo:${r.chave}`, rotulo: r.nome }, position: { x: -LARGURA_ROTULO / 2, y: y + h / 2 }, classes: "raia-rotulo" });
-      y += h;
-    }
-
+    // Coluna: maior caminho desde o início, considerando só ligações para etapas posteriores. Duas etapas
+    // da mesma raia não dividem a coluna: a de número maior vai para a próxima livre, e as que vêm depois
+    // dela andam junto. Assim cada raia tem uma linha só e a altura dela é a de uma caixa.
+    const coluna = etapas.map(() => 0);
+    const ocupadas = new Set<string>();
     etapas.forEach((e, i) => {
-      const r = raiaDaEtapa[i];
-      const cores = e.atores.map((a) => raiaDe(this.dados, this.arq, a).poder);
-      const marca = e.tipo_etapa === "decisao" ? "◆ " : e.tipo_etapa === "decurso-de-prazo" ? "⏳ " : "";
-      els.push({
-        data: {
-          id: `etapa:${e.id}`,
-          etapa: e.id,
-          rotulo: `${i + 1}. ${marca}${e.acao}`,
-          rotuloBase: `${i + 1}. ${marca}${e.acao}`,
-          cor: corDoPoder(cores.length && cores.every((c) => c === cores[0]) ? cores[0] : ""),
-        },
-        position: {
-          x: coluna[i] * PASSO_X + LARGURA_ETAPA / 2,
-          y: topo.get(r.chave)! + MARGEM_RAIA + posicao[i] * (ALTURA_ETAPA + ESPACO_Y) + ALTURA_ETAPA / 2,
-        },
-        classes: `etapa ${e.tipo_etapa === "fim" ? "fim" : ""}`,
-      });
-    });
-
-    etapas.forEach((e, i) => {
+      while (ocupadas.has(`${raiaDaEtapa[i].chave}|${coluna[i]}`)) coluna[i]++;
+      ocupadas.add(`${raiaDaEtapa[i].chave}|${coluna[i]}`);
       for (const s of e.seguintes) {
         const j = indice.get(s.para)!;
-        const quando = s.quando ? (s.quando.length > 70 ? `${s.quando.slice(0, 68)}…` : s.quando) : "";
-        els.push({
-          data: { id: `liga:${e.id}:${s.para}`, source: `etapa:${e.id}`, target: `etapa:${s.para}`, quando },
-          classes: coluna[j] <= coluna[i] ? "volta" : "",
-        });
+        if (j > i) coluna[j] = Math.max(coluna[j], coluna[i] + 1);
       }
     });
 
-    this.cy.elements().remove();
-    this.cy.add(els);
-    this.enquadrar();
+    this.coluna = new Map(etapas.map((e, i) => [e.id, coluna[i]]));
+    this.raiaDaEtapa = new Map(etapas.map((e, i) => [e.id, raiaDaEtapa[i].chave]));
+    this.ligacoes = etapas.flatMap((e, i) => e.seguintes.map((s) => ({ de: e.id, para: s.para, volta: coluna[indice.get(s.para)!] <= coluna[i], quando: s.quando ?? "" })));
+
+    const nomeCurto = (id: string) => {
+      const a = this.dados.get(id);
+      return a?.sigla ?? a?.nome ?? id;
+    };
+    const cartao = (e: Etapa, i: number) => {
+      const poderes = e.atores.map((a) => raiaDe(this.dados, this.arq, a).poder);
+      const cor = classeDoPoder(poderes.length && poderes.every((c) => c === poderes[0]) ? poderes[0] : "");
+      const tipo = e.tipo_etapa && e.tipo_etapa !== "acao" ? e.tipo_etapa : "";
+      const marca = tipo === "fim" ? t("Fim") : tipo ? this.dados.nomeDe("tipo_etapa", tipo) : "";
+      const atores = e.atores.length > 2 ? `${e.atores.slice(0, 2).map(nomeCurto).join(", ")} +${e.atores.length - 2}` : e.atores.map(nomeCurto).join(", ");
+      return `<button type="button" class="etapa ${cor}${tipo ? ` etapa-${esc(tipo)}` : ""}" data-etapa="${esc(e.id)}" aria-pressed="false">
+        <span class="etapa-n">${i + 1}</span>
+        <span class="etapa-txt">
+          <span class="etapa-quando" hidden></span>
+          ${marca ? `<span class="etapa-tipo">${esc(marca)}</span>` : ""}
+          <span class="etapa-acao-txt">${esc(e.acao)}</span>
+          ${atores ? `<span class="etapa-atores">${esc(atores)}</span>` : ""}
+          <span class="etapa-regime" hidden></span>
+        </span>
+      </button>`;
+    };
+    const colunas = Math.max(...coluna) + 1;
+    const linhas = raias
+      .map((r) => {
+        const celulas: string[] = [];
+        for (let c = 0; c < colunas; c++) {
+          const daqui = etapas.map((e, i) => [e, i] as const).filter(([, i]) => raiaDaEtapa[i].chave === r.chave && coluna[i] === c);
+          if (daqui.length) celulas.push(`<div class="raia-celula" style="grid-column:${c + 1}">${daqui.map(([e, i]) => cartao(e, i)).join("")}</div>`);
+        }
+        return `<div class="raia ${classeDoPoder(r.poder)}" data-raia="${esc(r.chave)}"><div class="raia-nome"><span class="quadrado" aria-hidden="true"></span><span>${esc(r.nome)}</span></div><div class="raia-trilho">${celulas.join("")}</div></div>`;
+      })
+      .join("");
+    this.el.innerHTML = `<div class="raias" style="--colunas:${colunas}">${linhas}<svg class="raias-fios" aria-hidden="true"></svg></div>`;
+    this.aplicarRegime();
+    this.el.scrollTo(0, 0);
+    this.pedirFios();
   }
 
-  /** Mostra o fluxo inteiro se couber legível; senão, começa pela esquerda num zoom de leitura. */
-  enquadrar() {
-    const cy = this.cy;
-    cy.resize();
-    cy.fit(undefined, 20);
-    // Zoom 1: os rótulos das etapas ficam em 11,5 px (a 0,75 eram 8,6 px, ilegíveis; D72).
-    const ZOOM_LEITURA = 1;
-    if (cy.zoom() < ZOOM_LEITURA) {
-      cy.zoom(ZOOM_LEITURA);
-      cy.pan({ x: 16 + LARGURA_ROTULO * ZOOM_LEITURA, y: 16 });
+  private pedirFios() {
+    cancelAnimationFrame(this.quadro);
+    this.quadro = requestAnimationFrame(() => this.fios());
+  }
+
+  /** Desenha as setas entre as etapas, a partir de onde as caixas ficaram na tela. */
+  private fios() {
+    const quadro = this.el.querySelector<HTMLElement>(".raias");
+    const svg = this.el.querySelector<SVGSVGElement>(".raias-fios");
+    if (!quadro || !svg || !quadro.offsetWidth) return;
+    const base = quadro.getBoundingClientRect();
+    const caixas = new Map<string, { esq: number; dir: number; y: number }>();
+    for (const b of quadro.querySelectorAll<HTMLElement>(".etapa")) {
+      const r = b.getBoundingClientRect();
+      caixas.set(b.dataset.etapa!, { esq: r.left - base.left, dir: r.right - base.left, y: r.top - base.top + Math.min(r.height / 2, 26) });
     }
+    const raias = new Map<string, { topo: number; base: number; ordem: number }>();
+    [...quadro.querySelectorAll<HTMLElement>(".raia")].forEach((el, ordem) => {
+      const r = el.getBoundingClientRect();
+      raias.set(el.dataset.raia!, { topo: r.top - base.top, base: r.bottom - base.top, ordem });
+    });
+    // Os vãos entre as colunas: por eles sobem e descem os fios.
+    const estilo = getComputedStyle(quadro);
+    const larg = parseFloat(estilo.getPropertyValue("--larg-etapa")) || 220;
+    const vao = parseFloat(estilo.getPropertyValue("--vao-etapa")) || 64;
+    const trilho = quadro.querySelector<HTMLElement>(".raia-trilho")!;
+    const inicio = trilho.getBoundingClientRect().left - base.left + parseFloat(getComputedStyle(trilho).paddingLeft);
+    const vaoDepois = (c: number) => inicio + c * (larg + vao) + larg + vao / 2;
+    const vaoAntes = (c: number) => inicio + c * (larg + vao) - vao / 2;
+
+    svg.setAttribute("width", String(quadro.scrollWidth));
+    svg.setAttribute("height", String(quadro.scrollHeight));
+    const partes: string[] = [
+      `<defs><marker id="seta-fio" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0.5 L9.5,5 L0,9.5 z"/></marker><marker id="seta-fio-viva" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.5 L9.5,5 L0,9.5 z"/></marker></defs>`,
+    ];
+    const vivas: string[] = [];
+    this.ligacoes.forEach((l, k) => {
+      const a = caixas.get(l.de);
+      const b = caixas.get(l.para);
+      if (!a || !b) return;
+      const [ca, cb] = [this.coluna.get(l.de)!, this.coluna.get(l.para)!];
+      // Fios que dividem o mesmo vão ficam lado a lado, não um sobre o outro.
+      const desvio = ((k % 7) - 3) * 4;
+      let pontos: [number, number][];
+      if (cb === ca + 1) {
+        const x = vaoDepois(ca) + desvio;
+        pontos = [[a.dir, a.y], [x, a.y], [x, b.y], [b.esq, b.y]];
+      } else {
+        // Pula colunas ou volta: sai pelo vão, corre pela margem de uma raia e entra pelo vão antes do destino.
+        const ra = raias.get(this.raiaDaEtapa.get(l.de)!)!;
+        const rb = raias.get(this.raiaDaEtapa.get(l.para)!)!;
+        const margem = ra.ordem < rb.ordem ? rb.topo : ra.ordem > rb.ordem ? rb.base : l.volta ? rb.base - 9 : rb.topo + 9;
+        const [x1, x2, y] = [vaoDepois(ca) + desvio, vaoAntes(cb) - desvio, margem + desvio / 2];
+        pontos = [[a.dir, a.y], [x1, a.y], [x1, y], [x2, y], [x2, b.y], [b.esq, b.y]];
+      }
+      const viva = this.foco === l.de;
+      const classe = `${l.volta ? "volta" : ""}${viva ? " viva" : ""}`.trim();
+      const tag = `<path d="${caminho(pontos)}"${classe ? ` class="${classe}"` : ""} marker-end="url(#seta-fio${viva ? "-viva" : ""})"/>`;
+      (viva ? vivas : partes).push(tag);
+    });
+    // As que saem da etapa escolhida ficam por cima.
+    svg.innerHTML = partes.join("") + vivas.join("");
+  }
+
+  /** O fluxo volta ao começo (ao abrir a aba ou trocar de processo), a menos que haja uma etapa escolhida. */
+  enquadrar() {
+    if (!this.foco) this.el.scrollTo(0, 0);
+    this.pedirFios();
   }
 
   focarEtapa(etapaId: string | null) {
-    const cy = this.cy;
-    cy.elements().removeClass("saindo apagado");
-    cy.nodes().unselect();
-    if (!etapaId) return;
-    const no = cy.getElementById(`etapa:${etapaId}`);
-    no.select();
-    const saindo = no.outgoers("edge");
-    saindo.addClass("saindo");
-    const visiveis = no.union(saindo).union(saindo.targets()).union(no.incomers());
-    cy.elements(".etapa, edge").not(visiveis).addClass("apagado");
-    cy.animate({ center: { eles: no } }, { duration: 250 });
+    this.foco = etapaId;
+    const quadro = this.el.querySelector<HTMLElement>(".raias");
+    if (!quadro) return;
+    const saidas = new Map<string, string[]>();
+    const vizinhas = new Set<string>();
+    if (etapaId)
+      for (const l of this.ligacoes) {
+        if (l.de === etapaId) {
+          vizinhas.add(l.para);
+          saidas.set(l.para, [...(saidas.get(l.para) ?? []), l.quando].filter(Boolean));
+        } else if (l.para === etapaId) vizinhas.add(l.de);
+      }
+    quadro.classList.toggle("com-foco", !!etapaId);
+    for (const b of quadro.querySelectorAll<HTMLElement>(".etapa")) {
+      const id = b.dataset.etapa!;
+      b.setAttribute("aria-pressed", String(id === etapaId));
+      b.classList.toggle("viva", id === etapaId || vizinhas.has(id));
+      // A condição de cada saída aparece na etapa de destino, enquanto a de origem está escolhida.
+      const quando = b.querySelector<HTMLElement>(".etapa-quando")!;
+      const condicoes = saidas.get(id) ?? [];
+      quando.hidden = !condicoes.length;
+      quando.textContent = condicoes.map((c) => t("se {condicao}", { condicao: c })).join(" · ");
+    }
+    this.fios();
+    if (etapaId) {
+      const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      quadro.querySelector<HTMLElement>(`[data-etapa="${CSS.escape(etapaId)}"]`)?.scrollIntoView({ block: "center", inline: "center", behavior: calmo ? "auto" : "smooth" });
+    }
   }
 
   /** Destaca as etapas afetadas por um regime (ex.: urgência). */
   destacarRegime(regime: Regime | null) {
-    this.cy.nodes(".etapa").forEach((n) => {
-      n.removeClass("regime");
-      n.data("rotulo", n.data("rotuloBase"));
-    });
-    for (const ef of regime?.efeitos ?? []) {
-      const n = this.cy.getElementById(`etapa:${ef.etapa}`);
-      n.addClass("regime");
-      n.data("rotulo", `⏱ ${n.data("rotuloBase")}`);
+    this.regime = regime;
+    this.aplicarRegime();
+    this.pedirFios();
+  }
+
+  private aplicarRegime() {
+    const efeitos = new Map((this.regime?.efeitos ?? []).map((ef) => [ef.etapa, ef]));
+    for (const b of this.el.querySelectorAll<HTMLElement>(".etapa")) {
+      const ef = efeitos.get(b.dataset.etapa!);
+      b.classList.toggle("com-regime", !!ef);
+      const marca = b.querySelector<HTMLElement>(".etapa-regime")!;
+      marca.hidden = !ef;
+      marca.textContent = ef ? `⏱ ${ef.prazo?.texto ?? ef.nota ?? this.regime!.nome}` : "";
     }
+  }
+
+  /** Quantas etapas e setas estão desenhadas (para as medições). */
+  contar(): { etapas: number; setas: number } {
+    return { etapas: this.el.querySelectorAll(".etapa").length, setas: this.el.querySelectorAll(".raias-fios path:not(marker path)").length };
   }
 }

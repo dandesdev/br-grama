@@ -11,6 +11,7 @@ import { Painel } from "./painel.ts";
 import { Busca, type Achado } from "./busca.ts";
 import { ListaProcessos } from "./processos.ts";
 import { emIngles, t, traduzirHtml, trocarIdioma } from "./i18n.ts";
+import { classeDoPoder, poderDe } from "./cores.ts";
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -35,7 +36,7 @@ const carga = await Carga.iniciar().catch((erro: Error) => {
 const dados = carga.dados;
 
 // O organograma e o fluxo só carregam quando uma tela precisa deles (D70): o Início abre sem eles.
-// São dois pedaços: o organograma e as relações são HTML (D74, D75); só as raias usam o Cytoscape.
+// São dois pedaços, os dois em HTML: o organograma com as relações (D74, D75) e as raias dos processos (D78).
 let mapa: Mapa | null = null;
 let relacoes: Relacoes | null = null;
 let fluxo: Fluxo | null = null;
@@ -83,11 +84,14 @@ function carregarMapa(): Promise<void> {
 function carregarFluxo(): Promise<void> {
   if (pedidoFluxo) return pedidoFluxo;
   const espera = esperar("fluxo");
-  pedidoFluxo = Promise.all([import("./graficos.ts"), carga.mapa()]).then(([m, arq]) => {
+  pedidoFluxo = Promise.all([import("./fluxo.ts"), carga.mapa()]).then(([m, arq]) => {
     espera.remove();
-    fluxo = new m.Fluxo($("fluxo"), dados, arq, (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime, raias: estado.raias }));
-    fluxo.cy.on("tap", (ev) => {
-      if (ev.target === fluxo!.cy && estado.processo) ir({ aba: "processos", processo: estado.processo, regime: estado.regime });
+    fluxo = new m.Fluxo($("fluxo"), dados, arq, {
+      etapa: (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime, raias: estado.raias }),
+      // Um toque fora das etapas tira a seleção e volta à página do processo.
+      fundo: () => {
+        if (estado.processo && estado.etapa) ir({ aba: "processos", processo: estado.processo, regime: estado.regime, raias: estado.raias });
+      },
     });
     processoNoFluxo = undefined;
     aplicar(estado, true);
@@ -287,7 +291,7 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   estado = r;
   const processo = r.processo ? dados.get(r.processo)! : null;
   const vendoFluxo = r.aba === "processos" && !!processo;
-  // No celular, o processo abre como lista de etapas, sem o grafo nem o Cytoscape; as raias ficam a um toque (D72).
+  // No celular, o processo abre como lista de etapas, sem baixar o grafo nem as raias; as raias ficam a um toque (D72).
   const soLista = vendoFluxo && celular.matches && !r.raias;
   // O organograma e o fluxo chegam depois; ao chegar, cada um chama aplicar de novo.
   if (!mapa && r.aba === "mapa") void carregarMapa();
@@ -447,7 +451,13 @@ busca.addEventListener("input", () => {
   achados = indice.buscar(q);
   ativo = achados.length ? 0 : -1;
   resultados.innerHTML =
-    achados.map((a, i) => `<li role="option" id="busca-op-${i}" data-i="${i}" data-id="${esc(a.id)}" aria-selected="${i === ativo}">${esc(a.rotulo)}<div class="tipo">${esc(a.tipo)}</div></li>`).join("") ||
+    achados
+      .map((a, i) => {
+        // A marca diz a parte do Estado (cor) e se é cargo (redonda), como no organograma.
+        const marca = `forma ${classeDoPoder(poderDe(dados, a.id))}${dados.get(a.id)?.tipo === "cargo" ? " m-cargo" : ""}`;
+        return `<li role="option" id="busca-op-${i}" data-i="${i}" data-id="${esc(a.id)}" aria-selected="${i === ativo}"><span class="${marca}" aria-hidden="true"></span><div class="txt">${esc(a.rotulo)}<div class="tipo">${esc(a.tipo)}</div></div></li>`;
+      })
+      .join("") ||
     `<li class="vazio">${t("Nada encontrado")}</li>`;
   resultados.hidden = false;
   busca.setAttribute("aria-expanded", "true");
@@ -493,11 +503,10 @@ new MutationObserver(() => {
   else if (folha.dataset.estado === "recolhida") estadoFolha("meia");
 }).observe($("painel"), { childList: true });
 
-// ---------- Tema claro/escuro: as cores dos mapas vêm das variáveis CSS ----------
+// ---------- Tema claro/escuro: as cores vêm todas das variáveis CSS ----------
 $("tema").addEventListener("click", () => {
   const raiz = document.documentElement;
   raiz.dataset.tema = getComputedStyle(raiz).colorScheme === "dark" ? "claro" : "escuro";
-  fluxo?.reaplicarEstilo();
 });
 
 // Ao cruzar a largura do celular (girar a tela, redimensionar), o processo troca entre lista e raias.
@@ -524,6 +533,9 @@ tituloAlca();
   },
   get relacoes() {
     return relacoes;
+  },
+  get fluxo() {
+    return fluxo;
   },
   carregarMapa,
   carregarFluxo,

@@ -27,5 +27,5 @@ npm run build     # validação + dados + site estático em dist/
 | `esquema/` | JSON Schema e vocabulários controlados |
 | `pesquisa/` | Fila de tarefas de pesquisa, diários e dados brutos |
 | `scripts/` | Validação e build dos dados (layout pré-calculado) |
-| `web/` | Site (Vite + Cytoscape) |
+| `web/` | Site (Vite, sem framework) |
 | `docs/` | Decisões, modelo de dados e protocolo de pesquisa |

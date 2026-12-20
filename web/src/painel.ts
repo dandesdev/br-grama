@@ -1,6 +1,7 @@
 // Páginas das entidades (D71): uma só forma de desenhar, em página inteira (fora do Mapa e no celular)
 // ou no painel ao lado do mapa. Primeiro o resumo (o que é, quem ocupa, os fatos principais, cada um
 // com a fonte ao lado), depois as seções. Definições e fontes abrem num balão ao toque (D25 revista).
+import { classeDoPoder, poderDe } from "./cores.ts";
 import { Dados, GRUPOS_RELACAO, NOMES_TIPO, formatarData, numero, reais, type Entidade, type Etapa, type FonteRef, type Prazo, type Quorum, type Regime, type ValoresOrcamento } from "./dados.ts";
 import { LOCALE, emIngles, t } from "./i18n.ts";
 
@@ -196,6 +197,13 @@ export class Painel {
     return e ? `<button class="link" data-id="${esc(id)}">${esc(e.nome)}</button>` : esc(id);
   }
 
+  /** As iniciais de uma pessoa (primeiro e último nome), num círculo ao lado do nome. */
+  private iniciais(nome: string): string {
+    const partes = nome.trim().split(/\s+/);
+    const letras = `${partes[0]?.[0] ?? ""}${partes.length > 1 ? (partes[partes.length - 1][0] ?? "") : ""}`.toLocaleUpperCase(LOCALE);
+    return `<span class="avatar" aria-hidden="true">${esc(letras)}</span>`;
+  }
+
   private nomeCurto(id: string): string {
     const e = this.dados.get(id);
     return esc(e?.sigla ?? e?.nome ?? id);
@@ -288,15 +296,16 @@ export class Painel {
       .filter(([, c]) => c.confianca && c.confianca !== e.confianca)
       .map(([campo, c]) => `<span class="etiqueta">${esc(ROTULO_CAMPO[campo]?.() ?? campo)}: ${this.termo("confianca", c.confianca!, "minuscula")}</span>`)
       .join("");
-    return `<div class="etiquetas"><span class="etiqueta">${esc(tipo)}</span>${conf}${campos}</div>`;
+    return `<div class="etiquetas"><span class="etiqueta etiqueta-tipo">${esc(tipo)}</span>${conf}${campos}</div>`;
   }
 
   /** Cabeça da página: tipo, nome, resumo e o texto de detalhe (D71: o texto vem antes das listas). */
   private cabeca(e: Entidade, nome = e.nome): string {
     const voltar = this.voltarPara ? `<button class="link voltar" data-voltar>← ${esc(this.voltarPara)}</button>` : "";
-    return `${voltar}${this.etiquetas(e)}<h2>${esc(nome)}${e.sigla ? ` <span class="sub">(${esc(e.sigla)})</span>` : ""}</h2>${
+    // A faixa do alto leva a cor da parte do Estado a que a entidade pertence (D77).
+    return `<header class="capa-pagina ${classeDoPoder(poderDe(this.dados, e.id))}">${voltar}${this.etiquetas(e)}<h2>${esc(nome)}${e.sigla ? ` <span class="sub">(${esc(e.sigla)})</span>` : ""}</h2>${
       e.resumo ? `<p class="resumo">${esc(e.resumo)}</p>` : ""
-    }${avisoIdioma()}${e.detalhes ? `<p class="detalhe">${esc(e.detalhes)}</p>` : ""}`;
+    }</header>${avisoIdioma()}${e.detalhes ? `<p class="detalhe">${esc(e.detalhes)}</p>` : ""}`;
   }
 
   /** O que é fato e o que é fonte: linhas "rótulo: valor [fonte]" do resumo. */
@@ -516,7 +525,7 @@ export class Painel {
       this.dados.vigente(v),
     );
     const linhaOcupante = ({ pessoa, partido, interino }: (typeof ocup)[number]) =>
-      `<div class="ocupante">${this.link(pessoa.id)}${partido ? ` <span class="partido">${esc(partido.sigla ?? partido.nome)}</span>` : ""}${interino ? ` <span class="etiqueta">${t("em exercício")}</span>` : ""}</div>`;
+      `<div class="ocupante">${this.iniciais(pessoa.nome)}${this.link(pessoa.id)}${partido ? ` <span class="partido">${esc(partido.sigla ?? partido.nome)}</span>` : ""}${interino ? ` <span class="etiqueta">${t("em exercício")}</span>` : ""}</div>`;
     const vagasAbertas = vacancias.map((v) => {
       const vaga = { n: v.vagas, data: formatarData(v.vigencia.de) };
       return `<div class="ocupante vaga">${v.vagas > 1 ? t("{n} cadeiras vagas desde {data}", vaga) : t("{n} cadeira vaga desde {data}", vaga)}${v.vigencia.incerta ? ` ${t("(data aproximada)")}` : ""}</div>`;
@@ -589,7 +598,7 @@ export class Painel {
       resumo.push(
         this.fato(
           t("Titular em {data}", { data: formatarData(this.dados.data) }),
-          titulares.map((x) => `<div class="ocupante">${this.link(x.pessoa.id)} <span class="dispositivo">${esc(x.cargo.nome)}</span></div>`).join(""),
+          titulares.map((x) => `<div class="ocupante">${this.iniciais(x.pessoa.nome)}${this.link(x.pessoa.id)} <span class="dispositivo">${esc(x.cargo.nome)}</span></div>`).join(""),
         ),
       );
     }
@@ -727,10 +736,10 @@ export class Painel {
     const regime = regimes.find((r) => r.id === regimeAtivo);
     const resumo = [p.produz ? this.fato(t("Produz"), this.link(p.produz as string)) : "", this.baseLegal(p)].join("");
     const voltar = this.voltarPara ? `<button class="link voltar" data-voltar>← ${esc(this.voltarPara)}</button>` : "";
-    this.el.innerHTML = `${voltar}
+    this.el.innerHTML = `<header class="capa-pagina capa-processo">${voltar}
       ${this.etiquetas(p)}
       <h2>${esc(p.nome)}</h2>
-      <p class="resumo">${esc(p.resumo)}</p>${avisoIdioma()}
+      <p class="resumo">${esc(p.resumo)}</p></header>${avisoIdioma()}
       ${p.detalhes ? `<p class="detalhe">${esc(p.detalhes)}</p>` : ""}
       ${resumo ? `<dl class="ficha resumo-ficha">${resumo}</dl>` : ""}
       ${this.cargosEmDisputa(p)}
@@ -754,10 +763,10 @@ export class Painel {
     const numero = new Map(etapas.map((e, j) => [e.id, j + 1]));
     const regime = ((p.regimes as Regime[] | undefined) ?? []).find((r) => r.id === regimeAtivo);
     const efeito = regime?.efeitos.find((ef) => ef.etapa === etapaId);
-    this.el.innerHTML = `
+    this.el.innerHTML = `<header class="capa-pagina capa-processo">
       <button class="link voltar" data-id="${esc(p.id)}">← ${esc(p.nome)}</button>
-      <div class="etiquetas"><span class="etiqueta">${t("Etapa {n} de {total}", { n: i + 1, total: etapas.length })}</span>${et.tipo_etapa && et.tipo_etapa !== "acao" ? `<span class="etiqueta">${this.termo("tipo_etapa", et.tipo_etapa)}</span>` : ""}</div>
-      <h2>${esc(et.acao)}</h2>${avisoIdioma()}
+      <div class="etiquetas"><span class="etiqueta etiqueta-tipo">${t("Etapa {n} de {total}", { n: i + 1, total: etapas.length })}</span>${et.tipo_etapa && et.tipo_etapa !== "acao" ? `<span class="etiqueta">${this.termo("tipo_etapa", et.tipo_etapa)}</span>` : ""}</div>
+      <h2>${esc(et.acao)}</h2></header>${avisoIdioma()}
       ${et.detalhes ? `<p>${esc(et.detalhes)}</p>` : ""}
       ${et.atores.length ? `<h3>${t("Quem age")}</h3><ul>${et.atores.map((a) => `<li>${this.link(a)}${et.atores_exercicio?.[a] ? ` (${this.link(et.atores_exercicio[a])})` : ""}</li>`).join("")}</ul>` : ""}
       ${et.prazo || et.quorum ? `<h3>${t("Regras")}</h3><p>${[this.prazo(et.prazo), this.quorum(et.quorum)].filter(Boolean).join("<br>")}</p>` : ""}

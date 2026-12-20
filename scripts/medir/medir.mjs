@@ -1,6 +1,6 @@
 // Mede a interface publicada por um servidor local (ex.: `npx vite preview --port 4173`).
 // Uso: node scripts/medir/medir.mjs [--url http://127.0.0.1:4173/] [--n 5] [--perfis celular,desktop]
-//        [--so carga,busca,entidade,abas,rotas,interacao,mapa] [--rotulo nome]
+//        [--so carga,busca,entidade,abas,rotas,interacao,mapa,desenhos] [--rotulo nome]
 // Grava relatorio.json, resumo.md e capturas em .medicoes/<rotulo>/ (fora do git).
 //
 // Contrato com o site (ver web/src/main.ts): globalThis.brGrama aparece quando a tela inicial está
@@ -21,7 +21,7 @@ const args = Object.fromEntries(
 const URL_BASE = args.url ?? "http://127.0.0.1:4173/";
 const N = Number(args.n ?? 5);
 const PERFIS_USADOS = (args.perfis ?? "celular,desktop").split(",");
-const CENARIOS = new Set((args.so ?? "carga,busca,entidade,abas,rotas,interacao,mapa").split(","));
+const CENARIOS = new Set((args.so ?? "carga,busca,entidade,abas,rotas,interacao,mapa,desenhos").split(","));
 let rotulo = args.rotulo;
 if (!rotulo) {
   try {
@@ -313,6 +313,64 @@ async function mapa(perfilNome) {
   return { perfil: perfilNome, pronto_ms: mediana(rodadas), rodadas, ...detalhes };
 }
 
+/**
+ * Raias de um processo (D78) e mosaico do dinheiro (D79). Nas raias: tempo até as setas aparecerem, se
+ * há uma caixa por etapa e uma seta por ligação, se alguma caixa cobre outra, o menor corpo de letra e o
+ * tempo de destacar uma etapa. No mosaico: quantos blocos há e o maior desvio entre a parte da área de
+ * um bloco e a porcentagem escrita nele, em pontos percentuais.
+ */
+async function desenhos(perfilNome) {
+  const b = await abrir(PERFIS[perfilNome]);
+  try {
+    await b.antesDeCarregar(SONDA);
+    await b.navegar(URL_BASE + "#/p/proc:lei-ordinaria?v=raias");
+    const raias = await b.avaliar(`(async () => {
+      for (let i = 0; i < 6000 && !globalThis.brGrama?.fluxo?.contar().setas; i++) await new Promise((r) => setTimeout(r, 20));
+      ${PINTOU}
+      const pronto_ms = Math.round(performance.now());
+      const P = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+      const etapas = (await brGrama.carga.garantir("proc:lei-ordinaria"), brGrama.dados.get("proc:lei-ordinaria").etapas);
+      const esperado = { etapas: etapas.length, setas: etapas.reduce((s, e) => s + e.seguintes.length, 0) };
+      const caixas = [...document.querySelectorAll("#fluxo .etapa")];
+      const r = caixas.map((c) => c.getBoundingClientRect());
+      let sobrepostas = 0;
+      for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (r[i].left < r[j].right && r[j].left < r[i].right && r[i].top < r[j].bottom && r[j].top < r[i].bottom) sobrepostas++;
+      const letras = [...document.querySelectorAll("#fluxo .etapa span, #fluxo .raia-nome span")].filter((e) => e.textContent.trim() && e.getClientRects().length).map((e) => parseFloat(getComputedStyle(e).fontSize));
+      const t0 = performance.now();
+      caixas[2].click();
+      await P();
+      const foco_ms = Math.round(performance.now() - t0);
+      return { pronto_ms, esperado, desenhado: brGrama.fluxo.contar(), raias: document.querySelectorAll("#fluxo .raia").length, sobrepostas, menor_letra_px: Math.min(...letras), foco_ms, vivas: document.querySelectorAll("#fluxo .raias-fios path.viva").length };
+    })()`, 180000);
+    await b.captura(join(saida, `raias-${perfilNome}.png`));
+    const mosaico = await b.avaliar(`(async () => {
+      const P = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+      location.hash = "#/dinheiro";
+      for (let i = 0; i < 6000 && !document.querySelector("#dinheiro .bloco-m"); i++) await new Promise((r) => setTimeout(r, 20));
+      await P();
+      const medir = () => {
+        const blocos = [...document.querySelectorAll("#dinheiro .bloco-m")];
+        const area = blocos.map((x) => x.offsetWidth * x.offsetHeight);
+        const total = area.reduce((s, a) => s + a, 0);
+        // A porcentagem vem no rótulo de cada bloco ("Nome: R$ 1,0 trilhão (46%)").
+        const desvios = blocos.map((x, i) => { const m = /\\(([\\d.,]+)%\\)\\s*$/.exec(x.getAttribute("aria-label") ?? ""); return m ? Math.abs((100 * area[i]) / total - parseFloat(m[1].replace(",", "."))) : 0; });
+        const larg = document.documentElement.clientWidth;
+        return { blocos: blocos.length, maior_desvio_pp: +Math.max(...desvios).toFixed(2), fora_da_tela: blocos.filter((x) => x.getBoundingClientRect().right > larg + 1).length };
+      };
+      const tudo = medir();
+      const t0 = performance.now();
+      document.querySelector('#dinheiro .mosaico-grupos [data-grupo="judiciario"]').click();
+      await P();
+      const zoom_ms = Math.round(performance.now() - t0);
+      return { tudo, judiciario: medir(), zoom_ms };
+    })()`, 180000);
+    await b.captura(join(saida, `mosaico-${perfilNome}.png`));
+    return { perfil: perfilNome, raias, mosaico, erros: [...b.erros] };
+  } finally {
+    await b.fechar();
+  }
+}
+
 const relatorio = { rotulo, url: URL_BASE, data: new Date().toISOString(), n: N };
 if (CENARIOS.has("carga")) {
   relatorio.carga = [];
@@ -326,6 +384,10 @@ if (CENARIOS.has("interacao")) relatorio.interacao = await interacao();
 if (CENARIOS.has("mapa")) {
   relatorio.mapa = [];
   for (const p of PERFIS_USADOS) relatorio.mapa.push(await mapa(p));
+}
+if (CENARIOS.has("desenhos")) {
+  relatorio.desenhos = [];
+  for (const p of PERFIS_USADOS) relatorio.desenhos.push(await desenhos(p));
 }
 writeFileSync(join(saida, "relatorio.json"), JSON.stringify(relatorio, null, 2));
 
@@ -342,6 +404,12 @@ for (const e of relatorio.entidade ?? []) l.push(`- abrir entidade (${e.perfil})
 for (const a of relatorio.abas ?? []) l.push(`- abas (${a.perfil}): ${a.abas.filter((x) => x.existe && !x.desabilitada).map((x) => `${x.aba} ${x.ms} ms${x.transborda ? ` (${x.transborda} elementos transbordam)` : ""}`).join("; ")}`);
 for (const m of relatorio.mapa ?? [])
   l.push(`- organograma (${m.perfil}): pronto ${m.pronto_ms} ms (rodadas ${m.rodadas.join(", ")}); seleção funda ${m.selecao_ms} ms; abrir um ramo ${m.abrir_ms} ms; trocar a entidade das relações ${m.relacoes_ms} ms; ${m.caixas} caixas com cinco caminhos abertos; maior lista de irmãos ${m.maior_lista[1]} (${m.maior_lista[0]}); menor letra ${m.menor_letra_px} px`);
+for (const d of relatorio.desenhos ?? []) {
+  const r = d.raias;
+  l.push(`- raias (${d.perfil}): prontas ${r.pronto_ms} ms; ${r.desenhado.etapas} caixas para ${r.esperado.etapas} etapas e ${r.desenhado.setas} setas para ${r.esperado.setas} ligações, em ${r.raias} raias; ${r.sobrepostas} caixas sobrepostas; menor letra ${r.menor_letra_px} px; destacar uma etapa ${r.foco_ms} ms (${r.vivas} setas vivas)`);
+  const m = d.mosaico;
+  l.push(`- mosaico (${d.perfil}): ${m.tudo.blocos} blocos, maior desvio entre área e valor ${m.tudo.maior_desvio_pp} pp, ${m.tudo.fora_da_tela} fora da tela; Judiciário ${m.judiciario.blocos} blocos, desvio ${m.judiciario.maior_desvio_pp} pp, aproximar ${m.zoom_ms} ms${d.erros.length ? "; ERROS: " + d.erros.slice(0, 2).join(" | ") : ""}`);
+}
 if (relatorio.interacao) l.push(`- interação (desktop): ${Object.entries(relatorio.interacao).map(([k, v]) => `${k} ${v}`).join("; ")}`);
 if (relatorio.rotas) l.push(`- endereços: link compartilhado ${relatorio.rotas.link_compartilhado ? "abre" : "NÃO abre"}; Voltar ${relatorio.rotas.voltar ? "funciona" : "NÃO funciona"}${"id_inexistente" in relatorio.rotas ? `; id inexistente ${relatorio.rotas.id_inexistente ? "mostra não encontrado" : "NÃO mostra não encontrado"}; falha de rede ${relatorio.rotas.falha_de_rede ? "tem tentar de novo, que funciona" : "SEM recuperação"}` : ""}`);
 writeFileSync(join(saida, "resumo.md"), l.join("\n") + "\n");

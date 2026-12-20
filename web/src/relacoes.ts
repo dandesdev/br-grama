@@ -4,7 +4,8 @@
 // colunas viram uma só. As fontes de cada relação ficam na página ao lado. Lê só mapa.json.
 import { Dados, GRUPOS_RELACAO, numero, type ArquivoMapa } from "./dados.ts";
 import { LOCALE, t } from "./i18n.ts";
-import { classeDoPoder, formaDoNo } from "./mapa.ts";
+import { classeDoPoder } from "./cores.ts";
+import { formaDoNo } from "./mapa.ts";
 
 /** Quantos nomes um cartão mostra antes do "Ver mais". */
 const PRIMEIROS = 4;
