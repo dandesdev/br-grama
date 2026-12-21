@@ -1,6 +1,6 @@
 // Dados do site: o núcleo, os arquivos de página e o grafo inteiro (gerados no build), e as consultas sobre eles.
 import { vigenteEm } from "../../scripts/lib/vigencia.ts";
-import { LOCALE, emIngles, pacote, t, type PacoteIdioma } from "./i18n.ts";
+import { LOCALE, emIngles, idioma, pacote, t, type PacoteIdioma } from "./i18n.ts";
 
 export interface Vigencia { de: string | null; ate: string | null; incerta?: boolean; nota?: string }
 export interface FonteRef { ref: string; dispositivo?: string | null; nota?: string }
@@ -633,7 +633,7 @@ export class Carga {
     if (this.pronta(id)) return Promise.resolve(true);
     let p = this.paginas.get(id);
     if (!p) {
-      p = buscarJson<ArquivoPagina>(`${this.base()}/${emIngles ? "en" : "pt"}/${arquivoDaPagina(id)}`)
+      p = buscarJson<ArquivoPagina>(`${this.base()}/${idioma}/${arquivoDaPagina(id)}`)
         .then((arq) => {
           this.parcial.juntar(arq);
           this.paginasProntas.add(id);
@@ -691,7 +691,7 @@ export class Carga {
     return this.arquivoMunicipios;
   }
   mapa(): Promise<ArquivoMapa> {
-    this.arquivoMapa ??= buscarJson<ArquivoMapa>(`${this.base()}/${emIngles ? "en" : "pt"}/mapa.json`).catch((erro) => {
+    this.arquivoMapa ??= buscarJson<ArquivoMapa>(`${this.base()}/${idioma}/mapa.json`).catch((erro) => {
       this.arquivoMapa = null;
       throw erro;
     });
@@ -700,7 +700,7 @@ export class Carga {
 
   /** O que a busca só precisa depois da primeira tecla: as unidades do SIORG e, em inglês, os nomes em português. */
   extrasBusca(): Promise<ExtrasBusca> {
-    this.extras ??= buscarJson<ExtrasBusca>(`${this.base()}/${emIngles ? "en" : "pt"}/busca.json`).catch(() => {
+    this.extras ??= buscarJson<ExtrasBusca>(`${this.base()}/${idioma}/busca.json`).catch(() => {
       this.extras = null;
       return { unidades: [], nomes_pt: {} };
     });

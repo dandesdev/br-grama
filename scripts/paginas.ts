@@ -1,6 +1,7 @@
 // Gera o núcleo e os arquivos de página do site (D70) e confere que cada página se desenha só com eles.
 //
-// Uso: tsx scripts/paginas.ts pt|en   (depois de scripts/build-dados.ts; o build roda os dois)
+// Uso: tsx scripts/paginas.ts br|en   (depois de scripts/build-dados.ts; o build roda os dois,
+// e o idioma que não está na lista de br-grama.config.json não gera nada, D91)
 //
 // Como funciona: o próprio painel do site (web/src/painel.ts) desenha, aqui em Node, cada página com o
 // grafo inteiro, através de uma fonte que grava cada consulta (as primitivas de web/src/dados.ts) e cada
@@ -13,11 +14,16 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 const idioma = process.argv[2];
-if (idioma !== "pt" && idioma !== "en") {
-  console.error("Uso: tsx scripts/paginas.ts pt|en");
+if (idioma !== "br" && idioma !== "en") {
+  console.error("Uso: tsx scripts/paginas.ts br|en");
   process.exit(1);
 }
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+const { idiomas } = JSON.parse(readFileSync(join(RAIZ, "br-grama.config.json"), "utf8")) as { idiomas: string[] };
+if (!idiomas.includes(idioma)) {
+  console.log(`paginas.ts (${idioma}): fora do ar (br-grama.config.json).`);
+  process.exit(0);
+}
 const DIR = join(RAIZ, "web", "public", "dados");
 
 // O build de dados deixa grafo.json e en.json em dados/; aqui eles vão para dados/<build>/.
@@ -25,13 +31,13 @@ const DIR = join(RAIZ, "web", "public", "dados");
 const ler = (arq: string) => {
   const solto = join(DIR, arq);
   if (existsSync(solto)) return readFileSync(solto, "utf8");
-  // Segunda rodada (en): o arquivo já foi movido pela rodada pt.
+  // Segunda rodada (en): o arquivo já foi movido pela rodada br.
   const builds = readdirSync(DIR).filter((d) => /^b[0-9a-f]{10}$/.test(d) && existsSync(join(DIR, d, arq)));
   if (builds.length !== 1) throw new Error(`${arq} não encontrado em ${DIR}`);
   return readFileSync(join(DIR, builds[0], arq), "utf8");
 };
 const textoGrafo = ler("grafo.json");
-const textoEn = ler("en.json");
+const textoEn = idiomas.includes("en") ? ler("en.json") : "null";
 const semHora = (s: string) => s.replace(/"gerado_em":"[^"]*"/, "");
 // O build muda com os dados e com o código que desenha as páginas e o mapa: um arquivo de página
 // com o mesmo endereço e outro conteúdo poderia vir de um cache antigo.
@@ -286,7 +292,7 @@ if (erros) {
 }
 
 // ---------- Gravação em disco ----------
-if (idioma === "pt") {
+if (idioma === "br") {
   // Builds antigos saem; o grafo e as traduções inteiras vão para a pasta do build.
   for (const d of readdirSync(DIR)) if (/^b[0-9a-f]{10}$/.test(d) && d !== build) rmSync(join(DIR, d), { recursive: true, force: true });
   mkdirSync(DIR_BUILD, { recursive: true });

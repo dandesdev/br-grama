@@ -11,7 +11,7 @@ import { Painel } from "./painel.ts";
 import { ligarLargura, manterAVista } from "./largura.ts";
 import { Busca, type Achado } from "./busca.ts";
 import { ListaProcessos } from "./processos.ts";
-import { emIngles, t, traduzirHtml, trocarIdioma } from "./i18n.ts";
+import { IDIOMAS, emIngles, t, traduzirHtml, trocarIdioma } from "./i18n.ts";
 import { classeDoPoder, poderDe } from "./cores.ts";
 
 const esc = (s: unknown) =>
@@ -20,12 +20,13 @@ const esc = (s: unknown) =>
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const celular = matchMedia("(max-width: 760px)");
 
-// Textos fixos de index.html no idioma escolhido (D66) e o botão que troca de idioma.
+// Textos fixos de index.html no idioma escolhido (D66) e o botão que troca de idioma, quando há mais de um no ar (D91).
 traduzirHtml();
 const botaoIdioma = $<HTMLButtonElement>("idioma");
+botaoIdioma.hidden = IDIOMAS.length < 2;
 if (emIngles) {
-  botaoIdioma.textContent = "PT";
-  botaoIdioma.lang = "pt";
+  botaoIdioma.textContent = "BR";
+  botaoIdioma.lang = "pt-BR";
   botaoIdioma.title = botaoIdioma.ariaLabel = "Versão em português";
 }
 botaoIdioma.addEventListener("click", trocarIdioma);

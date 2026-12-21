@@ -3,7 +3,7 @@
 //
 // O layout tem posições semânticas (D21): cada região (povo, Poderes, objetos de competência,
 // entes subnacionais) é diagramada separadamente pelo ELK e depois posicionada numa grade fixa.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import ELK, { type ElkNode, type ElkExtendedEdge } from "elkjs/lib/elk.bundled.js";
 import { RAIZ, lerArquivos, lerJson, vigenteEm, type Entidade } from "./lib/dados.ts";
@@ -234,7 +234,7 @@ console.log(`grafo.json: ${entidades.size} entidades, ${nos.length} nós no mapa
 
 // Traduções (D66): junta as sobreposições de i18n/<idioma>/ (interface.json, vocabularios.json e os
 // entidades/<pasta>.json que existirem) em web/public/dados/<idioma>.json, que o site carrega com
-// ?lang=<idioma>. Avisa ids, etapas e termos que não existem; arquivo ilegível é pulado com aviso.
+// ?lang=<idioma>. Só entram os idiomas da lista de br-grama.config.json (D91). Avisa ids, etapas e termos que não existem; arquivo ilegível é pulado com aviso.
 type Termo = { nome?: string; definicao?: string };
 type Traducao = { nome?: string; resumo?: string; etapas?: Record<string, string> };
 
@@ -320,4 +320,12 @@ function juntarTraducoes(idioma: string) {
 }
 
 const pastasI18n = existsSync(join(RAIZ, "i18n")) ? readdirSync(join(RAIZ, "i18n"), { withFileTypes: true }).filter((d) => d.isDirectory()) : [];
-for (const pasta of pastasI18n) juntarTraducoes(pasta.name);
+const { idiomas } = lerJson<{ idiomas: string[] }>("br-grama.config.json");
+for (const { name: idioma } of pastasI18n) {
+  if (idiomas.includes(idioma)) juntarTraducoes(idioma);
+  else {
+    // Idioma fora do ar (D91): as traduções ficam em i18n/, e o que um build anterior gravou sai.
+    for (const arq of [`${idioma}.json`, `${idioma}-interface.json`, `nucleo-${idioma}.json`]) rmSync(join(dir, arq), { force: true });
+    console.log(`${idioma}: fora do ar (br-grama.config.json).`);
+  }
+}

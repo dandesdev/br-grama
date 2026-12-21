@@ -19,6 +19,8 @@ const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, v) => (a.startsWith("--") ? [...acc, [a.slice(2), v[i + 1]?.startsWith("--") ? "1" : v[i + 1] ?? "1"]] : acc), []),
 );
 const URL_BASE = args.url ?? "http://127.0.0.1:4173/";
+// Só os idiomas no ar (D91).
+const { idiomas: IDIOMAS } = JSON.parse(readFileSync(join(raiz, "br-grama.config.json"), "utf8"));
 const N = Number(args.n ?? 5);
 const PERFIS_USADOS = (args.perfis ?? "celular,desktop").split(",");
 const CENARIOS = new Set((args.so ?? "carga,busca,entidade,abas,rotas,interacao,mapa,desenhos").split(","));
@@ -87,7 +89,7 @@ async function carga(perfilNome, lang) {
   }
   return {
     perfil: perfilNome,
-    lang: lang ?? "pt",
+    lang: lang ?? "br",
     pronto_ms: mediana(rodadas.map((r) => r.pronto)),
     fcp_ms: mediana(rodadas.map((r) => r.fcp)),
     maior_tarefa_ms: mediana(rodadas.map((r) => r.maiorTarefa)),
@@ -113,8 +115,8 @@ async function comPagina(perfilNome, lang, f) {
 async function busca() {
   const { casos } = JSON.parse(readFileSync(join(aqui, "busca-esperada.json"), "utf8"));
   const res = [];
-  for (const lang of ["pt", "en"]) {
-    const meus = casos.filter((c) => (c.lang ?? "pt") === lang);
+  for (const lang of IDIOMAS) {
+    const meus = casos.filter((c) => (c.lang ?? "br") === lang);
     if (!meus.length) continue;
     await comPagina("desktop", lang, async (b) => {
       for (const c of meus) {
@@ -153,7 +155,7 @@ const ABRIR = (id) => `(async () => {
 })()`;
 
 async function entidade(perfilNome) {
-  return comPagina(perfilNome, "pt", async (b) => {
+  return comPagina(perfilNome, "br", async (b) => {
     const res = [];
     for (const id of ENTIDADES) {
       const r = await b.avaliar(ABRIR(id), 120000);
@@ -170,7 +172,7 @@ async function entidade(perfilNome) {
 }
 
 async function abas(perfilNome) {
-  return comPagina(perfilNome, "pt", async (b) => {
+  return comPagina(perfilNome, "br", async (b) => {
     const res = [];
     for (const aba of ABAS) {
       const r = await b.avaliar(`(async () => {
@@ -231,7 +233,7 @@ async function rotas() {
 
 /** Metas da fase A (D67): painel do Presidente sem o mapa; Dinheiro ao abrir e a cada tecla. */
 async function interacao() {
-  return comPagina("desktop", "pt", async (b) =>
+  return comPagina("desktop", "br", async (b) =>
     b.avaliar(`(async () => {
       const P = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
       const med = (v) => v.sort((a, b) => a - b)[Math.floor((v.length - 1) / 2)];
@@ -374,7 +376,7 @@ async function desenhos(perfilNome) {
 const relatorio = { rotulo, url: URL_BASE, data: new Date().toISOString(), n: N };
 if (CENARIOS.has("carga")) {
   relatorio.carga = [];
-  for (const p of PERFIS_USADOS) for (const lang of ["pt", "en"]) relatorio.carga.push(await carga(p, lang));
+  for (const p of PERFIS_USADOS) for (const lang of IDIOMAS) relatorio.carga.push(await carga(p, lang));
 }
 if (CENARIOS.has("busca")) relatorio.busca = await busca();
 if (CENARIOS.has("entidade")) relatorio.entidade = await Promise.all(PERFIS_USADOS.map((p) => entidade(p)));
