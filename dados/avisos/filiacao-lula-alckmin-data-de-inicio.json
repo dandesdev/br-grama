@@ -2,8 +2,8 @@
   "id": "aviso:filiacao-lula-alckmin-data-de-inicio",
   "tipo": "aviso",
   "nome": "Data de início da filiação de Lula e Alckmin sem fonte oficial acessível",
-  "resumo": "As filiações de Lula (PT) e Alckmin (PSB) em 1º/10/2026 estão confirmadas pelo TSE, mas não achamos fonte oficial acessível para a data em que começaram.",
-  "detalhes": "O registro de candidaturas de 2026 confirma o partido de cada um. O site do TSE bloqueou o acesso automatizado e não achamos nos dados abertos uma base de filiados com datas.",
+  "resumo": "As filiações de Lula (PT) e Alckmin (PSB) em 1º/10/2026 estão confirmadas pelo TSE, mas a data em que começaram não aparece nas fontes oficiais consultadas.",
+  "detalhes": "O registro de candidaturas de 2026 confirma o partido de cada um. Os dados abertos do tribunal não mostram uma base de filiados com datas, e as páginas do site dele bloqueiam a consulta automática.",
   "tipo_aviso": "lacuna",
   "afeta": [
     "pessoa:luiz-inacio-lula-da-silva",
@@ -11,9 +11,9 @@
   ],
   "gravidade": "baixa",
   "onde_procuramos": [
-    "dadosabertos.tse.jus.br: sem conjunto de filiados (lista de pacotes em 2026-10-16 e 2026-10-17)",
-    "cdn.tse.jus.br/estatistica/sead/eleitorado/filiados/ (HTTP 404 nos nomes testados em 2026-10-16 e 2026-10-17)",
-    "www.tse.jus.br e divulgacandcontas.tse.jus.br (HTTP 403 ao acesso automatizado)",
+    "dadosabertos.tse.jus.br: sem conjunto de filiados (lista dos conjuntos de dados em 2026-10-16 e 2026-10-17)",
+    "cdn.tse.jus.br/estatistica/sead/eleitorado/filiados/ (nenhum arquivo encontrado em 2026-10-16 e 2026-10-17)",
+    "www.tse.jus.br e divulgacandcontas.tse.jus.br (bloqueiam a consulta automática)",
     "biografias de ex-deputado na Câmara (camara.leg.br/deputados/139289/biografia e /65480/biografia): mostram o partido em cada mandato, mas não a data de filiação"
   ],
   "vigencia": {

@@ -1,9 +1,9 @@
 {
   "id": "aviso:casos-de-fronteira-sem-lista-de-membros",
   "tipo": "aviso",
-  "nome": "Os conjuntos de fronteira não trazem a lista completa dos membros",
-  "resumo": "Para Sistema S, conselhos profissionais, OS, OSCIPs, concessionárias e organismos internacionais, o mapa traz exemplos; não achamos ou não consultamos uma lista oficial completa de cada categoria.",
-  "detalhes": "Os conselhos de fiscalização profissional eram 557 em 2025, segundo o TCU, mas a lista não foi achada. Os serviços sociais autônomos vêm cada um da sua lei, sem cadastro único conhecido. O Ministério da Justiça dá acesso às informações das OSCIPs (Lei 9.790/1999, art. 17), e cada agência reguladora e cada ente concedente tem as suas concessões; esses cadastros não foram consultados. A lista dos atos internacionais em vigor para o Brasil, mantida pelo Ministério das Relações Exteriores, também não.",
+  "nome": "Conselhos, OS, concessionárias e outros conjuntos aparecem só com exemplos",
+  "resumo": "De Sistema S, conselhos profissionais, OS, OSCIPs, concessionárias e organismos internacionais, o mapa traz só exemplos, sem a lista oficial completa de cada categoria.",
+  "detalhes": "Os conselhos de fiscalização profissional eram 557 em 2025, segundo o TCU, mas a lista não aparece nas fontes consultadas. Os serviços sociais autônomos vêm cada um da sua lei, sem cadastro único conhecido. O Ministério da Justiça dá acesso às informações das OSCIPs (Lei 9.790/1999, art. 17), e cada agência reguladora e cada ente concedente tem as suas concessões. O Ministério das Relações Exteriores mantém a lista dos atos internacionais em vigor para o Brasil. Os dados desses cadastros não entraram neste site.",
   "tipo_aviso": "lacuna",
   "afeta": [
     "org:sistema-s",
@@ -15,11 +15,11 @@
   ],
   "gravidade": "baixa",
   "onde_procuramos": [
-    "Portal do TCU (acesso automático bloqueado em 2026-11-15; lida só a notícia sobre a DN 216/2025 no Wayback)",
-    "Busca na web por lista oficial dos conselhos de fiscalização profissional (só achamos acórdãos e páginas dos próprios conselhos)",
+    "Portal do TCU: só a notícia sobre a DN 216/2025, em cópia do Wayback Machine (o portal bloqueava a consulta automática em 2026-11-15)",
+    "Busca na web por lista oficial dos conselhos de fiscalização profissional (só aparecem acórdãos e páginas dos próprios conselhos)",
     "Leis de criação dos serviços sociais autônomos (Planalto, cópias do Wayback)",
     "Lei 9.637/1998 e Lei 9.790/1999 (Planalto, cópias do Wayback)",
-    "Decretos de promulgação no Planalto e API de legislação do Senado"
+    "Decretos de promulgação no Planalto e dados abertos de legislação do Senado"
   ],
   "fontes": [
     {

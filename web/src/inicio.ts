@@ -136,7 +136,7 @@ export class Inicio {
         .map(([id, e]) => `<li><a href="#/inicio/e/${esc(id)}">${esc(e!.nome)}</a></li>`)
         .join("");
       return `<section class="tira p-${b.classe}">
-        <a class="tira-topo" href="#/mapa?n=regiao:${b.classe}" title="${esc(t("Ver no organograma"))}">
+        <a class="tira-topo" href="#/mapa?${b.classe === "entes" ? "nivel=estados" : `n=regiao:${b.classe}`}" title="${esc(t("Ver no organograma"))}">
           <h3>${esc(b.titulo())}</h3>
         </a>
         <ul>${itens}</ul>

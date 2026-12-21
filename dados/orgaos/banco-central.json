@@ -19,11 +19,11 @@
         }
       ],
       "confianca": "inferido",
-      "nota": "A LC 179/2021 diz que o Banco Central não se vincula a ministério nem se subordina hierarquicamente; o pusemos direto sob o Poder Executivo federal por ser autarquia da União. A posição é leitura nossa. O SIORG põe o Banco Central (unidade 89) sob a Presidência da República (unidade 26), como faz com os ministérios; aqui seguimos o mesmo critério dos ministérios, que ficam sob o Poder Executivo federal."
+      "nota": "A LC 179/2021 diz que o Banco Central não se vincula a ministério nem se subordina hierarquicamente; no organograma, ele fica direto sob o Poder Executivo federal por ser autarquia da União. A posição é interpretação deste site. O SIORG põe o Banco Central (unidade 89) sob a Presidência da República (unidade 26), como faz com os ministérios; aqui vale o mesmo critério dos ministérios, que ficam sob o Poder Executivo federal."
     },
     "vigencia": {
       "confianca": "inferido",
-      "nota": "Data calculada por nós: a Lei 4.595/1964 entrou em vigor 90 dias após a publicação (art. 65), no DOU de 31/12/1964 (suplemento)."
+      "nota": "Data calculada pela regra da lei: a Lei 4.595/1964 entrou em vigor 90 dias após a publicação (art. 65), no DOU de 31/12/1964 (suplemento)."
     }
   },
   "fontes": [
@@ -48,7 +48,7 @@
     "de": "1965-03-31",
     "ate": null,
     "incerta": true,
-    "nota": "Criado pela Lei 4.595/1964, que transformou a Superintendência da Moeda e do Crédito em autarquia com o nome de Banco Central da República do Brasil (art. 8º); a lei entrou em vigor 90 dias após a publicação (art. 65), data calculada por nós. A autonomia atual vem da LC 179/2021."
+    "nota": "Criado pela Lei 4.595/1964, que transformou a Superintendência da Moeda e do Crédito em autarquia com o nome de Banco Central da República do Brasil (art. 8º); a lei entrou em vigor 90 dias após a publicação (art. 65); a data é cálculo a partir dessa regra. A autonomia atual vem da LC 179/2021."
   },
   "confianca": "oficial",
   "notas": "Esboço criado em f0-executivo para servir de alvo às relações do art. 84, XIV; completado em f0-dinheiro, que passou a ser dona do órgão. Cargos: cargo:presidente-do-banco-central e cargo:diretor-do-banco-central; nomeação e aprovação pelo Senado modeladas por cargo (rel:presidente-nomeia-presidente-do-banco-central, rel:presidente-nomeia-diretor-do-banco-central, rel:senado-aprova-indicacao-presidente-do-banco-central e rel:senado-aprova-indicacao-diretor-do-banco-central). Órgãos internos e Copom não foram modelados. Ver aviso:govbr-lista-ministerios-inclui-banco-central.",
@@ -68,7 +68,7 @@
     {
       "ref": "norma:lc-179-2021",
       "dispositivo": "art. 3º",
-      "nota": "Diretoria Colegiada; a estrutura interna está no Regimento Interno do Banco Central (Resolução BCB nº 340/2023, citada no DOU), não pesquisado"
+      "nota": "Diretoria Colegiada; a estrutura interna está no Regimento Interno do Banco Central (Resolução BCB nº 340/2023, citada no DOU), que não consta deste site"
     }
   ]
 }

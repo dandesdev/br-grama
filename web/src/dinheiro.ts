@@ -7,6 +7,7 @@
 import { classeDoPoder } from "./cores.ts";
 import { Dados, normalizar, reais, type Entidade, type ValoresOrcamento } from "./dados.ts";
 import { LOCALE, t } from "./i18n.ts";
+import { tarja } from "./motivos.ts";
 import { cabecalho, esc, secao } from "./pecas.ts";
 
 const PODERES = [
@@ -255,7 +256,7 @@ export class Dinheiro {
         const b = item.bloco;
         if (!b) {
           const nome = t("Outros {n} órgãos", { n: pequenos.length });
-          return `<button type="button" class="bloco-m bloco-outros t-${tamanho}" data-outros style="${estilo}" title="${esc(`${nome}\n${reais(somaPequenos)} (${pct(somaPequenos)})\n${t("Clique para ver cada um")}`)}"><span class="bm-nome">${tamanho === "pp" ? "+" : esc(nome)}</span>${tamanho === "g" || tamanho === "m" || tamanho === "p" ? `<span class="bm-valor">${reais(somaPequenos, true)}</span>` : ""}${tamanho === "g" || tamanho === "m" ? `<span class="bm-parte">${pct(somaPequenos)} · ${t("ver cada um")}</span>` : ""}</button>`;
+          return `<button type="button" class="bloco-m bloco-outros t-${tamanho}" data-outros style="${estilo}" title="${esc(`${nome}\n${reais(somaPequenos)} (${pct(somaPequenos)})\n${t("Clique para ver cada um")}`)}">${tarja("losangos")}<span class="bm-nome">${tamanho === "pp" ? "+" : esc(nome)}</span>${tamanho === "g" || tamanho === "m" || tamanho === "p" ? `<span class="bm-valor">${reais(somaPequenos, true)}</span>` : ""}${tamanho === "g" || tamanho === "m" ? `<span class="bm-parte">${pct(somaPequenos)} · ${t("ver cada um")}</span>` : ""}</button>`;
         }
         const curto = b.sigla ?? b.nome;
         const nome = tamanho === "g" || tamanho === "m" ? b.nome : tamanho ? curto : "";
@@ -289,7 +290,7 @@ export class Dinheiro {
     const d = this.dados;
     const uniao = d.orcamentoDe("ente:uniao");
     if (!uniao) {
-      this.el.innerHTML = `<p class="intro">${t("Ainda não há dados de orçamento.")}</p>`;
+      this.el.innerHTML = `<p class="intro">${t("Os dados do orçamento não estão disponíveis nesta versão do site.")}</p>`;
       return;
     }
     const ano = uniao.exercicio as number;
@@ -353,7 +354,7 @@ export class Dinheiro {
     const soma = this.total > vu.pagamentos_totais ? ` ${t("A soma dos blocos passa do total da União em {diferenca}: o total desconta os pagamentos de um órgão federal a outro, que nos blocos aparecem dos dois lados.", { diferenca: reais(this.total - vu.pagamentos_totais) })}` : "";
 
     this.el.innerHTML = `<div class="pagina">
-      ${cabecalho(`${t("Dinheiro")} <span class="vazado">${ano}</span>`, t("Quanto cada parte do Estado federal pagou no último ano fechado e quanto a União repassou a estados, municípios e outros. Valores pagos no ano, inclusive restos a pagar de anos anteriores; a dotação aprovada aparece ao passar o mouse e no painel. Fonte: Tesouro Nacional."), "dinheiro-topo")}
+      ${cabecalho("discos", `${t("Dinheiro")} <span class="vazado">${ano}</span>`, t("Quanto cada parte do Estado federal pagou no último ano fechado e quanto a União repassou a estados, municípios e outros. Valores pagos no ano, inclusive restos a pagar de anos anteriores; a dotação aprovada aparece ao passar o mouse e no painel. Fonte: Tesouro Nacional."), "dinheiro-topo")}
       <section class="mosaico-faixa">
         <div class="mosaico-topo">
           <div class="mosaico-grupos filtros-poder" role="group" aria-label="${t("O que o mosaico mostra")}">${chips}</div>

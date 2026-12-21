@@ -23,6 +23,25 @@ const ROTULO_CAMPO: Record<string, () => string> = {
   vigencia: () => t("Vigência"),
   resumo: () => t("Resumo"),
   nome: () => t("Nome"),
+  // Os mesmos rótulos dos fatos da página, para o leitor não ver o nome interno do campo.
+  provimento: () => t("Como se chega"),
+  provimento_casos: () => t("Como se chega"),
+  provimento_nota: () => t("Como se chega"),
+  mandato: () => t("Mandato"),
+  vagas: () => t("Vagas"),
+  vagas_nota: () => t("Vagas"),
+  requisitos: () => t("Requisitos"),
+  capital: () => t("Capital"),
+  tipo_objeto: () => t("Tipo"),
+  relativo_a: () => t("De quem"),
+  instancia_de: () => t("Órgão típico"),
+  nome_civil: () => t("Nome civil"),
+  etapas: () => t("Etapas"),
+  de: () => t("Quem age"),
+  para: () => t("Sobre quem"),
+  quorum: () => t("Quórum"),
+  orgao_exercicio: () => t("No órgão"),
+  condicao: () => t("Condição"),
 };
 
 /** Quantos itens de uma lista aparecem antes do botão "Ver mais" (D71); nas relações, menos, porque são muitos verbos. */
@@ -330,7 +349,7 @@ export class Painel {
     const aberto = this.aberto.has(e.id);
     const porCampo = Object.entries(e.campos ?? {})
       .filter(([campo, c]) => (c.fontes?.length && !mostrados.includes(campo)) || c.nota)
-      .map(([campo, c]) => `<h3>${t("Fonte do campo “{campo}”", { campo: esc(ROTULO_CAMPO[campo]?.() ?? campo) })}</h3>${mostrados.includes(campo) ? "" : this.fontes(c.fontes)}${c.nota ? `<p class="dispositivo">${esc(c.nota)}</p>` : ""}`)
+      .map(([campo, c]) => `<h3>${t("Sobre “{campo}”", { campo: esc(ROTULO_CAMPO[campo]?.() ?? campo) })}</h3>${mostrados.includes(campo) ? "" : this.fontes(c.fontes)}${c.nota ? `<p class="dispositivo">${esc(c.nota)}</p>` : ""}`)
       .join("");
     const mais = e.mais_informacoes?.length
       ? `<h3>${t("Mais informações")}</h3><ul>${e.mais_informacoes
@@ -665,7 +684,7 @@ export class Painel {
         this.fato(t("Afeta"), (e.afeta as string[]).map((a) => this.link(a)).join(", ")),
       );
       const onde = (e.onde_procuramos as string[] | undefined) ?? [];
-      secoes.push({ id: "onde", titulo: t("Onde procuramos"), html: onde.length ? `<ul class="marcadores">${onde.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>` : "" });
+      secoes.push({ id: "onde", titulo: t("Fontes consultadas"), html: onde.length ? `<ul class="marcadores">${onde.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>` : "" });
     }
     if (e.tipo === "variacao") {
       resumo.push(
@@ -679,7 +698,7 @@ export class Painel {
       resumo.push(
         e.capital ? this.fato(t("Capital"), this.link(e.capital as string), this.chipsCampo(e, "capital")) : "",
         e.contido_em ? this.fato(t("Estado"), this.link(e.contido_em as string)) : "",
-        this.fato(t("Organograma"), `<a class="link" href="#/mapa?n=regiao:entes&amp;ente=${esc(e.id)}">${t("Ver os órgãos deste ente")}</a>`),
+        this.fato(t("Organograma"), `<a class="link" href="#/mapa?ente=${esc(e.id)}&amp;nivel=${/^ente:[a-z]{2}-/.test(e.id) ? "municipios" : "estados"}">${t("Ver os órgãos deste ente")}</a>`),
       );
     }
     resumo.push(this.baseLegal(e));
@@ -784,7 +803,7 @@ export class Painel {
       ${et.prazo || et.quorum ? `<h3>${t("Regras")}</h3><p>${[this.prazo(et.prazo), this.quorum(et.quorum)].filter(Boolean).join("<br>")}</p>` : ""}
       ${et.remete_a ? `<p>${t("Segue o rito de: {processo}", { processo: this.link(et.remete_a) })}</p>` : ""}
       ${efeito ? `<div class="aviso"><span class="icone" aria-hidden="true">⏱</span><div>${esc(regime!.nome)}: ${esc(efeito.prazo?.texto ?? efeito.nota ?? "")}</div></div>` : ""}
-      <h3>${t("Base legal")}</h3>${this.fontes(et.fontes) || `<p>${t("Sem fonte registrada.")}</p>`}
+      <h3>${t("Base legal")}</h3>${this.fontes(et.fontes) || `<p>${t("Sem base legal indicada para esta etapa.")}</p>`}
       ${et.seguintes.length ? `<h3>${t("Depois")}</h3><ul class="seguintes">${et.seguintes
         .map((s) => `<li><button class="link" data-etapa="${esc(s.para)}" data-processo="${esc(p.id)}">→ ${numero.get(s.para)}. ${esc(etapas.find((e) => e.id === s.para)?.acao)}</button>${s.quando ? `<br><span class="dispositivo">${t("se {condicao}", { condicao: esc(s.quando) })}</span>` : ""}</li>`)
         .join("")}</ul>` : `<p class="intro">${t("Fim do processo.")}</p>`}`;
@@ -815,10 +834,10 @@ export class Painel {
     const avisos = this.dados.todas("aviso");
     this.el.innerHTML = `
       <h2>${t("Avisos sobre as fontes")}</h2>
-      <p class="intro">${t("Onde as fontes oficiais falham: informação que não encontramos, fontes que se contradizem, sigilo e textos desatualizados.")}</p>${avisoIdioma()}
+      <p class="intro">${t("Onde as fontes oficiais falham: informação que elas não trazem, fontes que se contradizem, sigilo e textos desatualizados.")}</p>${avisoIdioma()}
       <ul>${avisos
         .map((a) => `<li class="aviso"><span class="icone" aria-hidden="true">⚠</span><div>${this.link(a.id)}<br>${esc(a.resumo)}</div></li>`)
-        .join("") || `<li>${t("Nenhum aviso registrado.")}</li>`}</ul>`;
+        .join("") || `<li>${t("Nenhum aviso.")}</li>`}</ul>`;
   }
 
   /** Sem nada para mostrar (o organograma sem seleção): o painel fica vazio e escondido. */

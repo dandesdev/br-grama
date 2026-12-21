@@ -4,7 +4,7 @@
   "nome": "Tribunal de Contas do Estado de Mato Grosso",
   "sigla": "TCE-MT",
   "resumo": "Auxilia a Assembleia Legislativa no controle externo do estado de Mato Grosso e as Câmaras Municipais no controle externo dos municípios. Sede: Cuiabá.",
-  "detalhes": "Abrange: Mato Grosso. Sede: Cuiabá (MT). Fiscaliza também os municípios do estado, como no arquétipo. Tem sete conselheiros (CF, art. 75, parágrafo único) e segue, no que couber, as regras do TCU. Desde a EC 139/2026, a Constituição declara os tribunais de contas instituições permanentes e essenciais ao controle externo.",
+  "detalhes": "Abrange: Mato Grosso. Sede: Cuiabá (MT). Fiscaliza também os municípios do estado, como na estrutura típica. Tem sete conselheiros (CF, art. 75, parágrafo único) e segue, no que couber, as regras do TCU. Desde a EC 139/2026, a Constituição declara os tribunais de contas instituições permanentes e essenciais ao controle externo.",
   "tipo_orgao": "tribunal-de-contas",
   "poder": "legislativo",
   "esfera": "estadual",
@@ -40,7 +40,7 @@
   "vigencia": {
     "de": null,
     "ate": null,
-    "nota": "Data de criação não pesquisada. O tribunal existe na data de referência: o site oficial está ativo, e a EC 139/2026 (em vigor desde 6/5/2026) declara os tribunais de contas instituições permanentes."
+    "nota": "A data de criação não consta deste site. O tribunal existe em 1º/10/2026: o site oficial está ativo, e a EC 139/2026 (em vigor desde 6/5/2026) declara os tribunais de contas instituições permanentes."
   },
   "confianca": "oficial",
   "verificacao": {
@@ -52,7 +52,7 @@
   "notas": "Nome e endereço conforme a página inicial do site (acesso em 2026-10-22; cópia bruta em pesquisa/brutos/tces/2026-10-22/mt.html; mt-contato.html; texto da Carta de serviços em mt-carta-de-servicos-2019.txt). Endereço da sede: \"Prédio Sede – Edifício Marechal Rondon. Endereço: Rua Conselheiro Benjamin Duarte Monteiro, nº 1 Centro Político Administrativo - Cuiabá-MT (Carta de serviços ao usuário, 3. ed., 2019)\". O site do TCE-MT monta o rodapé por JavaScript e rejeita acessos automatizados (página 'Request Rejected'); o endereço não pôde ser lido nele. Usamos a Carta de serviços ao usuário do próprio TCE-MT (3. ed., 2019), que é de 2019: o endereço pode ter mudado, mas a sede em Cuiabá é a mesma citada nas notícias do site. Não há contido_em: o arquétipo estadual (org:arquetipo-estadual-tce) também não tem, porque ainda não há nó de Poder Legislativo estadual.",
   "campos": {
     "sigla": {
-      "nota": "Padronizamos a forma TCE-MT. Formas usadas no próprio site: TCE-MT."
+      "nota": "Forma adotada aqui: TCE-MT. No site do tribunal aparece: TCE-MT."
     }
   }
 }

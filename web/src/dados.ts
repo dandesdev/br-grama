@@ -715,7 +715,7 @@ export interface NoMapa {
   s?: string;
   t: string;
   f?: string;
-  /** Esfera, só nos nós dos entes (estados, DF e municípios): o organograma os separa por ela. */
+  /** Esfera, quando não é federal: o organograma reparte cada parte por nível (D86). "-" é sem esfera registrada. */
   e?: string;
   /** Poder, para a cor (o do órgão; num cargo, o do órgão dele). */
   p?: string;

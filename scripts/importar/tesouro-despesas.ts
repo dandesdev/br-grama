@@ -229,7 +229,7 @@ interface DefFluxo { relacao: string; recorte: Recorte; nota?: string }
 const JUDICIARIO = ["STF", "STJ", "JF", "JM", "JE", "JT", "JDFT", "CNJ"];
 export const DESCRICAO_SUPERVISAO =
   "encargos financeiros da União (inclusive sentenças judiciais), aposentadorias e pensões civis, transferências a estados, DF e municípios (inclusive o Fundo Constitucional do DF), operações oficiais de crédito e refinanciamento da dívida";
-const NOTA_SUPERVISAO = `Na lei orçamentária, os recursos sob supervisão (unidades 71xxx a 75xxx: ${DESCRICAO_SUPERVISAO}) são órgãos próprios; ficam fora do número principal e aparecem à parte (D47).`;
+const NOTA_SUPERVISAO = `Na lei orçamentária, os recursos sob supervisão (unidades 71xxx a 75xxx: ${DESCRICAO_SUPERVISAO}) são órgãos próprios; ficam fora do número principal e aparecem à parte.`;
 const NOTA_AGREGADO = "Sem as aplicações intraorçamentárias (modalidade 91), pagas de um órgão federal a outro, que seriam contadas duas vezes.";
 
 const ministerio = (de: string, orgao: string, nota?: string): DefMetrica => ({ de, recorte: { orgao }, nota });
@@ -514,7 +514,7 @@ function gerar(verificacaoNotas?: string) {
             sob_supervisao: {
               valores: somar(supervisao),
               unidades_orcamentarias: [...new Set(supervisao.map((l) => l.uo))].sort(),
-              nota: `Recursos sob supervisão deste órgão (D47): ${DESCRICAO_SUPERVISAO}.`,
+              nota: `Recursos sob supervisão deste órgão: ${DESCRICAO_SUPERVISAO}.`,
             },
           }
         : {}),

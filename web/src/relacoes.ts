@@ -139,7 +139,7 @@ export class Relacoes {
       `<div class="rel-col ${classe}"><p class="rel-cabeca">${esc(titulo)}</p>${lista.map((c) => this.cartao(c)).join("") || `<p class="rel-nada">${esc(vazio)}</p>`}</div>`;
     this.el.innerHTML = `<div class="rel">
       <svg class="rel-fios" aria-hidden="true"></svg>
-      ${coluna(entra, "rel-entra", t("Recebe a ação de"), t("Nenhuma relação registrada neste sentido."))}
+      ${coluna(entra, "rel-entra", t("Recebe a ação de"), t("Este site não traz relações neste sentido."))}
       <div class="rel-centro"><div class="rel-foco ${classeDoPoder(no.p)}">
         ${emblema(id, 4, 3)}
         ${onde ? `<p class="rel-onde">${esc(onde)}</p>` : ""}
@@ -148,7 +148,7 @@ export class Relacoes {
         <p class="rel-sub">${esc(tipo)}</p>
         <button type="button" class="link" data-estrutura="${esc(id)}">${t("Ver na estrutura")}</button>
       </div></div>
-      ${coluna(sai, "rel-sai", t("Age sobre"), t("Nenhuma relação registrada neste sentido."))}
+      ${coluna(sai, "rel-sai", t("Age sobre"), t("Este site não traz relações neste sentido."))}
     </div>`;
     this.pedirFios();
   }

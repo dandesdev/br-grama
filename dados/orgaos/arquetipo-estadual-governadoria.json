@@ -2,7 +2,7 @@
   "id": "org:arquetipo-estadual-governadoria",
   "tipo": "orgao",
   "nome": "Governadoria do Estado",
-  "resumo": "Chefia do Poder Executivo estadual, exercida pelo governador. O vice-governador também fica neste nó.",
+  "resumo": "Chefia do Poder Executivo estadual, exercida pelo governador. O vice-governador também aparece aqui.",
   "detalhes": "A CF fala em Governador e Vice-Governador, eleitos juntos, mas não descreve o órgão de chefia; a estrutura (gabinete, casa civil, casa militar e outros) vem da Constituição e das leis de cada estado.",
   "tipo_orgao": "executivo-chefia",
   "poder": "executivo",
@@ -24,7 +24,7 @@
         }
       ],
       "confianca": "inferido",
-      "nota": "A CF não diz que a chefia é um órgão dentro do Poder Executivo estadual; seguimos o modelo federal (org:presidencia-da-republica dentro de org:poder-executivo-federal, art. 76) e o municipal (org:arquetipo-municipal-prefeitura)."
+      "nota": "A CF não diz que a chefia é um órgão dentro do Poder Executivo estadual; a posição segue o modelo federal, em que a Presidência da República fica dentro do Poder Executivo (art. 76), e o municipal, com a Prefeitura."
     }
   },
   "vigencia": {

@@ -3,7 +3,7 @@
   "tipo": "processo",
   "nome": "Execução da despesa pública",
   "resumo": "Como o dinheiro do orçamento é gasto: programação financeira, empenho, liquidação e pagamento; o que fica sem pagar no fim do ano vira restos a pagar.",
-  "detalhes": "A lei orçamentária autoriza o gasto (dotação); o empenho reserva a dotação e cria a obrigação de pagar; a liquidação confere que o bem foi entregue ou o serviço prestado; o pagamento tira o dinheiro do caixa. Os números de orçamento do site (D46) vêm dessas etapas: dotação, empenhado, liquidado e pago, mais os restos a pagar pagos. As etapas são as mesmas nos outros Poderes, no Ministério Público e na Defensoria, que usam o sistema de execução mantido pelo Executivo (LRF, art. 48, § 6º).",
+  "detalhes": "A lei orçamentária autoriza o gasto (dotação); o empenho reserva a dotação e cria a obrigação de pagar; a liquidação confere que o bem foi entregue ou o serviço prestado; o pagamento tira o dinheiro do caixa. Os números de orçamento do site vêm dessas etapas: dotação, empenhado, liquidado e pago, mais os restos a pagar pagos. As etapas são as mesmas nos outros Poderes, no Ministério Público e na Defensoria, que usam o sistema de execução mantido pelo Executivo (LRF, art. 48, § 6º).",
   "forma": "linha",
   "etapas": [
     {
@@ -330,7 +330,7 @@
       "id": "calamidade-publica",
       "nome": "Calamidade pública reconhecida",
       "resumo": "Enquanto durar a calamidade reconhecida pelo Legislativo, ficam dispensados os resultados fiscais e a limitação de empenho",
-      "detalhes": "Vale com o reconhecimento pelo Congresso, para a União, ou pela Assembleia Legislativa, para estados e municípios (LRF, art. 65, caput, II). Ver proc:calamidade-publica-nacional.",
+      "detalhes": "Vale com o reconhecimento pelo Congresso, para a União, ou pela Assembleia Legislativa, para estados e municípios (LRF, art. 65, caput, II). Ver o processo \"Calamidade pública de âmbito nacional\".",
       "quem_aciona": [
         "org:congresso-nacional"
       ],

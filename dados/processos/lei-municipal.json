@@ -3,7 +3,7 @@
   "tipo": "processo",
   "nome": "Processo legislativo da lei municipal",
   "resumo": "Caminho de um projeto de lei no município típico: segue as linhas básicas do processo federal, numa Casa só, a Câmara Municipal, com sanção ou veto do prefeito.",
-  "detalhes": "A CF manda cada município reger-se por lei orgânica (art. 29) e prevê a iniciativa popular municipal (art. 29, XIII). O STF aplica aos municípios as reservas de iniciativa do art. 61, § 1º (RE 590.829, Tema 223; Tema 917). Cada etapa remete à etapa equivalente de proc:lei-ordinaria; prazos e quóruns exatos estão na lei orgânica e no regimento de cada Câmara.",
+  "detalhes": "A CF manda cada município reger-se por lei orgânica (art. 29) e prevê a iniciativa popular municipal (art. 29, XIII). O STF aplica aos municípios as reservas de iniciativa do art. 61, § 1º (RE 590.829, Tema 223; Tema 917). Cada etapa segue a equivalente da lei ordinária federal; prazos e quóruns exatos estão na lei orgânica e no regimento de cada Câmara.",
   "forma": "linha",
   "produz": "obj:lei-municipal",
   "etapas": [
@@ -300,7 +300,7 @@
   "campos": {
     "etapas": {
       "confianca": "oficial",
-      "nota": "Etapas conferidas nas leis orgânicas de São Paulo e do Rio de Janeiro, que as preveem expressamente no molde do art. 66 da CF; os textos lidos são os compilados pelas Câmaras, até a Emenda 44/2025 (SP) e a Emenda 43/2025 (Rio). As demais leis orgânicas não foram lidas; o STF aplica aos municípios as reservas de iniciativa do modelo federal."
+      "nota": "As leis orgânicas de São Paulo e do Rio de Janeiro preveem as etapas expressamente, no molde do art. 66 da CF; os textos consultados são os compilados pelas Câmaras, até a Emenda 44/2025 (SP) e a Emenda 43/2025 (Rio). As demais leis orgânicas não entraram na consulta; o STF aplica aos municípios as reservas de iniciativa do modelo federal."
     }
   },
   "confianca": "oficial",

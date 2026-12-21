@@ -3,7 +3,7 @@
   "tipo": "processo",
   "nome": "Processo legislativo da lei estadual",
   "resumo": "Caminho de um projeto de lei no estado típico: segue as linhas básicas do processo federal, mas numa Casa só, a Assembleia Legislativa, com sanção ou veto do governador.",
-  "detalhes": "O STF entende que os estados devem absorver as linhas básicas do processo legislativo federal, inclusive as reservas de iniciativa (ADI 637), com base no art. 25 da CF (regra da simetria). Cada etapa remete à etapa equivalente de proc:lei-ordinaria; prazos e quóruns exatos estão na Constituição e no regimento de cada estado.",
+  "detalhes": "O STF entende que os estados devem absorver as linhas básicas do processo legislativo federal, inclusive as reservas de iniciativa (ADI 637), com base no art. 25 da CF (regra da simetria). Cada etapa segue a equivalente da lei ordinária federal; prazos e quóruns exatos estão na Constituição e no regimento de cada estado.",
   "forma": "linha",
   "produz": "obj:lei-estadual",
   "etapas": [
@@ -135,7 +135,7 @@
         "org:arquetipo-estadual-assembleia-legislativa"
       ],
       "acao": "A Assembleia mantém ou derruba o veto",
-      "detalhes": "Nas Constituições lidas (SP, BA, PA e GO), a Assembleia tem 30 dias e só derruba o veto pela maioria absoluta dos deputados, como no art. 66, § 4º; vencido o prazo, o veto passa à frente das demais matérias.",
+      "detalhes": "Nas Constituições consultadas (SP, BA, PA e GO), a Assembleia tem 30 dias e só derruba o veto pela maioria absoluta dos deputados, como no art. 66, § 4º; vencido o prazo, o veto passa à frente das demais matérias.",
       "remete_a": "proc:lei-ordinaria",
       "fontes": [
         {
@@ -280,7 +280,7 @@
   "campos": {
     "etapas": {
       "confianca": "oficial",
-      "nota": "As etapas seguem o modelo federal, que os estados devem absorver nas linhas básicas (ADI 637); o STF adverte que a simetria não vale para tudo (ADI 4.298 MC). A revisão (verificacao-f0-tipicos) conferiu as etapas nas Constituições de SP, BA, PA e GO, que as preveem expressamente; prazos e detalhes mudam de estado para estado, e as outras 22 Constituições não foram lidas."
+      "nota": "As etapas seguem o modelo federal, que os estados devem absorver nas linhas básicas (ADI 637); o STF adverte que a simetria não vale para tudo (ADI 4.298 MC). As Constituições de SP, BA, PA e GO preveem as etapas expressamente; prazos e detalhes mudam de estado para estado, e as outras 22 Constituições não entraram na consulta."
     }
   },
   "confianca": "oficial",

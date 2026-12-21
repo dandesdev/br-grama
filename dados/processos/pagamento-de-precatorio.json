@@ -76,7 +76,7 @@
         "cargo:juiz-do-trabalho"
       ],
       "acao": "O juiz requisita o pagamento direto à autoridade citada na causa, que paga em 60 dias, sem precatório",
-      "detalhes": "Se a requisição não é atendida, o juiz determina o sequestro do valor (Lei 10.259/2001, art. 17, § 2º; Lei 12.153/2009, art. 13, § 1º). O prazo de 60 dias está nas leis dos juizados federais e da Fazenda Pública; fora delas, o prazo da RPV depende da lei processual e da lei de cada ente, não conferidas aqui.",
+      "detalhes": "Se a requisição não é atendida, o juiz determina o sequestro do valor (Lei 10.259/2001, art. 17, § 2º; Lei 12.153/2009, art. 13, § 1º). O prazo de 60 dias está nas leis dos juizados federais e da Fazenda Pública; fora delas, o prazo da RPV depende da lei processual e da lei de cada ente, que não constam deste site.",
       "prazo": {
         "texto": "60 dias da entrega da requisição (Lei 10.259/2001, art. 17; Lei 12.153/2009, art. 13, I)",
         "valor": 60,
@@ -138,7 +138,7 @@
         "org:justica-do-trabalho"
       ],
       "acao": "O tribunal comunica ao ente devedor os precatórios apresentados até 1º de fevereiro, para o orçamento do ano seguinte",
-      "detalhes": "A data de 1º de fevereiro é da EC 136/2025; a Resolução CNJ 303/2019 ainda fala em 2 de abril (aviso:resolucao-cnj-303-desatualizada-ec-136). Os precatórios apresentados depois entram no orçamento de dois anos depois.",
+      "detalhes": "A data de 1º de fevereiro é da EC 136/2025; a Resolução CNJ 303/2019 ainda fala em 2 de abril (ver o aviso \"Resolução CNJ 303/2019 (precatórios) não foi atualizada depois da EC 136/2025\"). Os precatórios apresentados depois entram no orçamento de dois anos depois.",
       "prazo": {
         "texto": "Precatórios apresentados até 1º de fevereiro entram no orçamento do exercício seguinte (art. 100, § 5º)"
       },
@@ -156,7 +156,7 @@
       "datas": [
         {
           "de": "2026-02-01",
-          "nota": "Corte dos precatórios que entram no orçamento de 2027 e devem ser pagos até 31/12/2027. Cai num domingo; a CF não diz o que fazer, então usamos a data da regra."
+          "nota": "Corte dos precatórios que entram no orçamento de 2027 e devem ser pagos até 31/12/2027. Cai num domingo; a CF não diz o que fazer; a data mostrada é a da regra."
         },
         {
           "de": "2027-02-01",

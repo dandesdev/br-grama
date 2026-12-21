@@ -336,13 +336,13 @@ for (const id of Object.keys(regiaoDe)) {
   if (e.tipo_orgao) no.f = e.tipo_orgao as string;
   // O organograma junta irmãos por tipo (D74): objetos pelo tipo de objeto; entes, primeiro pela esfera.
   if (e.tipo === "objeto" && e.tipo_objeto) no.f = e.tipo_objeto as string;
-  if (regiaoDe[id] === "entes") {
-    const esfera = (orgao?.esfera ?? e.esfera) as string | undefined;
-    if (esfera) no.e = esfera;
-  }
+  // A esfera de todo nó que não é federal: o organograma reparte cada parte do Estado por nível (D86).
+  // Sem esfera registrada (alguns objetos, comuns a todos os níveis), "-".
+  const esfera = (orgao?.esfera ?? e.esfera) as string | undefined;
+  if (esfera !== "federal") no.e = esfera ?? "-";
   if (orgao?.poder) no.p = orgao.poder as string;
   // Órgão (ou cargo de órgão) de um estado ou município específico: de quem é e que órgão típico ele é ali (D83).
-  if (regiaoDe[id] === "entes" && orgao?.ente && orgao.ente !== "ente:uniao" && !orgao.arquetipo) {
+  if (orgao?.ente && orgao.ente !== "ente:uniao" && !orgao.arquetipo) {
     no.en = orgao.ente as string;
     if (e.instancia_de && ehNoMapa(e.instancia_de as string)) no.i = e.instancia_de as string;
   }
@@ -369,8 +369,15 @@ for (const a of dadosCompletos.todas("aviso"))
     if (no) avisosMapa.add(no);
   }
 // Quantos nós o organograma tem em cada parte: o Início mostra sem baixar o mapa (D77).
+// A parte é a do nó mais alto: fora de "entes", a região; dentro, o Poder do órgão (D86, igual a web/src/mapa.ts).
 nucleo.partes = {};
-for (const no of Object.values(nosMapa)) nucleo.partes[no.r] = (nucleo.partes[no.r] ?? 0) + 1;
+const PODERES_DO_MAPA = new Set(["povo", "legislativo", "executivo", "judiciario"]);
+for (const id of Object.keys(nosMapa)) {
+  let alto = nosMapa[id];
+  while (alto.pai) alto = nosMapa[alto.pai];
+  const parte = alto.r !== "entes" ? alto.r : alto.t === "objeto" ? "objetos" : PODERES_DO_MAPA.has(alto.p ?? "") ? alto.p! : "funcoes";
+  nucleo.partes[parte] = (nucleo.partes[parte] ?? 0) + 1;
+}
 // As exceções de estados e municípios, para o organograma de um ente específico (D83).
 const variacoesMapa: NonNullable<ArquivoMapa["variacoes"]> = dadosCompletos.todas("variacao").map((v) => {
   const [de, por] = [v.difere_de as string | undefined, v.instancia as string | undefined];

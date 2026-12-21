@@ -67,7 +67,9 @@
           <div id="mapa" class="so-estrutura" tabindex="-1"></div>
           <div id="relacoes" class="so-relacoes"></div>
           <ul class="legenda so-estrutura" aria-label="Legenda" data-t-attr="aria-label">
-            <li><span class="forma m-orgao p-povo" aria-hidden="true"></span><span data-t>Povo</span></li>
+            <li class="faz"><span class="sinal-pagina" aria-hidden="true"></span><span data-t>Abre a página</span></li>
+            <li class="faz"><span class="amostra-ramo" aria-hidden="true"><span class="sinal"></span></span><span data-t>Abre o ramo</span></li>
+            <li class="sep"><span class="forma m-orgao p-povo" aria-hidden="true"></span><span data-t>Povo</span></li>
             <li><span class="forma m-orgao p-legislativo" aria-hidden="true"></span><span data-t>Legislativo</span></li>
             <li><span class="forma m-orgao p-executivo" aria-hidden="true"></span><span data-t>Executivo</span></li>
             <li><span class="forma m-orgao p-judiciario" aria-hidden="true"></span><span data-t>Judiciário</span></li>
@@ -99,6 +101,7 @@
       </div>
       <div id="folha" data-estado="recolhida">
         <button id="alca" class="so-celular" aria-controls="painel" aria-expanded="false"><span class="puxador" aria-hidden="true"></span><span id="alca-titulo" data-t>Como funciona o Estado brasileiro</span></button>
+        <div id="largura" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="painel" aria-label="Largura do painel" title="Arraste para mudar a largura. Duplo clique volta à largura padrão." data-t-attr="aria-label title"></div>
         <aside id="painel" aria-live="polite"></aside>
       </div>
     </main>

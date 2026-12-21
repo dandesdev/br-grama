@@ -140,7 +140,7 @@ export class Matriz {
     // com o filtro ainda aplicado).
     if (this.el.querySelector(".matriz")) return;
     this.el.innerHTML = `<div class="pagina">
-      ${cabecalho(t("Competências"), `<span class="matriz-intro"></span>`, "matriz-topo")}
+      ${cabecalho("losangos", t("Competências"), `<span class="matriz-intro"></span>`, "matriz-topo")}
       <div class="filtros matriz-filtros">
         <select name="vista" aria-label="${t("O que mostrar")}">
           ${Object.entries(VISTAS).map(([v, { rotulo }]) => `<option value="${v}"${v === this.vista ? " selected" : ""}>${rotulo}</option>`).join("")}
@@ -181,7 +181,7 @@ export class Matriz {
     this.el.querySelector<HTMLInputElement>("[name=busca-materia]")!.placeholder = t("Filtrar {o_que}…", { o_que: VISTAS[this.vista].rotulo.toLowerCase() });
     const materias = this.dados.todas("objeto").filter((o) => o.tipo_objeto === this.vista);
     if (!materias.length) {
-      corpo.innerHTML = `<tr><td colspan="${COLUNAS.length + 1}" class="intro">${t("Ainda em pesquisa.")}</td></tr>`;
+      corpo.innerHTML = `<tr><td colspan="${COLUNAS.length + 1}" class="intro">${t("Esta parte não está disponível nesta versão do site.")}</td></tr>`;
       return;
     }
     const todas = materias

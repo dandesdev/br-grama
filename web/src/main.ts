@@ -8,6 +8,7 @@ import { Dinheiro } from "./dinheiro.ts";
 import { Calendario } from "./calendario.ts";
 import { mostrarSobre } from "./sobre.ts";
 import { Painel } from "./painel.ts";
+import { ligarLargura, manterAVista } from "./largura.ts";
 import { Busca, type Achado } from "./busca.ts";
 import { ListaProcessos } from "./processos.ts";
 import { emIngles, t, traduzirHtml, trocarIdioma } from "./i18n.ts";
@@ -61,7 +62,7 @@ function carregarMapa(): Promise<void> {
   pedidoMapa = Promise.all([import("./mapa.ts"), import("./relacoes.ts"), carga.mapa()]).then(([m, rel, arq]) => {
     espera.remove();
     mapa = new m.Mapa($("mapa"), $("mapa-trilha"), dados, arq, {
-      ir: (entidade, raiz, ente) => ir({ aba: "mapa", entidade: entidade ?? undefined, nivel: raiz ?? undefined, ente: ente ?? undefined, processo: estado.processo }),
+      ir: (entidade, raiz, ente, andar) => ir({ aba: "mapa", entidade: entidade ?? undefined, nivel: raiz ?? undefined, ente: ente ?? undefined, andar: andar === "tudo" ? undefined : andar, processo: estado.processo }),
       municipios: () => carga.municipios(),
     }, BLOCOS);
     relacoes = new rel.Relacoes($("relacoes"), dados, arq, {
@@ -126,7 +127,7 @@ $("carregando").remove();
 // ---------- Endereços (D69 e) ----------
 // #/mapa · #/e/<id> (organograma com a entidade) · #/<aba> · #/<aba>/e/<id> · #/processos · #/p/<processo>[/<etapa>]
 // Parâmetros: ?p=<processo> (processo ativo fora da aba Processos), ?r=<regime>, ?n=<raiz da árvore>, ?ente=<estado ou município
-// escolhido no organograma> e ?m=rel (relações).
+// escolhido no organograma>, ?nivel=<nível da federação filtrado no organograma> e ?m=rel (relações).
 type Aba = "inicio" | "mapa" | "processos" | "matriz" | "dinheiro" | "calendario" | "sobre";
 interface Rota {
   aba: Aba;
@@ -140,8 +141,10 @@ interface Rota {
   nivel?: string;
   /** No organograma, as relações da entidade em vez da estrutura (D75). */
   vista?: "relacoes";
-  /** No organograma, o estado ou município escolhido em "Estados e municípios" (D83). */
+  /** No organograma, o estado ou município escolhido na barra dos níveis (D83). */
   ente?: string;
+  /** No organograma, o nível da federação filtrado: uniao, estados, municipios ou nacional (D86); sem ele, todos. */
+  andar?: string;
 }
 const SLUG: Record<Aba, string> = { inicio: "inicio", mapa: "mapa", processos: "processos", matriz: "competencias", dinheiro: "dinheiro", calendario: "calendario", sobre: "sobre" };
 const ABA_DO_SLUG = Object.fromEntries(Object.entries(SLUG).map(([a, s]) => [s, a as Aba])) as Record<string, Aba>;
@@ -162,6 +165,7 @@ function formatar(r: Rota): string {
   if (r.nivel && r.aba === "mapa" && !r.vista) params.set("n", r.nivel);
   if (r.vista && r.aba === "mapa") params.set("m", "rel");
   if (r.ente && r.aba === "mapa" && !r.vista) params.set("ente", r.ente);
+  if (r.andar && r.aba === "mapa" && !r.vista) params.set("nivel", r.andar);
   const q = params.toString().replace(/%3A/gi, ":");
   return `#/${caminho}${q ? `?${q}` : ""}`;
 }
@@ -192,6 +196,7 @@ function ler(hash: string): Rota {
   else if (rota.aba === "mapa") {
     rota.nivel = params.get("n") ?? undefined;
     rota.ente = params.get("ente") ?? undefined;
+    rota.andar = params.get("nivel") ?? undefined;
   }
   // Uma entidade que não está no núcleo (aviso, relação, exceção) só se confere quando o arquivo dela chega (D70).
   if (rota.processo && dados.get(rota.processo)?.tipo !== "processo") rota.processo = rota.etapa = undefined;
@@ -220,7 +225,7 @@ function abrirEntidade(id: string, centralizar = false) {
   const e = dados.get(id);
   if (e?.tipo === "processo") return ir({ aba: "processos", processo: id });
   // Na aba Processos, a ficha abre ao lado do fluxo; o processo continua no endereço.
-  ir({ aba: estado.aba, entidade: id, processo: estado.processo, etapa: estado.etapa, regime: estado.regime, vista: estado.vista, ente: estado.ente }, { centralizar });
+  ir({ aba: estado.aba, entidade: id, processo: estado.processo, etapa: estado.etapa, regime: estado.regime, vista: estado.vista, ente: estado.ente, andar: estado.andar }, { centralizar });
 }
 
 // ---------- Abas ----------
@@ -291,7 +296,20 @@ let processoNoFluxo: string | undefined;
 /** No organograma, a entidade aparece na árvore ou no centro das relações, conforme a vista. */
 function mostrarNoMapa(r: Rota, no: string | null, centralizar = false) {
   if (r.vista === "relacoes") relacoes?.mostrar(no);
-  else mapa?.mostrar(r.nivel ?? null, no, centralizar, r.ente ?? null);
+  else if (mapa) {
+    mapa.mostrar(r.nivel ?? null, no, centralizar, r.ente ?? null, r.andar ?? null);
+    // A seleção pode ter levado a árvore a outro nível ou a outro ente: o endereço passa a dizer o que está na tela.
+    const { andar, ente } = mapa.escolha;
+    const [andarNovo, enteNovo] = [andar === "tudo" ? undefined : andar, ente ?? undefined];
+    if (r !== estado || (andarNovo === r.andar && enteNovo === r.ente)) return;
+    r.andar = andarNovo;
+    r.ente = enteNovo;
+    if (r.nivel === "regiao:entes") r.nivel = undefined; // endereço antigo (D83): o nível o substitui
+    const hash = formatar(r);
+    if (hash === location.hash) return;
+    if (hashAplicado) hashAplicado = hash;
+    history.replaceState(null, "", hash);
+  }
 }
 
 function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
@@ -510,6 +528,10 @@ new MutationObserver(() => {
   if (estado.vista === "relacoes") estadoFolha("recolhida");
   else if (folha.dataset.estado === "recolhida") estadoFolha("meia");
 }).observe($("painel"), { childList: true });
+
+// ---------- Largura do painel, fora do celular ----------
+ligarLargura($("largura"), $("painel"));
+manterAVista($("mapa"), () => $("mapa").querySelector<HTMLElement>(".no.sel"));
 
 // ---------- Tema claro/escuro: as cores vêm todas das variáveis CSS ----------
 $("tema").addEventListener("click", () => {

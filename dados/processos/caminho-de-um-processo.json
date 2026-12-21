@@ -3,7 +3,7 @@
   "tipo": "processo",
   "nome": "Caminho de um processo na Justiça comum, do juiz ao STF",
   "resumo": "Como uma ação cível sobe da primeira instância (juiz estadual ou federal) ao Tribunal de Justiça ou TRF, ao STJ e ao STF, com apelação, recurso especial e recurso extraordinário.",
-  "detalhes": "Mostra o caminho principal nas Justiças estadual e federal. O juiz de primeira instância dá a sentença; o TJ ou o TRF julga a apelação; o STJ pode rever a aplicação da lei federal (recurso especial) e o STF, as questões constitucionais (recurso extraordinário). Em cada etapa, sem recurso no prazo, a decisão transita em julgado. Embargos de declaração, agravos e as Justiças especializadas não estão modelados.",
+  "detalhes": "Mostra o caminho principal nas Justiças estadual e federal. O juiz de primeira instância dá a sentença; o TJ ou o TRF julga a apelação; o STJ pode rever a aplicação da lei federal (recurso especial) e o STF, as questões constitucionais (recurso extraordinário). Em cada etapa, sem recurso no prazo, a decisão transita em julgado. Embargos de declaração, agravos e as Justiças especializadas não aparecem aqui.",
   "forma": "linha",
   "etapas": [
     {
@@ -188,7 +188,7 @@
       "tipo_etapa": "fim",
       "atores": [],
       "acao": "A decisão transita em julgado: não cabe mais recurso, e o que foi decidido não pode ser rediscutido",
-      "detalhes": "A coisa julgada torna a decisão de mérito imutável quando não há mais recurso (CPC, art. 502), e a lei não pode prejudicá-la (CF, art. 5º, XXXVI). Depois vem o cumprimento da decisão, que não está modelado aqui.",
+      "detalhes": "A coisa julgada torna a decisão de mérito imutável quando não há mais recurso (CPC, art. 502), e a lei não pode prejudicá-la (CF, art. 5º, XXXVI). Depois vem o cumprimento da decisão, que não aparece aqui.",
       "fontes": [
         {
           "ref": "norma:cf-1988",
@@ -205,7 +205,7 @@
   "vigencia": {
     "de": "2016-03-18",
     "ate": null,
-    "nota": "Os nomes, prazos e passos dos recursos seguem o CPC de 2015, em vigor desde 18/3/2016 (art. 1.045; Enunciado administrativo n. 1 do STJ, fonte:stj-enunciado-administrativo-1), com a redação da Lei 15.484/2026 (em vigor desde 3/9/2026). A estrutura constitucional (arts. 102 e 105) vem de 1988, com as EC 45/2004 e 125/2022."
+    "nota": "Os nomes, prazos e passos dos recursos seguem o CPC de 2015, em vigor desde 18/3/2016 (art. 1.045; Enunciado administrativo n. 1 do STJ), com a redação da Lei 15.484/2026 (em vigor desde 3/9/2026). A estrutura constitucional (arts. 102 e 105) vem de 1988, com as EC 45/2004 e 125/2022."
   },
   "fontes": [
     {

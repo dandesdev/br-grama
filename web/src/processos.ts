@@ -84,7 +84,7 @@ export class ListaProcessos {
       .map(([g, n]) => `<button type="button" class="chip-filtro ${classeDoPoder(g)}" data-poder="${g}" aria-pressed="${g === this.poder}">${esc(n)}</button>`)
       .join("");
     this.el.innerHTML = `<div class="pagina">
-      ${cabecalho(t("Processos"), t("Como uma lei é feita, como um tribunal julga, como o orçamento é votado: cada processo, etapa por etapa, com quem age, os prazos e a base legal.") + " " + t("Em cada linha, uma casa por etapa, na cor do Poder que age nela; a casa riscada é uma etapa em que agem Poderes diferentes, e a vazia, uma etapa sem ator, como um desfecho."))}
+      ${cabecalho("arcos", t("Processos"), t("Como uma lei é feita, como um tribunal julga, como o orçamento é votado: cada processo, etapa por etapa, com quem age, os prazos e a base legal.") + " " + t("Em cada linha, uma casa por etapa, na cor do Poder que age nela; a casa riscada é uma etapa em que agem Poderes diferentes, e a vazia, uma etapa sem ator, como um desfecho."))}
       <div class="filtros">
         <input id="processos-filtro" class="campo" type="search" placeholder="${t("Filtrar processos…")}" aria-label="${t("Filtrar processos")}" autocomplete="off">
         <div class="filtros-poder" role="group" aria-label="${t("Quem age")}">${chips}</div>

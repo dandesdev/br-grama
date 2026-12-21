@@ -3,7 +3,7 @@
   "tipo": "processo",
   "nome": "Processo legislativo da lei complementar federal",
   "resumo": "Caminho de um projeto de lei complementar: como a lei ordinária, mas sempre votado nos Plenários e aprovado por maioria absoluta de cada Casa.",
-  "detalhes": "As diferenças em relação à lei ordinária são três: o quórum de aprovação é a maioria absoluta dos membros (art. 69); as comissões não decidem sozinhas, em nenhuma das Casas; e, na Câmara, há dois turnos de votação. Iniciativa, casa revisora, sanção, veto, promulgação e publicação seguem as regras de proc:lei-ordinaria.",
+  "detalhes": "As diferenças em relação à lei ordinária são três: o quórum de aprovação é a maioria absoluta dos membros (art. 69); as comissões não decidem sozinhas, em nenhuma das Casas; e, na Câmara, há dois turnos de votação. Iniciativa, casa revisora, sanção, veto, promulgação e publicação seguem as regras da lei ordinária (ver o processo \"Processo legislativo da lei ordinária federal\").",
   "forma": "linha",
   "produz": "obj:lei-complementar",
   "etapas": [
@@ -25,7 +25,7 @@
         "org:eleitorado-nacional"
       ],
       "acao": "Apresenta o projeto de lei complementar; quem pode propor é o mesmo da lei ordinária",
-      "detalhes": "O art. 61 da CF dá a mesma iniciativa para leis complementares e ordinárias, inclusive a iniciativa privativa do Presidente nos temas do § 1º e a iniciativa popular. A casa iniciadora segue as regras da lei ordinária (ver proc:lei-ordinaria, etapas 'iniciativa' e 'iniciativa-popular'). Projeto que crie ou altere despesa obrigatória ou renúncia de receita precisa vir acompanhado da estimativa do seu impacto orçamentário e financeiro (ADCT, art. 113).",
+      "detalhes": "O art. 61 da CF dá a mesma iniciativa para leis complementares e ordinárias, inclusive a iniciativa privativa do Presidente nos temas do § 1º e a iniciativa popular. A casa iniciadora segue as regras da lei ordinária (ver o processo \"Processo legislativo da lei ordinária federal\"). Projeto que crie ou altere despesa obrigatória ou renúncia de receita precisa vir acompanhado da estimativa do seu impacto orçamentário e financeiro (ADCT, art. 113).",
       "fontes": [
         {
           "ref": "norma:cf-1988",
@@ -65,7 +65,7 @@
         "org:ccjc-camara"
       ],
       "acao": "As comissões da Câmara dão parecer; ao contrário da lei ordinária, nunca decidem sozinhas",
-      "detalhes": "A distribuição e o exame nas comissões seguem as regras da lei ordinária (ver proc:lei-ordinaria, etapas 'camara-distribuicao' e 'camara-comissoes'), mas projeto de lei complementar está excluído da apreciação conclusiva: vai sempre ao Plenário.",
+      "detalhes": "A distribuição e o exame nas comissões seguem as regras da lei ordinária (ver o processo \"Processo legislativo da lei ordinária federal\"), mas projeto de lei complementar está excluído da apreciação conclusiva: vai sempre ao Plenário.",
       "prazo": {
         "texto": "Por comissão: 40 sessões (tramitação ordinária), 10 (prioridade) ou 5 (urgência) (RICD, art. 52)"
       },
@@ -141,7 +141,7 @@
         "org:ccj-senado"
       ],
       "acao": "As comissões do Senado dão parecer; a decisão terminativa não vale para lei complementar",
-      "detalhes": "No Senado, a decisão terminativa das comissões vale para projetos de lei ordinária de senador (art. 91, I) e para as matérias que o Presidente do Senado delegar (§ 1º). O projeto de lei complementar vai ao Plenário, porque só se aprova com a maioria absoluta da composição da Casa (art. 288, III, a). O resto segue a lei ordinária (ver proc:lei-ordinaria, etapas 'senado-distribuicao' e 'senado-comissoes').",
+      "detalhes": "No Senado, a decisão terminativa das comissões vale para projetos de lei ordinária de senador (art. 91, I) e para as matérias que o Presidente do Senado delegar (§ 1º). O projeto de lei complementar vai ao Plenário, porque só se aprova com a maioria absoluta da composição da Casa (art. 288, III, a). O resto segue a lei ordinária (ver o processo \"Processo legislativo da lei ordinária federal\").",
       "fontes": [
         {
           "ref": "norma:cf-1988",
@@ -206,7 +206,7 @@
         "org:plenario-da-camara-dos-deputados"
       ],
       "acao": "Câmara, como casa iniciadora, aceita ou rejeita as emendas do Senado",
-      "detalhes": "Igual à lei ordinária (ver proc:lei-ordinaria, etapa de mesmo nome): a casa iniciadora dá a palavra final sobre o texto.",
+      "detalhes": "Igual à lei ordinária (ver o processo \"Processo legislativo da lei ordinária federal\", etapa de mesmo nome): a casa iniciadora dá a palavra final sobre o texto.",
       "fontes": [
         {
           "ref": "norma:cf-1988",
@@ -232,7 +232,7 @@
         "org:plenario-do-senado-federal"
       ],
       "acao": "Senado, como casa iniciadora, aceita ou rejeita as emendas da Câmara",
-      "detalhes": "Igual à lei ordinária (ver proc:lei-ordinaria, etapa de mesmo nome): a casa iniciadora dá a palavra final sobre o texto.",
+      "detalhes": "Igual à lei ordinária (ver o processo \"Processo legislativo da lei ordinária federal\", etapa de mesmo nome): a casa iniciadora dá a palavra final sobre o texto.",
       "fontes": [
         {
           "ref": "norma:cf-1988",
@@ -259,7 +259,7 @@
         "cargo:presidente-do-senado-federal"
       ],
       "acao": "Sanção, veto, apreciação do veto e promulgação seguem as mesmas regras da lei ordinária",
-      "detalhes": "O Presidente tem 15 dias úteis para sancionar ou vetar; o silêncio vale como sanção; o Congresso derruba o veto pela maioria absoluta de deputados e de senadores; nos casos de sanção tácita e de veto derrubado, se o Presidente não promulgar em 48 horas, promulga o Presidente do Senado. Ver proc:lei-ordinaria, etapas 'envio-a-sancao' a 'promulgacao-pelo-vice-presidente-do-senado'.",
+      "detalhes": "O Presidente tem 15 dias úteis para sancionar ou vetar; o silêncio vale como sanção; o Congresso derruba o veto pela maioria absoluta de deputados e de senadores; nos casos de sanção tácita e de veto derrubado, se o Presidente não promulgar em 48 horas, promulga o Presidente do Senado. Ver o processo \"Processo legislativo da lei ordinária federal\".",
       "fontes": [
         {
           "ref": "norma:cf-1988",
@@ -282,7 +282,7 @@
         "org:imprensa-nacional"
       ],
       "acao": "A lei complementar é publicada no Diário Oficial e entra em vigor na data que fixar ou, se omissa, em 45 dias",
-      "detalhes": "Igual à lei ordinária (ver proc:lei-ordinaria, etapas 'publicacao' e 'vigencia').",
+      "detalhes": "Igual à lei ordinária (ver o processo \"Processo legislativo da lei ordinária federal\").",
       "fontes": [
         {
           "ref": "norma:cf-1988",
@@ -322,7 +322,7 @@
       "id": "urgencia-constitucional",
       "nome": "Urgência pedida pelo Presidente",
       "resumo": "Em projeto do Presidente, cada Casa tem 45 dias para votar; depois, as demais votações da Casa ficam suspensas",
-      "detalhes": "Mesmas regras do regime de proc:lei-ordinaria: o art. 64, § 1º, vale para os projetos de iniciativa do Presidente, sem distinguir lei ordinária e complementar. Os prazos não correm no recesso.",
+      "detalhes": "Mesmas regras da urgência na lei ordinária: o art. 64, § 1º, vale para os projetos de iniciativa do Presidente, sem distinguir lei ordinária e complementar. Os prazos não correm no recesso.",
       "quem_aciona": [
         "cargo:presidente-da-republica"
       ],
@@ -398,7 +398,7 @@
   "confianca": "oficial",
   "campos": {
     "etapas": {
-      "nota": "Inclusão de org:eleitorado-nacional entre os autores: o art. 61, caput, dá iniciativa aos cidadãos para leis complementares e ordinárias; o § 2º e a Lei 9.709/1998, art. 13, falam só em 'projeto de lei', sem excluir a lei complementar."
+      "nota": "Os eleitores aparecem entre os autores porque o art. 61, caput, dá iniciativa aos cidadãos para leis complementares e ordinárias; o § 2º e a Lei 9.709/1998, art. 13, falam só em 'projeto de lei', sem excluir a lei complementar."
     }
   },
   "notas": "Decisões de modelagem: (1) Para não duplicar proc:lei-ordinaria, as etapas iguais foram condensadas: 'camara-comissoes' junta distribuição e comissões; 'sancao-veto-e-promulgacao' resume oito etapas da lei ordinária; 'publicacao-e-vigencia' junta duas. Cada uma remete às etapas correspondentes. (2) Não há etapas de prazo de recurso ao Plenário, porque não há decisão conclusiva ou terminativa (RICD, art. 24, II, a; RISF, art. 91, I). (3) O quórum de aprovação das emendas da casa revisora pela casa iniciadora não está explícito na CF nem nos regimentos; não foi estruturado.",

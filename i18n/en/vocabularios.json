@@ -522,7 +522,7 @@
       },
       "nomeacao-com-aprovacao-do-senado": {
         "nome": "Appointment with Senate approval",
-        "definicao": "Appointed by the President of the Republic after approval by the Federal Senate. Also applies when the names come from a list (e.g. STJ, Federal Public Defender General): the list is recorded in provimento_nota."
+        "definicao": "Appointed by the President of the Republic after approval by the Federal Senate. Also applies when the names come from a list (e.g. STJ, Federal Public Defender General)."
       },
       "nomeacao-com-aprovacao-do-legislativo": {
         "nome": "Appointment with legislative approval",
@@ -576,7 +576,7 @@
       },
       "inferido": {
         "nome": "Inferred",
-        "definicao": "Our deduction from the sources, explained in the details."
+        "definicao": "Deduction from the sources, explained in the details."
       },
       "indisponivel": {
         "nome": "No source available",
@@ -586,7 +586,7 @@
     "tipo_aviso": {
       "lacuna": {
         "nome": "Gap",
-        "definicao": "Information that should be public and was not found."
+        "definicao": "Information that should be public and does not appear in the sources consulted."
       },
       "contradicao": {
         "nome": "Contradiction",
@@ -922,7 +922,7 @@
     "medida": {
       "orcamento-executado": {
         "nome": "Budget execution",
-        "definicao": "How much the body paid in the year (spending of the year paid plus commitments from earlier years paid in the year), with the approved appropriation alongside (D46)."
+        "definicao": "How much the body paid in the year (spending of the year paid plus commitments from earlier years paid in the year), with the approved appropriation alongside."
       }
     }
   }

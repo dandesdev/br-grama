@@ -75,7 +75,7 @@ export class Calendario {
   }
 
   private hoje(eixo: Eixo): string {
-    return `<span class="hoje" style="left:${eixo.pct(this.dados.data)}%" title="${t("Data do retrato: {data}", { data: formatarData(this.dados.data) })}"></span>`;
+    return `<span class="hoje" style="left:${eixo.pct(this.dados.data)}%" title="${t("Data de referência do site: {data}", { data: formatarData(this.dados.data) })}"></span>`;
   }
 
   /** Na régua, a data do retrato escrita sobre a linha que a marca. */
@@ -96,7 +96,7 @@ export class Calendario {
   private ciclos(): string {
     const eixo = new Eixo("2026-01-01", "2028-01-01");
     const oc = this.ocorrencias();
-    if (!oc.length) return `<p class="intro">${t("Ainda não há etapas com data.")}</p>`;
+    if (!oc.length) return `<p class="intro">${t("Nenhuma etapa com data.")}</p>`;
     const porProcesso = new Map<string, Ocorrencia[]>();
     for (const o of oc) porProcesso.set(o.processo.id, [...(porProcesso.get(o.processo.id) ?? []), o]);
     const linhas = [...porProcesso.values()]
@@ -117,7 +117,7 @@ export class Calendario {
     const regua = this.reguaMeses(eixo, 2026, 2027, 1, (ano, mes) => (mes === 0 ? String(ano) : MESES[mes])).replace("</div>", `${this.hojeNaRegua(eixo)}</div>`);
     // Legenda: só os Poderes que aparecem nas linhas.
     const usados = [...new Set([...porProcesso.keys()].map((id) => this.poderDoProcesso.get(id) ?? ""))].filter(Boolean);
-    const legenda = `<ul class="legenda-tempo" aria-label="${t("Legenda")}">${usados.map((g) => `<li class="${classeDoPoder(g)}"><span class="quadrado" aria-hidden="true"></span>${esc(g === "ente" ? t("Entes federativos") : g === "povo" ? t("Povo") : this.dados.nomeDe("poder", g))}</li>`).join("")}<li class="sep"><span class="amostra-ponto" aria-hidden="true"></span>${t("data")}</li><li><span class="amostra-faixa" aria-hidden="true"></span>${t("período")}</li><li><span class="amostra-hoje" aria-hidden="true"></span>${t("data do retrato")}</li></ul>`;
+    const legenda = `<ul class="legenda-tempo" aria-label="${t("Legenda")}">${usados.map((g) => `<li class="${classeDoPoder(g)}"><span class="quadrado" aria-hidden="true"></span>${esc(g === "ente" ? t("Entes federativos") : g === "povo" ? t("Povo") : this.dados.nomeDe("poder", g))}</li>`).join("")}<li class="sep"><span class="amostra-ponto" aria-hidden="true"></span>${t("data")}</li><li><span class="amostra-faixa" aria-hidden="true"></span>${t("período")}</li><li><span class="amostra-hoje" aria-hidden="true"></span>${t("data de referência do site")}</li></ul>`;
     const ref = dia(this.dados.data);
     const perto = oc.filter((o) => Math.abs(dia(o.de) - ref) <= 75 * 864e5 || (o.ate && dia(o.de) <= ref && dia(o.ate) >= ref));
     // Cada ocorrência como um cartão com a data em destaque; as que já passaram ficam mais apagadas.
@@ -148,7 +148,7 @@ export class Calendario {
     if (!cargo) return "";
     const anos = (cargo.mandato as { anos?: number } | null | undefined)?.anos;
     const rels = this.dados.relacoesChegando(cargo.id).filter((r) => r.relacao === "ocupa");
-    if (!rels.length) return `<p class="intro">${t("Ninguém ocupa esse cargo no retrato.")}</p>`;
+    if (!rels.length) return `<p class="intro">${t("Este site não traz ocupantes para esse cargo.")}</p>`;
     const itens = rels.map((r) => {
       const de = r.vigencia?.de ?? null;
       let fim = r.vigencia?.ate ?? null;
@@ -172,7 +172,7 @@ export class Calendario {
       .map((i) => {
         const nome = i.pessoa?.nome ?? (i.r.de as string);
         const pasta = i.r.orgao_exercicio ? this.dados.get(i.r.orgao_exercicio as string)?.nome : undefined;
-        if (!i.de) return `<div class="linha-tempo ${cor}"><div class="rotulo"><button class="link" data-id="${esc(i.r.de)}">${esc(nome)}</button>${pasta ? `<div class="sub">${esc(pasta)}</div>` : ""}</div><div class="trilho-tempo">${fundo}<span class="sem-data">${t("início não registrado")}</span>${this.hoje(eixo)}</div></div>`;
+        if (!i.de) return `<div class="linha-tempo ${cor}"><div class="rotulo"><button class="link" data-id="${esc(i.r.de)}">${esc(nome)}</button>${pasta ? `<div class="sub">${esc(pasta)}</div>` : ""}</div><div class="trilho-tempo">${fundo}<span class="sem-data">${t("início sem data")}</span>${this.hoje(eixo)}</div></div>`;
         const esquerda = eixo.pct(i.de);
         const direita = i.fim ? eixo.pct(i.fim) : 100;
         const desde = { nome, de: formatarData(i.de), fim: formatarData(i.fim) };
@@ -194,9 +194,9 @@ export class Calendario {
     const cargos = this.cargosComOcupante();
     if (!this.cargo) this.cargo = cargos.find((c) => c.id === "cargo:presidente-da-republica")?.id ?? cargos[0]?.id ?? "";
     this.el.innerHTML = `<div class="pagina">
-      ${cabecalho(t("Calendário"), t("O que o Estado faz em datas certas: o ciclo do orçamento, a sessão legislativa, as eleições, os relatórios fiscais. Cada ponto é uma etapa de um processo, na data que a norma fixa para 2026 e 2027; faixas são períodos. A linha vertical marca a data do retrato. Clique numa etapa para ver o processo."))}
+      ${cabecalho("estrelas", t("Calendário"), t("O que o Estado faz em datas certas: o ciclo do orçamento, a sessão legislativa, as eleições, os relatórios fiscais. Cada ponto é uma etapa de um processo, na data que a norma fixa para 2026 e 2027; faixas são períodos. A linha vertical marca a data de referência do site. Clique numa etapa para ver o processo."))}
       <section class="tempo-faixa">${this.ciclos()}</section>
-      ${secao(t("Mandatos"), t("Quem ocupa o cargo na data do retrato, desde quando e até quando."), `<select id="calendario-cargo" aria-label="${t("Escolha o cargo")}">${cargos.map((c) => `<option value="${esc(c.id)}"${c.id === this.cargo ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select>
+      ${secao(t("Mandatos"), t("Quem ocupa o cargo na data de referência do site, desde quando e até quando."), `<select id="calendario-cargo" aria-label="${t("Escolha o cargo")}">${cargos.map((c) => `<option value="${esc(c.id)}"${c.id === this.cargo ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select>
         <div id="calendario-mandatos">${this.mandatos()}</div>`)}
     </div>`;
   }

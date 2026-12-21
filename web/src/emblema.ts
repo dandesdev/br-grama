@@ -1,23 +1,36 @@
-// Emblema de uma entidade (D80): um painel de ladrilhos gerado a partir do id dela. O mesmo id dá
+// Emblema de uma entidade (D80, D89): uma tira de peças gerada a partir do id dela. O mesmo id dá
 // sempre o mesmo desenho; ids diferentes dão desenhos diferentes. É só um sinal para reconhecer a
 // página de relance: não traz dado nenhum e não é símbolo oficial de órgão algum.
+// As peças são as da geometria da Bandeira Nacional (motivos.ts), soltas e numa cor só.
 // Sai como texto SVG, sem DOM, porque o build também desenha as páginas (scripts/paginas.ts).
+import { arcos, disco, estrela, LOSANGO, losango, RAIO } from "./motivos.ts";
 
-/** Um ladrilho de lado 10, com o canto em (0,0). Todos usam a cor do texto (currentColor). */
-const LADRILHOS = [
-  // Quarto de círculo num canto.
-  `<path d="M0 0H10A10 10 0 0 1 0 10Z"/>`,
-  // Meio ladrilho, em triângulo.
-  `<path d="M0 0H10L0 10Z"/>`,
-  // Meio ladrilho, em faixa.
-  `<path d="M0 0H10V5H0Z"/>`,
-  // Arco: o quarto de círculo vazado.
-  `<path d="M0 0H10A10 10 0 0 1 0 10V5A5 5 0 0 0 5 0Z"/>`,
-  // Cheio.
-  `<path d="M0 0H10V10H0Z"/>`,
-  // Círculo.
-  `<circle cx="5" cy="5" r="5"/>`,
-  // Vazio.
+/** A casa é um quarto do quadro do losango: toda diagonal da tira tem a inclinação da bandeira. */
+const [L, A] = [LOSANGO.l / 2, LOSANGO.a / 2];
+/** Quanto o círculo cresce para ir de uma beirada à outra da tira; a faixa cresce com ele. */
+const ALTURA = A / RAIO;
+
+/** Peças de duas casas por duas. */
+const GRANDES = [
+  () => losango(L, A),
+  // O losango em negativo: os quatro cantos.
+  () => `<path d="M0 0H${L}L0 ${A}ZM${2 * L} 0V${A}L${L} 0ZM0 ${2 * A}V${A}L${L} ${2 * A}ZM${2 * L} ${2 * A}H${L}L${2 * L} ${A}Z"/>`,
+  // O círculo com a faixa, na altura da tira.
+  () => disco(L, A, ALTURA),
+  () => arcos(2 * L, 2 * A, ALTURA),
+];
+
+/** Peças de uma casa. */
+const PEQUENAS = [
+  // Um quarto do losango.
+  `<path d="M0 0H${L}L0 ${A}Z"/>`,
+  `<path d="M0 0H${L}L0 ${A}Z"/>`,
+  // Meio círculo.
+  `<path d="M0 0H${L}A${L / 2} ${L / 2} 0 0 1 0 0Z"/>`,
+  // Cheia.
+  `<path d="M0 0H${L}V${A}H0Z"/>`,
+  estrela(L / 2, A / 2 + 0.2, A / 2),
+  // Vazia.
   ``,
 ];
 
@@ -32,9 +45,10 @@ function semente(texto: string): number {
 }
 
 /**
- * O emblema de um id, em `colunas` × `linhas` ladrilhos. Cada ladrilho escolhe um desenho, uma das
- * quatro rotações e um de dois tons, pela sequência de números que sai do id. Onde a caixa tem outra
- * proporção (a tira do alto das páginas), o desenho enche a caixa e o que sobra fica de fora.
+ * O emblema de um id, em `colunas` × `linhas` casas. Onde cabem duas por duas, pode entrar uma peça
+ * grande; o resto se enche de peças pequenas, viradas para um dos quatro lados. A sequência de números
+ * que sai do id escolhe a peça, o lado e um de dois tons. Onde a caixa tem outra proporção (a tira do
+ * alto das páginas), o desenho enche a caixa e o que sobra fica de fora.
  */
 export function emblema(id: string, colunas = 4, linhas = colunas): string {
   let s = semente(id) || 1;
@@ -47,15 +61,29 @@ export function emblema(id: string, colunas = 4, linhas = colunas): string {
     s >>>= 0;
     return s;
   };
+  const cheia = Array.from({ length: linhas }, () => new Array<boolean>(colunas).fill(false));
   const pecas: string[] = [];
+  let anterior = -1;
   for (let y = 0; y < linhas; y++)
     for (let x = 0; x < colunas; x++) {
+      if (cheia[y][x]) continue;
       const r = prox();
-      const desenho = LADRILHOS[r % LADRILHOS.length];
-      if (!desenho) continue;
-      const giro = ((r >>> 8) % 4) * 90;
       const tom = (r >>> 12) % 3 === 0 ? ` opacity=".45"` : "";
-      pecas.push(`<g transform="translate(${x * 10} ${y * 10}) rotate(${giro} 5 5)"${tom}>${desenho}</g>`);
+      const lugar = `translate(${+(x * L).toFixed(2)} ${+(y * A).toFixed(2)})`;
+      if (x + 1 < colunas && y + 1 < linhas && !cheia[y][x + 1] && r % 5 < 2) {
+        cheia[y][x + 1] = cheia[y + 1][x] = cheia[y + 1][x + 1] = true;
+        // Duas grandes iguais seguidas viram outra coisa: passa à próxima.
+        let g = (r >>> 8) % GRANDES.length;
+        if (g === anterior) g = (g + 1) % GRANDES.length;
+        anterior = g;
+        pecas.push(`<g transform="${lugar}"${tom}>${GRANDES[g]()}</g>`);
+        continue;
+      }
+      const desenho = PEQUENAS[(r >>> 8) % PEQUENAS.length];
+      if (!desenho) continue;
+      // Virar para os lados e de ponta-cabeça, menos a estrela, que fica sempre em pé.
+      const vira = desenho === PEQUENAS[4] ? "" : `${(r >>> 16) & 1 ? ` translate(${L} 0) scale(-1 1)` : ""}${(r >>> 17) & 1 ? ` translate(0 ${A}) scale(1 -1)` : ""}`;
+      pecas.push(`<g transform="${lugar}${vira}"${tom}>${desenho}</g>`);
     }
-  return `<svg class="emblema" viewBox="0 0 ${colunas * 10} ${linhas * 10}" preserveAspectRatio="xMinYMin slice" aria-hidden="true" fill="currentColor">${pecas.join("")}</svg>`;
+  return `<svg class="emblema" viewBox="0 0 ${+(colunas * L).toFixed(2)} ${+(linhas * A).toFixed(2)}" preserveAspectRatio="xMinYMin slice" aria-hidden="true" fill="currentColor">${pecas.join("")}</svg>`;
 }

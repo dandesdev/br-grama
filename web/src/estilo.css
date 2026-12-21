@@ -165,7 +165,7 @@ h1, h2 { text-wrap: balance; }
 .quadrado { flex: none; display: inline-block; width: 12px; height: 12px; background: var(--cor, var(--neutro)); }
 
 /* Letra de cartaz: estreita, pesada, em maiúsculas. Os títulos todos partem dela. */
-.cabecalho h2, .capa h1, .secao-lado h3, .tira h3, .poderes-modos button, .poderes-legenda strong, .poderes-legenda b, .pergunta strong, .pergunta-n, .titulo-grupo, .lp-n b, .no-topo .nome, .no-regiao .nome,
+.cabecalho h2, .capa h1, .secao-lado h3, .tira h3, .poderes-modos button, .poderes-legenda strong, .poderes-legenda b, .pergunta strong, .pergunta-n, .titulo-grupo, .lp-n b, .no-topo .nome, .no-regiao .nome, .no-andar .nome, .no-titulo .nome,
 .raia-nome, .rel-cabeca, .rel-vazio h2, .plano span, .regiao-nome b, .evento-data strong, .titulo-agenda, .cena-andares strong, .processo-topo h2,
 .cobertura-topo strong, .contagem b, .t-g .bm-nome, .regua .marca.ano {
   font-stretch: 62%;
@@ -174,7 +174,7 @@ h1, h2 { text-wrap: balance; }
   letter-spacing: -0.005em;
 }
 /* Rótulo: letra larga, pequena, em maiúsculas. */
-.abas button, .chip-filtro, .etiqueta, .rel-tipo, .poderes-unidade, .escolha label span, .no-excecao, .etapa-tipo, .resumo-ficha dt, .secoes button, .mais, .segmento button, .chave, .menu summary,
+.abas button, .chip-filtro, .etiqueta, .rel-tipo, .poderes-unidade, .niveis label span, .niveis-botoes button, .no-excecao, .etapa-tipo, .resumo-ficha dt, .secoes button, .mais, .segmento button, .chave, .menu summary,
 .matriz thead th, .regiao-nome, .evento-data span, .cobertura-topo span, .contagem li, .botao-texto, .legenda, .legenda-tempo, .legenda-matriz, .n-rotulo {
   font-stretch: 112%;
   font-size: var(--fs-1);
@@ -277,10 +277,14 @@ main { flex: 1; display: flex; min-height: 0; }
 
 /* Páginas das abas: de lado a lado, com o título em letra de cartaz e a explicação pequena ao lado. */
 .pagina { padding: 0 var(--s5) 96px; }
-.cabecalho { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 46ch); align-items: end; gap: var(--s3) 48px; padding: var(--s4) 0 var(--s3); margin: 0 0 var(--s4); border-bottom: var(--regua) solid var(--tinta); }
+.cabecalho { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 46ch); align-items: end; gap: var(--s3) 48px; padding: var(--s4) 0 6px; margin: 0 0 var(--s4); border-bottom: var(--regua) solid var(--tinta); }
 .cabecalho h2 { margin: 0; font-size: clamp(52px, 10vw, 150px); line-height: 0.84; overflow-wrap: anywhere; }
 .cabecalho .nota { margin: 0 0 4px; font-size: 14px; line-height: 1.45; color: var(--tinta-2); }
 .cabecalho .nota strong { color: var(--tinta); }
+/* Tarja (D89): uma peça da geometria da bandeira repetida de lado a lado, na tinta do texto. O desenho vem
+   de motivos.ts em --motivo e serve de máscara; "space" põe só peças inteiras. No alto de cada aba, em cima da régua. */
+.tarja { display: block; height: 28px; background: currentColor; -webkit-mask: var(--motivo) 0 0 / auto 100% space no-repeat; mask: var(--motivo) 0 0 / auto 100% space no-repeat; }
+.cabecalho .tarja { grid-column: 1 / -1; }
 /* Letra vazada: só o contorno. */
 .vazado { color: transparent; -webkit-text-stroke: 2px var(--tinta); }
 /* Seção: o nome e a nota de leitura na coluna estreita (que fica à vista ao rolar), o conteúdo na larga. */
@@ -419,6 +423,7 @@ body:not([data-vista="relacoes"]) .so-relacoes { display: none !important; }
 .legenda { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin: 0; padding: var(--s2) var(--s4); list-style: none; border-top: 2px solid var(--tinta); background: var(--plano); color: var(--tinta-2); }
 .legenda li { display: flex; align-items: center; gap: 6px; }
 .legenda .forma { margin: 0; }
+.legenda .sinal-pagina { margin: 0; color: var(--tinta); }
 .legenda .sep { padding-left: var(--s3); border-left: 2px solid var(--tinta); }
 .legenda-sobre { margin: var(--s3) 0; padding: 0; border: 0; background: none; }
 
@@ -427,7 +432,10 @@ body:not([data-vista="relacoes"]) .so-relacoes { display: none !important; }
 .m-cargo { border-radius: 50%; }
 .m-tribunal { transform: rotate(45deg) scale(0.86); }
 .m-objeto { border: 3px solid var(--cor, var(--neutro)); background: none; }
-.m-grupo { border: 2px dashed var(--tinta-3); background: none; }
+/* Abre a página (D90): uma janela com o painel cheio, do lado em que ele abre. */
+.sinal-pagina { flex: none; width: 15px; height: 13px; margin-top: 4px; border: 2px solid currentColor; background: linear-gradient(currentColor 0 0) right / 5px 100% no-repeat; }
+/* Abre e fecha o ramo: a amostra da legenda. */
+.amostra-ramo { flex: none; display: grid; place-items: center; width: 18px; height: 18px; background: var(--tinta); color: var(--plano); }
 
 /* A árvore: níveis da esquerda para a direita, ligados por fios retos; cada ramo abre no lugar. */
 #mapa { position: relative; flex: 1; min-height: 0; overflow: auto; padding: var(--s4) var(--s5) 56px; background: var(--plano); }
@@ -437,9 +445,13 @@ body:not([data-vista="relacoes"]) .so-relacoes { display: none !important; }
 .ramo { --fio: var(--tinta); position: relative; display: flex; align-items: flex-start; }
 .org .filhos { display: flex; flex-direction: column; gap: 8px; margin-left: var(--vao); }
 .no { flex: none; display: flex; align-items: stretch; width: var(--larg); min-height: 44px; border: 2px solid var(--tinta); border-left: 10px solid var(--cor); background: var(--superficie); }
-.no:hover { background: color-mix(in srgb, var(--cor) 16%, var(--superficie)); }
-.no-nome { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; line-height: 20px; text-align: left; }
+.no-nome { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; line-height: 20px; text-align: left; cursor: default; }
 button.no-nome { cursor: pointer; }
+/* Quem abre a página (D90): caixa com moldura, o nome sublinhado como os outros links do site e o sinal da janela.
+   O realce fica só na área que abre a página; a do ramo, ao lado, tem o seu. */
+button.no-nome[data-sel] .nome { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+button.no-nome[data-sel]:hover .nome, button.no-nome[data-sel]:focus-visible .nome { text-decoration-color: currentColor; }
+button.no-nome[data-sel]:hover { background: color-mix(in srgb, var(--cor) 16%, var(--superficie)); }
 .no :focus-visible { outline-offset: -3px; }
 .no .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .no .nome { font-weight: 700; overflow-wrap: anywhere; }
@@ -448,6 +460,13 @@ button.no-nome { cursor: pointer; }
 .no .n { font-size: 15px; font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; }
 .no-abrir { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-left: 2px solid var(--tinta); background: var(--cor); color: var(--sobre); cursor: pointer; }
 .no-abrir:hover, .no-abrir[aria-expanded="true"] { background: var(--tinta); color: var(--plano); }
+/* Título que abre e fecha (D90): uma faixa cheia, sem moldura, com uma régua em cima e o nome em letra de cartaz.
+   É um botão só: ao apontar, a faixa inteira se inverte. */
+.no-titulo { border: 0; border-top: 6px solid var(--tinta); background: color-mix(in srgb, var(--cor) 26%, var(--plano)); }
+.no-titulo .no-nome { align-items: center; padding: 7px 12px 8px; }
+.no-titulo .nome { font-size: 19px; line-height: 0.98; }
+.no-titulo .no-nome > .sinal { margin-top: 0; }
+.no-titulo .sub { color: inherit; opacity: 0.85; }
 .no-nome > .n { margin-left: auto; }
 .no-nome > .sinal { margin-top: 5px; }
 /* + quando fechado, − quando aberto. */
@@ -455,31 +474,32 @@ button.no-nome { cursor: pointer; }
 .sinal::before, .sinal::after { content: ""; position: absolute; left: 0; right: 0; top: 3.5px; height: 3px; background: currentColor; }
 .sinal::after { transform: rotate(90deg); transition: transform 0.15s ease; }
 [aria-expanded="true"] > .sinal::after, [aria-expanded="true"] .sinal::after { transform: none; }
-/* O Estado, no alto da árvore: um bloco preto. */
-.no-topo { width: auto; max-width: 240px; border: 0; background: var(--tinta); color: var(--plano); }
-.no-topo:hover { background: var(--tinta); }
-.no-topo .no-nome { padding: 14px 16px; }
-.no-topo .nome { font-size: 34px; line-height: 0.9; }
-.no-topo .sub { margin-top: 6px; color: inherit; opacity: 0.8; }
+/* O Estado, no alto da árvore: só o nome escrito. Não abre nada, então não é caixa nem faixa (D90). */
+.no-topo { width: auto; border: 0; background: none; }
+.no-topo .no-nome { padding: 6px 14px 0 0; }
+/* Numa linha só: o fio para as partes sai do fim do nome. */
+.no-topo .nome { font-size: 34px; line-height: 0.9; white-space: nowrap; }
+.no-topo .sub { margin-top: 6px; }
 /* Cada parte do Estado: um bloco pintado com a cor dela. */
-.no-regiao { width: 312px; border-left-width: 2px; background: var(--cor); color: var(--sobre); }
-.no-regiao:hover { background: var(--cor); }
+.no-regiao { width: 312px; background: var(--cor); color: var(--sobre); }
+.no-regiao.no-pagina { border-left: 2px solid var(--tinta); }
+.no-regiao .no-nome[data-sel]:hover { background: color-mix(in srgb, var(--sobre) 16%, var(--cor)); }
 .no-regiao .no-nome { align-items: center; padding: 12px 14px; }
-.no-regiao .no-nome > .sinal { margin-top: 0; }
+.no-regiao .no-nome > .sinal, .no-regiao .sinal-pagina { margin-top: 0; }
 .no-regiao .nome { font-size: 27px; line-height: 0.92; }
 .no-regiao .sub { margin-top: 4px; color: inherit; opacity: 0.9; }
 .no-regiao .forma { display: none; }
 .no-regiao .n { font-size: 20px; }
 .no-regiao .no-abrir { border-left-color: currentColor; background: none; color: inherit; }
 .no-regiao .no-abrir:hover, .no-regiao .no-abrir[aria-expanded="true"] { background: var(--sobre); color: var(--cor); }
-.no-regiao :focus-visible { outline-color: var(--sobre); }
-.no-grupo { border-style: dashed; border-left-style: solid; }
+.no-regiao :focus-visible { outline-color: currentColor; }
 .no-grupo .sub, .no-regiao .sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* O escolhido se enche com a cor da parte; o ramo fechado que o contém ganha uma barra preta. */
 .no.sel { background: var(--cor); color: var(--sobre); box-shadow: 0 0 0 4px var(--tinta); }
 .no.sel .sub { color: inherit; }
 .no.sel .forma { background: currentColor; }
 .no.sel .m-objeto { background: none; border-color: currentColor; }
+.no.sel .no-nome:hover { background: color-mix(in srgb, var(--sobre) 16%, var(--cor)); }
 .no.sel .no-abrir { border-left-color: currentColor; background: none; color: inherit; }
 .no.tem-sel { box-shadow: inset 0 -6px 0 var(--tinta); }
 .no-regiao.sel { box-shadow: 0 0 0 4px var(--plano), 0 0 0 8px var(--tinta); }
@@ -489,15 +509,52 @@ button.no-nome { cursor: pointer; }
 .no.estacao-ativa { box-shadow: 0 0 0 4px var(--tinta); }
 .no-mais { width: var(--larg); min-height: 40px; padding: 0 12px; border: 2px dashed var(--tinta); background: none; color: var(--tinta); font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
 .no-mais:hover { background: var(--tinta); color: var(--plano); }
-/* Estados e municípios (D83): as duas listas para escolher o ente, no alto do ramo. Com um ente
-   escolhido, o que é dele fica cheio e o que é só estrutura típica fica vazado. */
-.escolha { display: flex; flex-direction: column; gap: 8px; width: var(--larg); padding: 10px; border: 2px solid var(--tinta); border-left: 10px solid var(--cor); background: var(--plano-2); }
-.escolha label { display: flex; flex-direction: column; gap: 2px; }
-.escolha select { width: 100%; height: 40px; padding: 0 8px; border: 2px solid var(--tinta); border-radius: 0; background: var(--superficie); color: var(--tinta); font: inherit; font-size: 15px; font-weight: 650; }
-.escolha select:disabled { opacity: 0.55; }
-.escolha-legenda { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.3; }
-.escolha-legenda li { display: flex; align-items: flex-start; gap: 8px; }
-.escolha-legenda .forma { margin-top: 3px; }
+/* A barra dos níveis (D86): filtra a árvore por nível da federação e escolhe um estado e um município (D83).
+   As cores dos níveis são as da cena do Início e de Competências; o nacional, acima dos três, fica sem cor. */
+.nv-uniao { --nivel: var(--uniao); }
+.nv-estados { --nivel: var(--estados); }
+.nv-municipios { --nivel: var(--municipios); }
+.nv-nacional { --nivel: var(--superficie); }
+.niveis { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2) var(--s4); padding: 10px var(--s4); border-bottom: 2px solid var(--tinta); background: var(--plano-2); }
+.niveis-botoes { display: inline-flex; flex-wrap: wrap; row-gap: 4px; }
+.niveis-botoes button { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-right: -2px; padding: 0 14px; border: 2px solid var(--tinta); background: var(--superficie); color: var(--tinta); cursor: pointer; }
+.niveis-botoes button:hover { background: var(--plano); }
+.niveis-botoes button[aria-pressed="true"] { background: var(--tinta); color: var(--plano); }
+.nv-cor { flex: none; width: 14px; height: 14px; background: var(--nivel); box-shadow: inset 0 0 0 2px var(--tinta); }
+.nv-tudo .nv-cor { width: 28px; background: linear-gradient(90deg, var(--uniao) 0 33.4%, var(--estados) 33.4% 66.7%, var(--municipios) 66.7%); }
+.niveis label { display: flex; flex-direction: column; gap: 2px; }
+.niveis select { height: 40px; min-width: 190px; max-width: 280px; padding: 0 8px; border: 2px solid var(--tinta); border-radius: 0; background: var(--superficie); color: var(--tinta); font: inherit; font-size: 15px; font-weight: 650; }
+.niveis select:disabled { opacity: 0.55; }
+.niveis-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s3); margin: 0; padding: 0 0 10px; list-style: none; font-size: 14px; line-height: 1.3; }
+.niveis-legenda li { display: flex; align-items: center; gap: 8px; }
+.niveis-legenda .forma { margin: 0; }
+/* Um nível dentro de uma parte: um bloco na cor do nível. Com um ente escolhido, leva o nome dele. */
+.no-andar { background: var(--nivel); color: #1a1712; }
+.no-andar .nome { font-size: 22px; line-height: 0.95; }
+.no-andar .sub { margin-top: 3px; color: inherit; opacity: 0.85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.no-andar .n { font-size: 17px; }
+.no-andar :focus-visible { outline-color: currentColor; }
+.no-andar.nv-nacional { background: var(--plano-2); color: var(--tinta); }
+/* Uma parte sem nada no nível filtrado (o município não tem Judiciário): fica, só escrita, para a falta se ver sem parecer botão. */
+.no-regiao.vazio:not(.sel) { background: none; color: var(--tinta-2); }
+.no-regiao.vazio:not(.no-pagina) { border: 0; }
+.no-regiao.vazio:not(.sel) .no-nome[data-sel]:hover { background: var(--plano-2); color: var(--tinta); }
+/* Entre os níveis: um grupo por par de níveis e, em cada linha, quem age, o verbo e sobre quem; as duas pontas abrem a página. */
+.p-ligas { --cor: var(--tinta); --sobre: var(--plano); }
+/* Sem mouse, o realce ficaria preso na faixa tocada. "Entre os níveis" já é da cor da tinta: clareia. */
+@media (hover: hover) {
+  .no.no-titulo:hover { background: var(--tinta); color: var(--plano); }
+  .no.no-ligas:hover { background: var(--plano-2); color: var(--tinta); }
+}
+.par-cores { flex: none; display: inline-flex; gap: 2px; }
+.par-cores i { width: 12px; height: 22px; background: var(--nivel); box-shadow: inset 0 0 0 2px var(--tinta); }
+.no-liga { width: auto; border-left-width: 2px; }
+.no-liga .no-nome { flex: none; width: 236px; border-left: 8px solid var(--cor); }
+.no-liga .no-nome.sel { background: var(--cor); color: var(--sobre); }
+.no-liga .no-nome.sel:hover { background: color-mix(in srgb, var(--sobre) 16%, var(--cor)); }
+.no-liga .no-nome.sel .forma { background: currentColor; }
+.no-liga .no-nome.sel .m-objeto { background: none; border-color: currentColor; }
+.liga-verbo { flex: none; display: flex; align-items: center; justify-content: center; width: 132px; padding: 4px 8px; background: var(--tinta); color: var(--plano); font-size: var(--fs-1); font-weight: 700; line-height: 1.2; text-align: center; }
 .forma.tipica { border: 2px solid var(--cor, var(--neutro)); background: none; }
 .no-tipico { border-color: var(--tinta-3); border-left-color: var(--cor); background: var(--plano); }
 .no-tipico .nome { font-weight: 550; }
@@ -530,6 +587,7 @@ button.no-nome { cursor: pointer; }
 .rel-cartao h3 .n { font-size: 22px; font-stretch: 62%; font-weight: 900; font-variant-numeric: tabular-nums; }
 .rel-cartao ul, .rel-sugestoes { margin: 0; padding: 0; list-style: none; }
 .rel-item { display: flex; align-items: flex-start; gap: var(--s2); width: 100%; padding: 4px 0; border: 0; border-top: 1px solid var(--linha); background: none; color: inherit; font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
+.rel-item > span:last-child { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .rel-item:hover { background: var(--tinta); color: var(--plano); box-shadow: -6px 0 0 var(--tinta), 6px 0 0 var(--tinta); }
 .rel-cartao .ver-mais { margin: 2px 0 0; }
 .rel-centro { position: sticky; top: 24%; z-index: 1; }
@@ -633,12 +691,26 @@ button.no-nome { cursor: pointer; }
 /* ---------- Painel ---------- */
 body[data-painel="nao"] #folha { display: none; }
 #painel {
-  width: clamp(360px, 32vw, 470px);
   overflow-y: auto;
   padding: 0 var(--s4) var(--s5);
-  border-left: var(--regua) solid var(--tinta);
   background: var(--superficie);
 }
+/* A largura é do leitor (largura.ts grava --largura); os limites ficam só aqui, e o código lê daqui.
+   O máximo deixa 340 px da vista principal. A padrão é a maior em que as relações ainda cabem em
+   três colunas numa janela de 1280 px. */
+@media not all and (max-width: 760px) {
+  body:not([data-leitura="sim"]) #painel { width: var(--largura, clamp(400px, 36vw, 660px)); min-width: 340px; max-width: calc(100vw - 340px - var(--regua)); }
+}
+/* A alça é a própria régua entre a vista e o painel. A área de toque cresce só para dentro do painel,
+   na margem dele, para não cobrir a barra de rolagem da vista. */
+#largura { position: relative; z-index: 6; flex: none; width: var(--regua); background: var(--tinta); cursor: col-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+#largura::before { content: ""; position: absolute; inset: 0 -12px 0 0; }
+#largura::after { content: ""; position: absolute; top: calc(50% - 28px); left: 0; width: 14px; height: 56px; background: linear-gradient(90deg, transparent 0 4px, var(--superficie) 0 6px, transparent 0 9px, var(--superficie) 0 11px, transparent 0) center / 100% 28px no-repeat var(--tinta); }
+#largura:hover, #largura.arrastando { box-shadow: 4px 0 0 var(--tinta); }
+#largura:focus-visible { outline: 0; background: var(--foco); box-shadow: 4px 0 0 var(--foco); }
+#largura:focus-visible::after { outline: 3px solid var(--foco); outline-offset: 2px; }
+@media (pointer: coarse) { #largura::before { right: -20px; } }
+body[data-leitura="sim"] #largura { display: none; }
 #painel h2 { margin: var(--s2) 0 var(--s2); font-size: 30px; font-weight: 800; font-stretch: 75%; line-height: 1.02; }
 #painel h2 .sub { opacity: 0.75; font-weight: 600; }
 #painel h3 { margin: var(--s5) 0 var(--s2); padding-top: 8px; border-top: var(--regua) solid var(--tinta); font-size: 25px; font-weight: 900; font-stretch: 62%; line-height: 1; text-transform: uppercase; }
@@ -687,7 +759,6 @@ body[data-painel="nao"] #folha { display: none; }
 .etapas { margin: var(--s2) 0; padding: 0; list-style: none; border-bottom: 2px solid var(--tinta); }
 .etapas > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: var(--s2) 0; border-top: 2px solid var(--tinta); }
 #painel .etapas > li { margin: 0; }
-.etapas > li:hover { background: var(--plano); }
 .etapa-acao { padding: 0; border: 0; background: none; font: inherit; font-weight: 650; color: inherit; text-align: left; cursor: pointer; }
 .etapa-acao:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 #painel .saidas { margin: var(--s1) 0 0; padding-left: 12px; border-left: var(--regua) solid var(--linha); font-size: var(--fs-1); }
@@ -871,7 +942,9 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .t-pp { padding: 2px 5px; justify-content: center; }
 .t-pp .bm-nome { font-size: var(--fs-1); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t- { padding: 0; }
-.bloco-outros { background: repeating-linear-gradient(135deg, var(--plano-2) 0 8px, color-mix(in srgb, var(--tinta-3) 40%, var(--plano-2)) 8px 16px); color: var(--tinta); }
+/* Os que se juntam em "Outros": um campo de losangos pequenos atrás do texto. */
+.bloco-outros { isolation: isolate; background: var(--plano-2); color: var(--tinta); }
+.bloco-outros .tarja { position: absolute; z-index: -1; inset: 0; height: auto; background: color-mix(in srgb, var(--tinta-3) 40%, var(--plano-2)); -webkit-mask-size: 33.2px 21.2px; mask-size: 33.2px 21.2px; -webkit-mask-repeat: repeat; mask-repeat: repeat; }
 /* A troca de vista do mosaico: cada bloco desliza para o lugar novo. */
 ::view-transition-group(*) { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); }
 /* Colunas por ano: a base é o zero; o valor vai escrito em cima de cada coluna. */
@@ -887,7 +960,6 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .barras { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .barras tr { border-top: 1px solid var(--tinta-3); }
 .barras tr:first-child { border-top: 0; }
-.barras tr:hover { background: var(--superficie); }
 .barras th { text-align: left; font-weight: 650; width: 38%; padding: 6px 12px 6px 0; vertical-align: middle; }
 .barras th .sub { font-size: var(--fs-1); font-weight: 400; color: var(--tinta-2); }
 .barras .trilho { padding: 6px 0; }
@@ -909,9 +981,7 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .amostra-hoje { width: 0; height: 16px; border-left: 4px solid var(--tinta); }
 .tempo { font-size: 14px; overflow-x: auto; }
 .linha-tempo { display: flex; align-items: center; min-width: 760px; min-height: 42px; border-bottom: 1px solid var(--tinta-3); }
-.linha-tempo:hover { background: var(--superficie); }
 .linha-tempo.cabeca { border-bottom: var(--regua) solid var(--tinta); min-height: 50px; align-items: flex-end; }
-.linha-tempo.cabeca:hover { background: none; }
 .linha-tempo .rotulo { flex: 0 0 30%; max-width: 340px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); padding: 6px 12px 6px 0; line-height: 1.3; }
 .linha-tempo .rotulo .quadrado { align-self: center; }
 .linha-tempo .rotulo .link { flex: 1; min-width: 0; font-weight: 650; text-decoration: none; }
@@ -947,6 +1017,11 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 
 /* ---------- Sobre (D59) ---------- */
 #sobre p, #sobre li { line-height: 1.55; }
+/* As peças da bandeira (D89): o desenho, o nome e a medida, em colunas separadas só pela régua. */
+.pecas-bandeira { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s4); margin: var(--s4) 0; padding: 0; list-style: none; font-size: 14px; }
+.pecas-bandeira li { padding-top: 12px; border-top: 2px solid var(--tinta); }
+.pecas-bandeira svg { display: block; height: 72px; max-width: 100%; margin-bottom: 12px; }
+.pecas-bandeira strong { display: block; font-size: 17px; font-weight: 800; }
 /* O que o retrato traz: uma linha corrida, com o número em letra de cartaz. */
 .contagem { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; margin: 0 0 var(--s5); padding: 0; list-style: none; color: var(--tinta-2); }
 .contagem b { margin-right: 4px; font-size: 40px; line-height: 1; letter-spacing: 0; color: var(--tinta); }
@@ -996,6 +1071,7 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   .abas button { flex: none; padding: 0 10px; }
   .pagina { padding: 0 var(--s3) 96px; }
   .cabecalho { padding-top: var(--s3); }
+  .tarja { height: 20px; }
   .capa h1 { padding: var(--s3) var(--s3) 0; }
   .cena { padding: 0 0 var(--s4); }
   .cena-palco { height: 520px; }
@@ -1020,7 +1096,10 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   .ferramentas-fim { margin-left: 0; flex-wrap: wrap; }
   .segmento button, .chave, .menu summary { padding: 0 10px; font-stretch: 100%; letter-spacing: 0.03em; }
   .trilha { padding: var(--s2) 12px; }
-  .legenda { display: none; }
+  /* No celular a legenda do organograma fica só com o que o toque faz; as cores e as formas estão no Sobre. */
+  .legenda { padding: 6px 12px; }
+  .legenda:not(.legenda-sobre) > :not(.faz) { display: none; }
+  .sinal-pagina { background: linear-gradient(currentColor 0 0) bottom / 100% 5px no-repeat; }
   .legenda-sobre { display: flex; }
   .menu .grupos { position: fixed; left: var(--s2); right: var(--s2); top: auto; max-height: 50dvh; overflow-y: auto; }
   /* Organograma no celular: a mesma árvore, recuada de cima para baixo em vez de espalhada para o lado. */
@@ -1028,7 +1107,17 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   .org { --vao: 18px; display: block; }
   .org .ramo { display: block; }
   .org .filhos { margin: 8px 0 0 var(--vao); }
-  .org .no, .org .no-mais, .org .escolha { width: auto; max-width: none; }
+  .org .no, .org .no-mais { width: auto; max-width: none; }
+  /* No celular a barra não pode tomar a tela: os botões ficam numa linha que rola de lado e as duas listas dividem a seguinte. */
+  .niveis { padding: var(--s2) 12px; gap: 6px var(--s2); }
+  .niveis-botoes { flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .niveis-botoes button { flex: none; height: 36px; padding: 0 10px; }
+  .niveis label { flex: 1 1 0; min-width: 0; }
+  .niveis select { min-width: 0; max-width: none; width: 100%; height: 36px; }
+  .niveis-legenda { padding-bottom: 0; font-size: var(--fs-1); gap: 2px var(--s2); }
+  .no-liga { flex-direction: column; }
+  .no-liga .no-nome { width: auto; }
+  .liga-verbo { width: auto; justify-content: flex-start; padding: 4px 18px; }
   .no-nome { padding: 10px; }
   .no-abrir { min-width: 52px; justify-content: center; }
   .filhos > .ramo::before, .filhos > .ramo:first-child::before { left: -10px; top: -8px; width: 10px; height: 31px; border-width: 0 0 2px 2px; }
@@ -1047,7 +1136,6 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   .barras .variacao { display: block; margin: 0; }
   .agenda { grid-template-columns: 1fr; }
   .linha-tempo .rotulo { flex-basis: 34%; position: sticky; left: 0; z-index: 2; background: var(--plano); }
-  .linha-tempo:hover .rotulo { background: var(--superficie); }
   .sobreposto-area { height: 640px; }
   .regiao { padding: 6px 6px 2px; gap: 6px; }
   .regiao-nome b { font-size: 26px; }
@@ -1096,6 +1184,7 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   }
   #alca .puxador { width: 44px; height: 4px; background: var(--tinta); }
   #alca-titulo { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #largura { display: none; }
   #folha[data-estado="recolhida"] #painel { visibility: hidden; }
   #folha:not([data-estado="recolhida"]) #alca-titulo { display: none; }
   #painel { flex: 1; width: auto; min-height: 0; padding: 0 var(--s3) var(--s4); border-left: 0; }
