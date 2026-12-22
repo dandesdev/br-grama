@@ -204,7 +204,7 @@ h1, h2 { text-wrap: balance; }
 }
 .barra .marca { display: inline-flex; align-items: center; gap: 10px; padding: 0 var(--s2) 0 var(--s4); color: inherit; text-decoration: none; font-size: 26px; font-weight: 900; font-stretch: 62%; text-transform: uppercase; line-height: 1; white-space: nowrap; }
 .barra .marca svg { flex: none; }
-.abas { display: flex; align-items: stretch; min-width: 0; }
+.abas { display: flex; flex: none; align-items: stretch; min-width: 0; }
 .abas button { padding: 0 12px; border: 0; background: none; color: var(--capa-tinta-2); white-space: nowrap; cursor: pointer; }
 .abas button:hover { color: var(--capa-tinta); box-shadow: inset 0 -6px 0 var(--capa-tinta); }
 .abas button[aria-selected="true"] { background: var(--capa-tinta); color: var(--capa); }
@@ -262,8 +262,9 @@ h1, h2 { text-wrap: balance; }
 .botao-icone:hover, .botao-texto:hover { background: var(--tinta); color: var(--plano); }
 .barra .botao-icone, .barra .botao-texto { border-color: var(--capa-tinta); color: var(--capa-tinta); }
 .barra .botao-icone:hover, .barra .botao-texto:hover { background: var(--capa-tinta); color: var(--capa); }
-/* Tela média: as seções descem para uma segunda linha, que rola de lado. */
-@media (max-width: 1180px) {
+/* Tela média: as seções descem para uma segunda linha, que rola de lado.
+   Numa linha só, a barra precisa de 1282px; ao mudar as seções, meça de novo. */
+@media (max-width: 1320px) {
   .barra { flex-wrap: wrap; row-gap: 0; padding-top: var(--s2); }
   .barra .marca { min-height: 40px; }
   .busca { max-width: none; }
