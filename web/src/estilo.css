@@ -177,7 +177,7 @@ h1, h2 { text-wrap: balance; }
   letter-spacing: -0.005em;
 }
 /* Rótulo: letra larga, pequena, em maiúsculas. */
-.abas button, .chip-filtro, .etiqueta, .rel-tipo, .poderes-unidade, .niveis label span, .niveis-botoes button, .no-excecao, .etapa-tipo, .resumo-ficha dt, .secoes button, .mais, .segmento button, .chave, .menu summary,
+.abas button, .botao-menu, .chip-filtro, .etiqueta, .rel-tipo, .poderes-unidade, .niveis label span, .niveis-botoes button, .no-excecao, .etapa-tipo, .resumo-ficha dt, .secoes button, .mais, .segmento button, .chave, .menu summary,
 .matriz thead th, .regiao-nome, .evento-data span, .cobertura-topo span, .contagem li, .botao-texto, .legenda, .legenda-tempo, .legenda-matriz, .n-rotulo {
   font-stretch: 112%;
   font-size: var(--fs-1);
@@ -191,7 +191,7 @@ h1, h2 { text-wrap: balance; }
 .dica.aberta { visibility: visible; }
 .dica strong { font-size: 18px; font-weight: 800; line-height: 1.25; }
 
-/* ---------- Barra: marca, seções, busca, idioma e tema numa linha só (D76) ---------- */
+/* ---------- Barra: marca, seções, busca, idioma e tema numa linha só (D76, D97) ---------- */
 .barra {
   display: flex;
   align-items: stretch;
@@ -262,15 +262,44 @@ h1, h2 { text-wrap: balance; }
 .botao-icone:hover, .botao-texto:hover { background: var(--tinta); color: var(--plano); }
 .barra .botao-icone, .barra .botao-texto { border-color: var(--capa-tinta); color: var(--capa-tinta); }
 .barra .botao-icone:hover, .barra .botao-texto:hover { background: var(--capa-tinta); color: var(--capa); }
-/* Tela média: as seções descem para uma segunda linha, que rola de lado.
-   Numa linha só, a barra precisa de 1282px; ao mudar as seções, meça de novo. */
+/* Uma linha só em qualquer largura (D97). O que não cabe se recolhe por partes: a busca (a barra inteira
+   precisa de 1282px), o nome do site (1140px) e as seções. Ao mudar as seções, meça de novo. */
+.botao-menu, #abrir-busca, #abrir-busca .fechar { display: none; }
 @media (max-width: 1320px) {
-  .barra { flex-wrap: wrap; row-gap: 0; padding-top: var(--s2); }
-  .barra .marca { min-height: 40px; }
-  .busca { max-width: none; }
-  .abas { order: 9; flex: 0 0 calc(100% + var(--s4)); height: 44px; margin: var(--s2) calc(-1 * var(--s4)) 0 0; padding: 0 var(--s3); border-top: 2px solid var(--capa-linha); overflow-x: auto; scrollbar-width: none; }
-  .abas::-webkit-scrollbar { display: none; }
+  #abrir-busca { display: inline-grid; margin-left: auto; }
+  .barra.buscando #abrir-busca { margin-left: 0; }
+  .buscando #abrir-busca .lupa { display: none; }
+  .buscando #abrir-busca .fechar { display: inline; }
+  .busca { display: none; max-width: none; min-width: 0; }
+  .buscando .busca { display: block; }
+  .busca input::-webkit-search-cancel-button { display: none; } /* o ✕ ao lado já limpa e fecha */
+  .barra.buscando .abas, .barra.buscando .botao-menu { display: none; }
 }
+@media (max-width: 1160px) {
+  .barra .marca { padding-right: 0; }
+  .barra .marca strong { display: none; }
+  .abas button { padding: 0 10px; }
+}
+@media (max-width: 1000px) {
+  .barra .marca { padding-right: var(--s2); }
+  .barra .marca strong { display: inline; }
+  .botao-menu { display: inline-flex; align-items: center; gap: 10px; padding: 0 14px; border: 0; background: var(--capa-tinta); color: var(--capa); white-space: nowrap; cursor: pointer; }
+  .botao-menu::after { content: ""; width: 10px; height: 7px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .botao-menu[aria-expanded="true"]::after { transform: scaleY(-1); }
+  .botao-menu:focus-visible { outline-offset: -3px; }
+  .abas { display: none; }
+  .com-menu .abas { position: absolute; top: 100%; left: 0; right: 0; display: grid; background: var(--capa); border-bottom: var(--regua) solid var(--capa-tinta); }
+  .com-menu .abas button { height: 48px; padding: 0 var(--s4); border-top: 1px solid var(--capa-linha); text-align: left; }
+}
+@media (max-width: 480px) {
+  .barra .marca { padding-right: 0; }
+  .barra .marca strong { display: none; }
+  .botao-menu { padding: 0 12px; }
+}
+/* Ao descer a página a barra sai por cima e a vista ganha a altura dela (barra.ts). */
+.barra { position: relative; z-index: 50; flex: none; transition: margin-top 0.2s ease-out; }
+.barra.escondida { margin-top: calc(-1 * var(--altura, 58px)); }
+@media (prefers-reduced-motion: reduce) { .barra { transition: none; } }
 
 /* ---------- Palco ---------- */
 main { flex: 1; display: flex; min-height: 0; }
@@ -1092,14 +1121,12 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 }
 @media (max-width: 760px) {
   .so-celular { display: block; }
-  .barra { gap: var(--s2); padding: var(--s2) 12px 0 0; }
+  .barra { gap: var(--s2); min-height: 50px; padding: 0 12px 0 0; }
   .barra .marca { padding-left: 12px; font-size: 22px; gap: 8px; }
   .barra .marca svg { width: 22px; height: 22px; }
-  .busca { max-width: none; min-width: 0; position: static; }
+  .busca { position: static; }
   .busca input { font-size: 16px; }
-  #busca-resultados { left: var(--s2); right: var(--s2); top: auto; width: auto; margin-top: var(--s1); }
-  .abas { flex-basis: calc(100% + 12px); margin: var(--s2) -12px 0 0; padding: 0 var(--s1); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
-  .abas button { flex: none; padding: 0 10px; }
+  #busca-resultados { left: var(--s2); right: var(--s2); top: 100%; width: auto; margin-top: var(--s1); }
   .pagina { padding: 0 var(--s3) 96px; }
   .cabecalho { padding-top: var(--s3); }
   .tarja { height: 20px; }

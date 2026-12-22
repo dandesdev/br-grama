@@ -10,6 +10,7 @@ import { Dinheiro } from "./dinheiro.ts";
 import { Calendario } from "./calendario.ts";
 import { mostrarSobre } from "./sobre.ts";
 import { Painel } from "./painel.ts";
+import { ligarBarra } from "./barra.ts";
 import { ligarLargura, manterAVista } from "./largura.ts";
 import { Busca, type Achado } from "./busca.ts";
 import { ListaProcessos } from "./processos.ts";
@@ -21,6 +22,7 @@ const esc = (s: unknown) =>
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const celular = matchMedia("(max-width: 760px)");
+const barra = ligarBarra(document.querySelector<HTMLElement>(".barra")!, document.querySelector("main")!);
 
 // Textos fixos de index.html no idioma escolhido (D66) e o botão que troca de idioma, quando há mais de um no ar (D91).
 traduzirHtml();
@@ -263,8 +265,7 @@ function mostrarAba(aba: Aba) {
   for (const [a, id] of Object.entries(SECAO)) $(id).hidden = a !== aba;
   for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) {
     b.setAttribute("aria-selected", String(b.dataset.aba === aba));
-    // No celular as abas rolam de lado: a escolhida fica à vista.
-    if (b.dataset.aba === aba) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (b.dataset.aba === aba) barra.secao(b.textContent ?? "");
   }
   document.body.dataset.aba = aba;
   if (aba === "inicio") inicio.mostrar();
@@ -397,6 +398,8 @@ function aplicar(r: Rota, graficosAcabaramDeChegar = false) {
   // Fora do Mapa (e do fluxo), a entidade abre em página inteira, com o link de volta para a aba (D71).
   const leitura = (!!r.entidade && r.aba !== "mapa" && !vendoFluxo) || soLista;
   document.body.dataset.leitura = leitura ? "sim" : "nao";
+  // Outra seção ou outra página inteira começa do alto, com a barra à vista (D97).
+  if (r.aba !== antes.aba || (leitura && r.entidade !== antes.entidade)) barra.mostrar();
   painel.voltarPara = leitura ? (document.querySelector<HTMLElement>(`.abas button[data-aba="${r.aba}"]`)?.textContent ?? null) : null;
   painel.soLista = soLista;
   $<HTMLAnchorElement>("ver-lista").href = formatar({ ...r, raias: undefined });
