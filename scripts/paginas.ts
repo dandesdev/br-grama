@@ -421,7 +421,19 @@ if (arquivosContas.length) {
   for (const c of lidas.filter((x) => x.exercicio === ano)) {
     const uf = c.de.slice(5);
     const { [c.de]: doEstado, ...dosMunicipios } = c.contas;
-    if (doEstado) geralContas.estados[uf] = doEstado;
+    if (doEstado) {
+      // Para os estados serem comparáveis, a parte dos municípios no ICMS e no IPVA sai do gasto e da receita de quem a declarou como gasto.
+      const rep = doEstado.repasse_aos_municipios;
+      if (rep) {
+        doEstado.pago -= rep.total;
+        doEstado.funcoes["28"] -= rep.total;
+        if (doEstado.subfuncoes?.["28.845"]) doEstado.subfuncoes["28.845"] -= rep.total;
+        doEstado.receita -= rep.total;
+        doEstado.receitas.icms -= rep.icms;
+        doEstado.receitas.ipva -= rep.ipva;
+      }
+      geralContas.estados[uf] = doEstado;
+    }
     if (uf === "df") continue;
     const soma = { populacao: 0, pago: 0, funcoes: {}, receita: 0, receitas: {} } as Conta;
     // Em milhares de reais e só com o fim do id: o arquivo de Minas Gerais tem 853 municípios.

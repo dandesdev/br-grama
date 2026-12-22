@@ -158,12 +158,29 @@ const PARTES_RECEITA: [string, string[], string[]?][] = [
   ["taxas", ["1.1.0.0.00.0.0"], ["1.1.1.4.50.0.0", "1.1.1.4.51.0.0", "1.1.1.2.51.0.0", "1.1.1.2.50.0.0", "1.1.1.2.52.0.0", "1.1.1.2.53.0.0", "1.1.1.3.03.0.0"]],
   ["contribuicoes", ["1.2.0.0.00.0.0"]],
   ["fundo_participacao", ["1.7.1.1.50.0.0", "1.7.1.1.51.0.0"]],
-  ["uniao", ["1.7.1.0.00.0.0", "2.4.1.0.00.0.0"], ["1.7.1.1.50.0.0", "1.7.1.1.51.0.0"]],
+  ["uniao", ["1.7.1.0.00.0.0", "2.4.1.0.00.0.0"], ["1.7.1.1.50.0.0", "1.7.1.1.51.0.0", "1.7.1.5.00.0.0"]],
   ["estado", ["1.7.2.0.00.0.0", "2.4.2.0.00.0.0"]],
-  ["fundeb", ["1.7.5.1.00.0.0"]],
+  // A redistribuição do fundo e a complementação da União.
+  ["fundeb", ["1.7.5.1.00.0.0", "1.7.1.5.00.0.0"]],
   ["outras_transferencias", ["1.7.0.0.00.0.0", "2.4.0.0.00.0.0"], ["1.7.1.0.00.0.0", "2.4.1.0.00.0.0", "1.7.2.0.00.0.0", "2.4.2.0.00.0.0", "1.7.5.1.00.0.0"]],
   ["emprestimos", ["2.1.0.0.00.0.0"]],
 ];
+
+/**
+ * A parte do ICMS (25%) e do IPVA (50%) que é dos municípios (CF, art. 158, III e IV, "a"). Quase todo estado a
+ * desconta da receita (as deduções do ICMS passam de 37%). Quem não desconta (deduções só do Fundeb, de uns
+ * 15%) a declara como gasto, na subfunção 28.845: guardamos o valor para o site tirá-lo dos dois lados.
+ * O que passar dos 25% e dos 50% é outra transferência e continua como gasto.
+ */
+function repasseDeclarado(r: Resumo): { total: number; icms: number; ipva: number } | undefined {
+  const [icms, dedIcms] = r.r["1.1.1.4.50.0.0"] ?? [0, 0];
+  const [ipva] = r.r["1.1.1.2.51.0.0"] ?? [0, 0];
+  const cota = 0.25 * icms + 0.5 * ipva;
+  const total = Math.round(Math.min(r.d["28.845"] ?? 0, cota));
+  if (!icms || Math.abs(dedIcms) / icms > 0.25 || !total) return undefined;
+  const doIcms = Math.round((total * 0.25 * icms) / cota);
+  return { total, icms: doIcms, ipva: total - doIcms };
+}
 
 function gerar(notas: string | undefined) {
   mkdirSync(DIR_CONTAS, { recursive: true });
@@ -183,8 +200,16 @@ function gerar(notas: string | undefined) {
       if (!(e.codigo in bruto)) throw new Error(`${e.id} (${e.codigo}) não foi baixado: rode "baixar" de novo.`);
       const r = bruto[e.codigo];
       const soma = r ? Object.entries(r.d).reduce((s, [k, v]) => s + (k.length === 2 ? v : 0), 0) : 0;
-      if (!r || r.total <= 0) {
+      if (!r) {
         semDeclaracao.push(e.id);
+        continue;
+      }
+      const totalReceita = Math.round(r.rt[0] - Math.abs(r.rt[1]));
+      // Declaração pela metade ou com erro evidente: receita e despesa a mais de 2,5 vezes uma da outra (ou zeradas, ou
+      // negativas), ou saúde e educação abaixo de 15% do gasto (a Constituição manda aplicar 15% e 25% dos impostos).
+      if (r.total <= 0 || totalReceita <= 0 || totalReceita < r.total / 2.5 || r.total < totalReceita / 2.5 || (r.d["10"] ?? 0) + (r.d["12"] ?? 0) < 0.15 * r.total) {
+        problemas.push(`${e.id}: declaração incompleta (pago ${r.total.toFixed(0)}, receita ${totalReceita})`);
+        naoConfere.push(e.id);
         continue;
       }
       // O total por função tem de bater com o total declarado; o que não bate não entra.
@@ -199,13 +224,13 @@ function gerar(notas: string | undefined) {
         const v = Math.round(mais.reduce((s, c) => s + liquida(c), 0) - (menos ?? []).reduce((s, c) => s + liquida(c), 0));
         if (v) partes[nome] = v;
       }
-      const totalReceita = Math.round(r.rt[0] - Math.abs(r.rt[1]));
       const resto = totalReceita - Object.values(partes).reduce((s, v) => s + v, 0);
       if (resto) partes.outras = resto;
       const funcoes = Object.fromEntries(Object.entries(r.d).filter(([k, v]) => k.length === 2 && Math.round(v)).map(([k, v]) => [k, Math.round(v)]));
       // As subfunções ficam só nos estados e no DF: nos municípios, dobrariam o arquivo.
       const sub = e.estado ? Object.fromEntries(Object.entries(r.d).filter(([k, v]) => k.length > 2 && Math.round(v)).map(([k, v]) => [k, Math.round(v)])) : undefined;
-      contas[e.id] = { populacao: r.pop, pago: Math.round(r.total), funcoes, ...(sub ? { subfuncoes: sub } : {}), receita: totalReceita, receitas: partes };
+      const repasse = e.estado && e.uf !== "df" ? repasseDeclarado(r) : undefined;
+      contas[e.id] = { populacao: r.pop, pago: Math.round(r.total), funcoes, ...(sub ? { subfuncoes: sub } : {}), receita: totalReceita, receitas: partes, ...(repasse ? { repasse_aos_municipios: repasse } : {}) };
       entregues++;
     }
     faltam.push(...semDeclaracao);
@@ -228,7 +253,7 @@ function gerar(notas: string | undefined) {
     writeFileSync(join(DIR_CONTAS, `${uf}-${EXERCICIO}.json`), `${JSON.stringify(entidade, null, 1)}\n`);
   }
   console.log(`${ufs.length} arquivos, ${entregues} entes com contas, ${faltam.length} sem.`);
-  console.log(`Total que não bate (ficaram de fora): ${problemas.length}`);
+  console.log(`Contas que não fecham ou incompletas (ficaram de fora): ${problemas.length}`);
   for (const p of problemas.slice(0, 30)) console.log(`  ${p}`);
 }
 

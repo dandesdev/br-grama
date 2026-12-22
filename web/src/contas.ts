@@ -41,7 +41,7 @@ const RECEITAS: Record<string, () => [string, string?]> = {
   fundo_participacao: () => [t("Fundo de participação"), t("Parte do imposto de renda e do IPI que a União reparte (FPE e FPM)")],
   uniao: () => [t("Outros repasses da União")],
   estado: () => [t("Repasses do estado"), t("Parte do ICMS e do IPVA, entre outros")],
-  fundeb: () => ["Fundeb", t("Fundo da educação básica")],
+  fundeb: () => ["Fundeb", t("Fundo da educação básica, com a complementação da União")],
   outras_transferencias: () => [t("Outros repasses")],
   emprestimos: () => [t("Empréstimos")],
   outras: () => [t("Outras receitas"), t("Patrimônio, serviços, multas e venda de bens")],
@@ -330,8 +330,8 @@ export class ContasPorNivel {
     const { sem, naoConfere } = this.doEstado;
     if (!sem.length && !naoConfere.length) return "";
     const partes = [
-      sem.length ? `<p><strong>${t("Sem declaração de {ano}", { ano: this.estados!.ano })} (${numero(sem.length)}):</strong> ${esc(nomes(sem))}.</p>` : "",
-      naoConfere.length ? `<p><strong>${t("Com áreas que não somam o total declarado")} (${numero(naoConfere.length)}):</strong> ${esc(nomes(naoConfere))}.</p>` : "",
+      sem.length ? `<p><strong>${t("Sem declaração completa de {ano}", { ano: this.estados!.ano })} (${numero(sem.length)}):</strong> ${esc(nomes(sem))}.</p>` : "",
+      naoConfere.length ? `<p><strong>${t("Com contas incompletas ou que não fecham")} (${numero(naoConfere.length)}):</strong> ${esc(nomes(naoConfere))}.</p>` : "",
     ];
     return secao(t("Quem ficou de fora"), t("Municípios sem contas aqui."), partes.join(""));
   }
@@ -340,7 +340,7 @@ export class ContasPorNivel {
     return secao(
       t("Como ler"),
       "",
-      `<ul class="contas-avisos"><li>${t("São os valores que cada governo declarou ao Tesouro Nacional; o Tesouro reúne e publica, sem auditar.")}</li><li>${t("Conta o que foi pago do orçamento do ano, sem os restos a pagar de anos anteriores, que na página da União estão incluídos.")}</li><li>${t("Não some os níveis: o repasse da União ao estado, ou do estado ao município, aparece como gasto de um e de novo como gasto do outro.")}</li><li>${t("\"Dívida, repasses e outros encargos\" é a função que a norma chama de Encargos especiais: dívidas, indenizações e outros gastos que não correspondem a um serviço (Portaria 42/1999, art. 1º, § 2º).")}</li><li>${t("Fonte: Tesouro Nacional, Siconfi, Declaração de Contas Anuais de {ano}, anexos I-C e I-E.", { ano: this.estados!.ano })} <a class="link" href="https://siconfi.tesouro.gov.br/">siconfi.tesouro.gov.br</a></li></ul>`,
+      `<ul class="contas-avisos"><li>${t("São os valores que cada governo declarou ao Tesouro Nacional. Um erro de quem declarou aparece aqui também.")}</li><li>${t("Conta o que foi pago do orçamento do ano, sem os restos a pagar de anos anteriores, que na página da União estão incluídos.")}</li><li>${t("Não some os níveis: o que um governo repassa a outro é gasto de quem repassou e, depois, de quem recebeu.")}</li><li>${t("A parte do ICMS e do IPVA que é dos municípios não conta como gasto nem como receita do estado. São Paulo, Amazonas e Acre a declararam como gasto; para comparar com os outros, ela saiu dos dois lados.")}</li><li>${t("Os pagamentos entre órgãos do mesmo governo, como a contribuição do governo para a previdência dos servidores dele, ficam de fora.")}</li><li>${t("\"Dívida, repasses e outros encargos\" é a função que a norma chama de Encargos especiais: dívidas, indenizações e outros gastos que não correspondem a um serviço (Portaria 42/1999, art. 1º, § 2º).")}</li><li>${t("Fonte: Tesouro Nacional, Siconfi, Declaração de Contas Anuais de {ano}, anexos I-C e I-E.", { ano: this.estados!.ano })} <a class="link" href="https://siconfi.tesouro.gov.br/">siconfi.tesouro.gov.br</a></li></ul>`,
     );
   }
 
@@ -355,7 +355,7 @@ export class ContasPorNivel {
     const links = pagina || municipios ? `<div class="contas-links">${municipios}${pagina}</div>` : "";
     if (!conta) {
       this.itens = [];
-      const motivo = this.doEstado?.naoConfere.includes(ente!.slice(8)) ? t("As contas de {ano} deste município não entram aqui: as áreas não somam o total que ele declarou.", { ano: est.ano }) : t("Este ente não tem declaração de contas de {ano} no Tesouro Nacional.", { ano: est.ano });
+      const motivo = this.doEstado?.naoConfere.includes(ente!.slice(8)) ? t("As contas de {ano} deste município não entram aqui: a declaração está incompleta ou não fecha.", { ano: est.ano }) : t("Este ente não tem declaração completa de contas de {ano} no Tesouro Nacional.", { ano: est.ano });
       this.corpo.innerHTML = `<div class="pagina ${classe}">${cabecalho("discos", esc(nome), motivo, "dinheiro-topo")}${links}</div>`;
       return;
     }
@@ -396,6 +396,7 @@ export class ContasPorNivel {
     const nota = [
       t("Pagou {pago} em {ano} e recebeu {receita}.", { pago: dinheiro(conta.pago), ano: est.ano, receita: dinheiro(conta.receita) }),
       conta.populacao ? t("São {valor} pagos por habitante, para {n} habitantes.", { valor: dinheiro(conta.pago / conta.populacao), n: numero(conta.populacao) }) : "",
+      nivel === "estados" && conta.repasse_aos_municipios ? t("O estado declarou como gasto mais {valor}, a parte dos municípios no ICMS e no IPVA; aqui ela saiu do gasto e da receita.", { valor: dinheiro(conta.repasse_aos_municipios.total) }) : "",
       this.uf === "df" ? t("O Distrito Federal faz o que cabe a estado e a município, e as contas dele somam os dois papéis.") : "",
     ].join(" ");
     this.corpo.innerHTML = `<div class="pagina ${classe}">
@@ -403,7 +404,7 @@ export class ContasPorNivel {
       ${this.mosaico(t("Mosaico dos pagamentos por área"), t("Cada bloco é uma área de gasto. Clique numa área para comparar com os outros."))}
       ${links}
       ${secao(t("Para onde foi"), t("As áreas são as funções de governo, iguais para União, estados e municípios."), this.barras(gastos, Math.max(...gastos.map((g) => g.valor))))}
-      ${secao(t("De onde veio"), t("Receita do ano, já sem a parte que o ente recolhe ao Fundeb ou repassa por obrigação."), this.barras(receitas, Math.max(...receitas.map((r) => r.valor))))}
+      ${secao(t("De onde veio"), t("Receita do ano, já sem a parte que vai para o Fundeb e, nos estados, sem a parte dos municípios."), this.barras(receitas, Math.max(...receitas.map((r) => r.valor))))}
       ${this.avisos()}
     </div>`;
   }

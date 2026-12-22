@@ -404,13 +404,20 @@
               "funcoes": { "type": "object", "propertyNames": { "pattern": "^\\d{2}$" }, "additionalProperties": { "type": "integer" } },
               "subfuncoes": { "type": "object", "propertyNames": { "pattern": "^\\d{2}\\.\\d{3}$" }, "additionalProperties": { "type": "integer" } },
               "receita": { "type": "integer", "description": "Receitas realizadas no exercício, sem as intraorçamentárias e já sem as deduções." },
-              "receitas": { "type": "object", "additionalProperties": { "type": "integer" } }
+              "receitas": { "type": "object", "additionalProperties": { "type": "integer" } },
+              "repasse_aos_municipios": {
+                "description": "Só nos estados que declaram como gasto (subfunção 28.845) a parte do ICMS e do IPVA que é dos municípios, em vez de descontá-la da receita: o valor que o site tira dos dois lados.",
+                "type": "object",
+                "required": ["total", "icms", "ipva"],
+                "properties": { "total": { "type": "integer" }, "icms": { "type": "integer" }, "ipva": { "type": "integer" } },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false
           }
         },
-        "sem_declaracao": { "$ref": "comum.schema.json#/$defs/ids", "description": "Entes que não enviaram a declaração do exercício." },
-        "nao_confere": { "$ref": "comum.schema.json#/$defs/ids", "description": "Entes cuja despesa por função não soma o total que declararam: ficam de fora." }
+        "sem_declaracao": { "$ref": "comum.schema.json#/$defs/ids", "description": "Entes sem a declaração do exercício, ou sem um dos dois anexos." },
+        "nao_confere": { "$ref": "comum.schema.json#/$defs/ids", "description": "Entes com declaração incompleta ou com despesa por função que não soma o total: ficam de fora." }
       },
       "unevaluatedProperties": false
     },

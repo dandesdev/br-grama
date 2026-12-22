@@ -72,9 +72,14 @@ const MAX_BLOCOS = 14;
 /** Um bloco menor que esta parte do que está à vista vai para "Outros". */
 const PARTE_MINIMA = 0.008;
 
+/** Uma lista curta (os 26 estados e o DF) aparece inteira se até o menor bloco tiver área para a sigla. */
+const MAX_SEM_OUTROS = 27;
+const AREA_LEGIVEL = 1500;
+
 /** Separa os blocos que aparecem sozinhos dos pequenos, que vão juntos em "Outros". */
-function repartir<T extends ItemMosaico>(lista: T[]): { grandes: T[]; pequenos: T[] } {
+function repartir<T extends ItemMosaico>(lista: T[], areaTotal: number): { grandes: T[]; pequenos: T[] } {
   const total = lista.reduce((s, b) => s + b.valor, 0);
+  if (lista.length <= MAX_SEM_OUTROS && lista.every((b) => (b.valor / total) * areaTotal >= AREA_LEGIVEL)) return { grandes: lista, pequenos: [] };
   let corte = lista.findIndex((b, i) => i >= MAX_BLOCOS - 1 || b.valor / total < PARTE_MINIMA);
   if (corte < 0 || lista.length - corte < 2) corte = lista.length;
   return { grandes: lista.slice(0, corte), pequenos: lista.slice(corte) };
@@ -91,20 +96,20 @@ export function parte(valor: number, total: number): string {
  * Cada bloco leva `data-id`; o de "Outros", `data-outros`. Devolve o que ficou à vista.
  */
 export function desenharBlocos(area: HTMLElement, itens: ItemMosaico[], descidas: number, nomeDosOutros: (n: number) => string): { descidas: number; total: number; n: number } {
+  const [W, H] = [area.clientWidth, area.clientHeight];
   let lista = itens;
   let desceu = 0;
   for (; desceu < descidas; desceu++) {
-    const { pequenos } = repartir(lista);
+    const { pequenos } = repartir(lista, W * H);
     if (!pequenos.length) break;
     lista = pequenos;
   }
-  const { grandes, pequenos } = repartir(lista);
+  const { grandes, pequenos } = repartir(lista, W * H);
   const total = lista.reduce((s, b) => s + b.valor, 0);
   const somaPequenos = pequenos.reduce((s, b) => s + b.valor, 0);
   const vistos: { bloco?: ItemMosaico; valor: number }[] = grandes.map((b) => ({ bloco: b, valor: b.valor }));
   if (pequenos.length) vistos.push({ valor: somaPequenos });
   vistos.sort((a, b) => b.valor - a.valor);
-  const [W, H] = [area.clientWidth, area.clientHeight];
   const caixas = quadricular(vistos.map((i) => i.valor), W, H);
   area.innerHTML = vistos
     .map((item, i) => {
@@ -124,5 +129,14 @@ export function desenharBlocos(area: HTMLElement, itens: ItemMosaico[], descidas
       }${comParte ? `<span class="bm-parte">${parte(b.valor, total)}</span>` : ""}</button>`;
     })
     .join("");
+  // O que não coube depois de desenhado: o valor cortado some e o nome cortado vira a sigla. Lê tudo antes de mexer.
+  const cortados = [...area.querySelectorAll<HTMLElement>(".t-p .bm-valor")].filter((e) => e.scrollWidth > e.clientWidth);
+  const curtos = new Map(grandes.map((b) => [b.id, b.curto]));
+  const nomes = [...area.querySelectorAll<HTMLElement>(".t-m[data-id] .bm-nome")].filter((e) => e.scrollHeight > e.clientHeight + 2);
+  for (const e of cortados) e.remove();
+  for (const e of nomes) {
+    const curto = curtos.get(e.parentElement!.dataset.id!);
+    if (curto) e.textContent = curto;
+  }
   return { descidas: desceu, total, n: lista.length };
 }

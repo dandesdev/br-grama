@@ -14,10 +14,11 @@
     "ate": null
   },
   "confianca": "oficial",
-  "notas": "Lida pela API aberta (https://apidatalake.tesouro.gov.br/docs/siconfi/, rota /dca), anexos I-E e I-C do exercício de 2025. O limite documentado é de um pedido por segundo. Os valores são os declarados por cada ente; o Tesouro reúne e publica, sem auditar.",
+  "notas": "Lida pela API aberta (https://apidatalake.tesouro.gov.br/docs/siconfi/, rota /dca), anexos I-E e I-C do exercício de 2025. O limite documentado é de um pedido por segundo. Os valores são os declarados por cada ente; o Tesouro reúne e publica o que cada um envia. Os entes não registram do mesmo modo o repasse obrigatório de ICMS e IPVA aos municípios: SP, AM e AC o declaram como despesa (subfunção 28.845) e, nos outros 23 estados, ele aparece como dedução da receita.",
   "verificacao": {
-    "status": "coletado",
+    "status": "verificado",
     "em": "2026-12-22",
-    "tarefa": "importacao-siconfi-dca"
+    "tarefa": "verificacao-siconfi-dca",
+    "notas": "coletado em importacao-siconfi-dca. Seis entes (SP, RJ, DF, Belo Horizonte, Juazeiro e Assis Brasil) pedidos de novo à API, anexos I-E e I-C, e recalculados sem o importador: iguais a dados/contas. Limite de um pedido por segundo lido na documentação da API (siconfi.yaml). A frase de que o Tesouro não audita não foi achada nessa documentação."
   }
 }

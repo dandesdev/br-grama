@@ -769,6 +769,8 @@ export interface Conta {
   subfuncoes?: Record<string, number>;
   receita: number;
   receitas: Record<string, number>;
+  /** O estado declarou como gasto a parte do ICMS e do IPVA dos municípios; aqui ela já saiu do pago e da receita. */
+  repasse_aos_municipios?: { total: number; icms: number; ipva: number };
 }
 /** Arquivo contas/estados.json: os estados e, por estado, a soma dos municípios que declararam (`n` deles). */
 export interface ContasEstados {
