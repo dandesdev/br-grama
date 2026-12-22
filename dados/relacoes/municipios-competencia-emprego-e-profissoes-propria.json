@@ -1,0 +1,31 @@
+{
+  "id": "rel:municipios-competencia-emprego-e-profissoes-propria",
+  "tipo": "relacao",
+  "nome": "Municípios: Emprego e profissões (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-municipal",
+  "para": "obj:materia-emprego-e-profissoes",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "O município que adere ao Sine ajuda o trabalhador a achar vaga, a se qualificar e a pedir o seguro-desemprego."
+  },
+  "vigencia": {
+    "de": "2018-05-18",
+    "ate": null,
+    "nota": "Data da publicação da Lei 13.667/2018. O Sine existe desde 1975."
+  },
+  "fontes": [
+    {
+      "ref": "norma:lei-13667-2018",
+      "dispositivo": "art. 9º, II, III e VI"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; Lei 13.667, art. 9º, II, III e VI, conferido; o ano de 1975 está na ementa e no art. 23"
+  }
+}

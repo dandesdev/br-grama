@@ -1,0 +1,38 @@
+{
+  "id": "obj:materia-transito",
+  "tipo": "objeto",
+  "nome": "Trânsito",
+  "resumo": "Regras de circulação, carteira de motorista, registro de veículos, sinalização, fiscalização e multas.",
+  "detalhes": "A regra é uma só no país inteiro: o Código de Trânsito é lei federal, e estados e municípios não criam regras próprias de trânsito. Só os estados podem ser autorizados a isso, por lei complementar e em questões específicas.\n\nO que se divide é a execução. O Detran, do estado, cuida da carteira de motorista e do registro dos veículos. A prefeitura cuida da sinalização e da circulação nas ruas da cidade. Estado e município fiscalizam e multam nas ruas, e cada um tem infrações que só ele pode multar.\n\nNas estradas, cuida do trânsito o órgão rodoviário do dono da estrada; nas rodovias federais, também a Polícia Rodoviária Federal. A educação para o trânsito é dever de todos e está em linha própria.",
+  "tipo_objeto": "materia",
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 22, XI e parágrafo único"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, § 2º; § 10, I e II"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 23, XII",
+      "nota": "Educação para o trânsito, tratada em obj:materia-educacao-para-o-transito."
+    },
+    {
+      "ref": "norma:lei-9503-1997",
+      "dispositivo": "arts. 5º, 7º, 12, 19 a 22, 24 e 24-A"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; CF, arts. 22, 23 e 144, e CTB conferidos na redação de 1º/10/2026; corrigida a frase que dava a entender que lei complementar pode autorizar municípios"
+  }
+}

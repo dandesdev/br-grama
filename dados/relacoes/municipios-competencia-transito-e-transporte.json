@@ -1,14 +1,14 @@
 {
   "id": "rel:municipios-competencia-transito-e-transporte",
   "tipo": "relacao",
-  "nome": "Municípios: Trânsito e transporte (interesse local, executar)",
+  "nome": "Municípios: Transporte (interesse local, executar)",
   "relacao": "tem-competencia",
   "de": "ente:arquetipo-municipal",
   "para": "obj:materia-transito-e-transporte",
   "competencia": {
     "tipo": "interesse-local",
     "natureza": "material",
-    "nota": "Só o transporte coletivo de interesse local, que o município organiza e presta diretamente ou por concessão ou permissão."
+    "nota": "Cuidar do transporte dentro da cidade, como os ônibus urbanos, que a prefeitura presta ou concede a empresas, e das ruas e estradas municipais. No Distrito Federal, que não tem municípios, quem faz isso é o governo distrital."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -18,13 +18,21 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 30, V"
+    },
+    {
+      "ref": "norma:lei-12587-2012",
+      "dispositivo": "arts. 18, I e II, e 19"
+    },
+    {
+      "ref": "norma:lei-12379-2011",
+      "dispositivo": "arts. 38 e 39"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias; confiança da competência inferido → oficial: o termo interesse-local agora cobre o art. 30, V"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; CF, art. 30, V, e Leis 12.587 e 12.379 conferidas"
   }
 }

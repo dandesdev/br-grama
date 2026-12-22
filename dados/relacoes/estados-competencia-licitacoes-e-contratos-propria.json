@@ -1,0 +1,34 @@
+{
+  "id": "rel:estados-competencia-licitacoes-e-contratos-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Licitações e contratos públicos (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-licitacoes-e-contratos",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Cada estado faz as próprias licitações e contratos, seguindo as normas gerais da União."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 37, caput e XXI"
+    },
+    {
+      "ref": "norma:lei-14133-2021",
+      "dispositivo": "art. 1º"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; CF, art. 37, caput e XXI, e Lei 14.133, art. 1º, valem para todos os entes; a EC 143/2026, posterior, não mudou esses trechos"
+  }
+}

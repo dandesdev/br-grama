@@ -325,7 +325,7 @@ export class Painel {
     // A faixa do alto leva a cor da parte do Estado a que a entidade pertence (D77).
     return `<header class="capa-pagina ${classeDoPoder(poderDe(this.dados, e.id))}">${emblema(e.id, 16, 2)}${voltar}${this.etiquetas(e)}<h2>${esc(nome)}${e.sigla ? ` <span class="sub">(${esc(e.sigla)})</span>` : ""}</h2>${
       e.resumo ? `<p class="resumo">${esc(e.resumo)}</p>` : ""
-    }</header>${avisoIdioma()}${e.detalhes ? `<p class="detalhe">${esc(e.detalhes)}</p>` : ""}`;
+    }</header>${avisoIdioma()}${e.detalhes ? String(e.detalhes).split(/\n{2,}/).map((p) => `<p class="detalhe">${esc(p)}</p>`).join("") : ""}`;
   }
 
   /** O que é fato e o que é fonte: linhas "rótulo: valor [fonte]" do resumo. */

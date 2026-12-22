@@ -1,0 +1,31 @@
+{
+  "id": "rel:estados-competencia-emprego-e-profissoes-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Emprego e profissões (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-emprego-e-profissoes",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "O estado que adere ao Sine coordena a rede estadual e atende o trabalhador onde o município não atua."
+  },
+  "vigencia": {
+    "de": "2018-05-18",
+    "ate": null,
+    "nota": "Data da publicação da Lei 13.667/2018. O Sine existe desde 1975."
+  },
+  "fontes": [
+    {
+      "ref": "norma:lei-13667-2018",
+      "dispositivo": "art. 8º, I e II"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; Lei 13.667, art. 8º, I e II, conferido; o ano de 1975 está na ementa e no art. 23"
+  }
+}

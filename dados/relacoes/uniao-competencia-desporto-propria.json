@@ -1,0 +1,35 @@
+{
+  "id": "rel:uniao-competencia-desporto-propria",
+  "tipo": "relacao",
+  "nome": "União: Esporte (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-desporto",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Formula a política nacional de esporte, mantém a rede nacional de treinamento e ajuda estados e municípios com dinheiro e apoio técnico."
+  },
+  "vigencia": {
+    "de": "2023-06-15",
+    "ate": null,
+    "nota": "Data da publicação da Lei 14.597/2023, que reparte as tarefas."
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 217"
+    },
+    {
+      "ref": "norma:lei-14597-2023",
+      "dispositivo": "art. 16, IV, VI e VIII"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; corrigido: a lei fala em formular a política nacional; o que a União coordena é o sistema (Sinesp)"
+  }
+}

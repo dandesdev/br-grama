@@ -6,8 +6,8 @@
 // sob supervisão.
 import { classeDoPoder } from "./cores.ts";
 import { Dados, normalizar, reais, type Entidade, type ValoresOrcamento } from "./dados.ts";
-import { LOCALE, t } from "./i18n.ts";
-import { tarja } from "./motivos.ts";
+import { t } from "./i18n.ts";
+import { desenharBlocos, type ItemMosaico } from "./mosaico.ts";
 import { cabecalho, esc, secao } from "./pecas.ts";
 
 const PODERES = [
@@ -38,63 +38,7 @@ const DESTINOS: [string, string, string][] = [
 interface Barra { id: string; rotulo: string; valor: number; titulo: string; sub?: string; anterior?: number; poder?: string }
 
 /** Um órgão orçamentário no mosaico: nenhum está dentro de outro. */
-interface Bloco { id: string; nome: string; sigla?: string; valor: number; grupo: string; poder: string; titulo: string }
-interface Caixa { x: number; y: number; w: number; h: number }
-
-/**
- * Mosaico "quadriculado" (Bruls, Huizing e van Wijk): reparte o retângulo em faixas, pondo em cada
- * faixa os itens que deixam os blocos mais próximos de um quadrado. As áreas ficam proporcionais
- * aos valores, que chegam em ordem decrescente.
- */
-function quadricular(valores: number[], largura: number, altura: number): Caixa[] {
-  const total = valores.reduce((s, v) => s + v, 0);
-  if (!total || largura <= 0 || altura <= 0) return valores.map(() => ({ x: 0, y: 0, w: 0, h: 0 }));
-  const areas = valores.map((v) => (v * largura * altura) / total);
-  const caixas: Caixa[] = [];
-  let [x, y, w, h] = [0, 0, largura, altura];
-  let faixa: number[] = [];
-  const soma = (l: number[]) => l.reduce((s, v) => s + v, 0);
-  // A pior proporção (lado maior sobre o menor) entre os blocos de uma faixa encostada no lado dado.
-  const pior = (l: number[], lado: number) => {
-    const s = soma(l);
-    return Math.max((lado * lado * Math.max(...l)) / (s * s), (s * s) / (lado * lado * Math.min(...l)));
-  };
-  const fechar = () => {
-    const s = soma(faixa);
-    if (w >= h) {
-      const lf = s / h;
-      let yy = y;
-      for (const a of faixa) {
-        caixas.push({ x, y: yy, w: lf, h: a / lf });
-        yy += a / lf;
-      }
-      x += lf;
-      w -= lf;
-    } else {
-      const af = s / w;
-      let xx = x;
-      for (const a of faixa) {
-        caixas.push({ x: xx, y, w: a / af, h: af });
-        xx += a / af;
-      }
-      y += af;
-      h -= af;
-    }
-    faixa = [];
-  };
-  for (let i = 0; i < areas.length; ) {
-    const lado = Math.min(w, h);
-    if (!faixa.length || pior([...faixa, areas[i]], lado) <= pior(faixa, lado)) faixa.push(areas[i++]);
-    else fechar();
-  }
-  if (faixa.length) fechar();
-  return caixas;
-}
-
-/** Quantos blocos o mosaico mostra de uma vez; os menores se juntam em "Outros". */
-const MAX_BLOCOS = 14;
-/** Um bloco menor que esta parte do que está à vista vai para "Outros". */
-const PARTE_MINIMA = 0.008;
+interface Bloco extends ItemMosaico { grupo: string }
 
 export class Dinheiro {
   private filtroPoder = "";
@@ -211,60 +155,17 @@ export class Dinheiro {
       else if (recorte.poderes?.length === 1 && grupoDoCodigo.has(recorte.poderes[0]) && !PODERES.slice(0, 3).some((p) => p.id === id)) grupo = grupoDoCodigo.get(recorte.poderes[0])!;
       if (!grupo) continue;
       const e = d.get(id);
-      blocos.push({ id, nome: e?.nome ?? id, sigla: e?.sigla, valor: (m.valores as ValoresOrcamento).pagamentos_totais, grupo, poder: this.poderDe(e) || grupo, titulo: this.titulo(m) });
+      blocos.push({ id, nome: e?.nome ?? id, curto: e?.sigla, valor: (m.valores as ValoresOrcamento).pagamentos_totais, grupo, classe: classeDoPoder(this.poderDe(e) || grupo), titulo: this.titulo(m) });
     }
     return blocos.sort((a, b) => b.valor - a.valor);
-  }
-
-  /** Separa os blocos que aparecem sozinhos dos pequenos, que vão juntos em "Outros". */
-  private repartir(lista: Bloco[]): { grandes: Bloco[]; pequenos: Bloco[] } {
-    const total = lista.reduce((s, b) => s + b.valor, 0);
-    let corte = lista.findIndex((b, i) => i >= MAX_BLOCOS - 1 || b.valor / total < PARTE_MINIMA);
-    if (corte < 0 || lista.length - corte < 2) corte = lista.length;
-    return { grandes: lista.slice(0, corte), pequenos: lista.slice(corte) };
   }
 
   private desenharMosaico(focar = false) {
     const area = this.el.querySelector<HTMLElement>(".mosaico");
     if (!area || !area.clientWidth) return;
-    let lista = this.grupo ? this.blocos.filter((b) => b.grupo === this.grupo) : this.blocos;
-    let descidas = 0;
-    for (; descidas < this.descidas; descidas++) {
-      const { pequenos } = this.repartir(lista);
-      if (!pequenos.length) break;
-      lista = pequenos;
-    }
-    this.descidas = descidas;
-    const { grandes, pequenos } = this.repartir(lista);
-    const totalVista = lista.reduce((s, b) => s + b.valor, 0);
-    const somaPequenos = pequenos.reduce((s, b) => s + b.valor, 0);
-    const itens: { bloco?: Bloco; valor: number }[] = grandes.map((b) => ({ bloco: b, valor: b.valor }));
-    if (pequenos.length) itens.push({ valor: somaPequenos });
-    itens.sort((a, b) => b.valor - a.valor);
-    const [W, H] = [area.clientWidth, area.clientHeight];
-    const caixas = quadricular(itens.map((i) => i.valor), W, H);
-    const pct = (v: number) => {
-      const p = (100 * v) / totalVista;
-      return `${p >= 10 ? p.toFixed(0) : p.toLocaleString(LOCALE, { maximumFractionDigits: 1 })}%`;
-    };
-    area.innerHTML = itens
-      .map((item, i) => {
-        const c = caixas[i];
-        // O que cabe escrito depende do tamanho do bloco; o resto fica no título (ao passar o mouse) e nas barras abaixo.
-        const tamanho = c.w >= 230 && c.h >= 150 ? "g" : c.w >= 118 && c.h >= 70 ? "m" : c.w >= 62 && c.h >= 38 ? "p" : c.w >= 34 && c.h >= 20 ? "pp" : "";
-        const estilo = `left:${((100 * c.x) / W).toFixed(3)}%;top:${((100 * c.y) / H).toFixed(3)}%;width:${((100 * c.w) / W).toFixed(3)}%;height:${((100 * c.h) / H).toFixed(3)}%`;
-        const b = item.bloco;
-        if (!b) {
-          const nome = t("Outros {n} órgãos", { n: pequenos.length });
-          return `<button type="button" class="bloco-m bloco-outros t-${tamanho}" data-outros style="${estilo}" title="${esc(`${nome}\n${reais(somaPequenos)} (${pct(somaPequenos)})\n${t("Clique para ver cada um")}`)}">${tarja("losangos")}<span class="bm-nome">${tamanho === "pp" ? "+" : esc(nome)}</span>${tamanho === "g" || tamanho === "m" || tamanho === "p" ? `<span class="bm-valor">${reais(somaPequenos, true)}</span>` : ""}${tamanho === "g" || tamanho === "m" ? `<span class="bm-parte">${pct(somaPequenos)} · ${t("ver cada um")}</span>` : ""}</button>`;
-        }
-        const curto = b.sigla ?? b.nome;
-        const nome = tamanho === "g" || tamanho === "m" ? b.nome : tamanho ? curto : "";
-        return `<button type="button" class="bloco-m ${classeDoPoder(b.poder)} t-${tamanho}" data-id="${esc(b.id)}" style="${estilo};view-transition-name:m-${b.id.replace(/[^a-z0-9]+/gi, "-")}" title="${esc(`${b.nome}\n${pct(b.valor)}\n${b.titulo}`)}" aria-label="${esc(`${b.nome}: ${reais(b.valor)} (${pct(b.valor)})`)}">${nome ? `<span class="bm-nome">${esc(nome)}</span>` : ""}${
-          tamanho === "g" || tamanho === "m" || tamanho === "p" ? `<span class="bm-valor">${reais(b.valor, true)}</span>` : ""
-        }${tamanho === "g" || tamanho === "m" ? `<span class="bm-parte">${pct(b.valor)}</span>` : ""}</button>`;
-      })
-      .join("");
+    const lista = this.grupo ? this.blocos.filter((b) => b.grupo === this.grupo) : this.blocos;
+    const vista = desenharBlocos(area, lista, this.descidas, (n) => t("Outros {n} órgãos", { n }));
+    this.descidas = vista.descidas;
 
     // O caminho: União › Poder › Outros. Cada passo volta para ali.
     const passos: string[] = [];
@@ -274,7 +175,7 @@ export class Dinheiro {
     if (nomeGrupo) passos.push(passo(nomeGrupo, `data-grupo="${this.grupo}"`, !this.descidas));
     for (let i = 1; i <= this.descidas; i++) passos.push(passo(t("Outros"), `data-descidas="${i}"`, i === this.descidas));
     const trilha = this.el.querySelector<HTMLElement>(".mosaico-trilha")!;
-    trilha.innerHTML = `${passos.join(` <span class="sep" aria-hidden="true">›</span> `)} <span class="mosaico-total">${t("{valor} em {n} órgãos", { valor: reais(totalVista), n: lista.length })}</span>`;
+    trilha.innerHTML = `${passos.join(` <span class="sep" aria-hidden="true">›</span> `)} <span class="mosaico-total">${t("{valor} em {n} órgãos", { valor: reais(vista.total), n: vista.n })}</span>`;
     for (const chip of this.el.querySelectorAll<HTMLElement>(".mosaico-grupos [data-grupo]")) chip.setAttribute("aria-pressed", String(chip.dataset.grupo === this.grupo));
     if (focar) trilha.querySelector<HTMLElement>("button:last-of-type")?.focus({ preventScroll: true });
   }

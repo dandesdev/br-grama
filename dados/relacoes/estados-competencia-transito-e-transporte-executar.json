@@ -1,0 +1,46 @@
+{
+  "id": "rel:estados-competencia-transito-e-transporte-executar",
+  "tipo": "relacao",
+  "nome": "Estados: Transporte (residual, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-transito-e-transporte",
+  "competencia": {
+    "tipo": "residual",
+    "natureza": "material",
+    "nota": "Cuidar do transporte entre cidades do mesmo estado: ônibus intermunicipais e, na maioria dos casos, metrô e trens metropolitanos. Pode prestar o serviço ou concedê-lo a empresas. A Constituição não diz isso com todas as letras: fica com o estado o que ela não deu à União nem ao município. Também cuida das estradas estaduais. O Distrito Federal reúne o papel do estado e o do município."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 25, § 1º"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 25, § 3º"
+    },
+    {
+      "ref": "norma:lei-12587-2012",
+      "dispositivo": "arts. 17 e 19"
+    },
+    {
+      "ref": "norma:lei-12379-2011",
+      "dispositivo": "arts. 38 e 39"
+    },
+    {
+      "ref": "fonte:stf-noticia-adi-2349",
+      "dispositivo": "página inteira"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; CF, art. 25, Leis 12.587 e 12.379 e notícia do STF conferidas; \"em regra\" virou \"na maioria dos casos\"; DF na execução: Lei 12.587/2012, art. 19"
+  }
+}

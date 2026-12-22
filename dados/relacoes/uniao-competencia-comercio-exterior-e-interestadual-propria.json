@@ -1,0 +1,30 @@
+{
+  "id": "rel:uniao-competencia-comercio-exterior-e-interestadual-propria",
+  "tipo": "relacao",
+  "nome": "União: Comércio exterior e interestadual (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-comercio-exterior-e-interestadual",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "O Ministério da Fazenda fiscaliza e controla o comércio exterior."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 237"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; CF, art. 237, conferido, sem emenda"
+  }
+}

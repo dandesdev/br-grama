@@ -679,6 +679,30 @@ export class Carga {
     return this.tudo;
   }
 
+  private arquivosContas = new Map<string, Promise<unknown>>();
+  private pedirContas<T>(nome: string, abrir: (x: never) => T): Promise<T> {
+    let p = this.arquivosContas.get(nome) as Promise<T> | undefined;
+    if (!p) {
+      p = buscarJson<never>(`${this.base()}/contas/${nome}.json`).then(abrir);
+      p.catch(() => this.arquivosContas.delete(nome));
+      this.arquivosContas.set(nome, p);
+    }
+    return p;
+  }
+  /** As contas dos estados e a soma dos municípios de cada um (D94). */
+  contasEstados(): Promise<ContasEstados> {
+    return this.pedirContas("estados", (x: ContasEstados) => x);
+  }
+  /** As contas dos municípios de um estado (D94); o arquivo vem em milhares de reais. */
+  contasMunicipios(uf: string): Promise<ContasMunicipios> {
+    type Compacta = [number, number, number, Record<string, number>, Record<string, number>];
+    const mil = (o: Record<string, number>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v * 1000]));
+    return this.pedirContas(uf, (x: { contas: Record<string, Compacta>; sem: string[]; naoConfere: string[] }) => ({
+      ...x,
+      contas: Object.fromEntries(Object.entries(x.contas).map(([id, [populacao, pago, receita, funcoes, receitas]]) => [id, { populacao, pago: pago * 1000, receita: receita * 1000, funcoes: mil(funcoes), receitas: mil(receitas) }])),
+    }));
+  }
+
   private arquivoMapa: Promise<ArquivoMapa> | null = null;
   /** O mapa por níveis (D73). */
   private arquivoMunicipios: Promise<Municipios> | null = null;
@@ -734,6 +758,32 @@ export interface NoMapa {
 export interface VariacaoMapa { id: string; n: string; de?: string; por?: string; entes: string[]; ab: string }
 /** municipios.json: os municípios de cada estado, por sigla em minúsculas: [resto do id depois de "ente:<uf>-", nome]. */
 export type Municipios = Record<string, [string, string][]>;
+
+/** As contas de um ano de um estado ou município (D94), em reais. */
+export interface Conta {
+  populacao: number;
+  pago: number;
+  /** Código da função ("10") → valor pago. */
+  funcoes: Record<string, number>;
+  /** Código da função e da subfunção ("10.301") → valor pago; só nos estados. */
+  subfuncoes?: Record<string, number>;
+  receita: number;
+  receitas: Record<string, number>;
+}
+/** Arquivo contas/estados.json: os estados e, por estado, a soma dos municípios que declararam (`n` deles). */
+export interface ContasEstados {
+  ano: number;
+  funcoes: Record<string, string>;
+  subfuncoes: Record<string, string>;
+  estados: Record<string, Conta>;
+  municipios: Record<string, Conta & { n: number }>;
+}
+/** Arquivo contas/<uf>.json, já em reais: o fim do id de cada município → as contas dele. */
+export interface ContasMunicipios {
+  contas: Record<string, Conta>;
+  sem: string[];
+  naoConfere: string[];
+}
 
 /** Arquivo mapa.json de cada idioma (D73): o mapa por níveis sem o grafo inteiro. */
 export interface ArquivoMapa {

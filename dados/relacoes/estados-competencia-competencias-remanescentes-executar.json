@@ -8,7 +8,7 @@
   "competencia": {
     "tipo": "residual",
     "natureza": "material",
-    "nota": "Ficam com os estados as competências que a Constituição não lhes veda."
+    "nota": "Fica com os estados tudo o que a Constituição não lhes proíbe. Várias tarefas estão escritas em outros artigos e têm linha própria aqui, como as polícias e as águas. Outra, sem linha própria, é organizar a Justiça do estado."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -18,13 +18,18 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 25, § 1º"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 26, I; art. 125; art. 144, § 6º",
+      "nota": "A EC 142/2026, posterior à data de referência, mudou a redação."
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: acrescentado o aviso de que a EC 142/2026 é posterior à data de referência"
   }
 }

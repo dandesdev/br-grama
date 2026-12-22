@@ -1,0 +1,38 @@
+{
+  "id": "rel:estados-competencia-transito-e-transporte-legislar",
+  "tipo": "relacao",
+  "nome": "Estados: Transporte (residual, legislar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-transito-e-transporte",
+  "competencia": {
+    "tipo": "residual",
+    "natureza": "legislativa",
+    "nota": "Fazer as regras do transporte entre cidades do mesmo estado, como concessões, tarifas e gratuidades, respeitadas as leis gerais da União. O Distrito Federal legisla como estado e como município (art. 32, § 1º)."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 25, § 1º"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 32, § 1º"
+    },
+    {
+      "ref": "fonte:stf-noticia-adi-2349",
+      "dispositivo": "página inteira"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; dispositivos conferidos; concessões e tarifas são exemplos nossos do que o STF chamou de regulamentação do serviço; a gratuidade é o caso julgado"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "rel:estados-competencia-aguas-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Águas e recursos hídricos (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-aguas",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "São dos estados as águas que não são da União, inclusive as subterrâneas. Nelas, é o estado que autoriza (outorga) e fiscaliza o uso."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 26, I"
+    },
+    {
+      "ref": "norma:lei-9433-1997",
+      "dispositivo": "art. 14; art. 30, I"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}

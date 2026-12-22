@@ -19,6 +19,8 @@ const DATA_REFERENCIA = lerJson<{ data_referencia: string }>("br-grama.config.js
 
 const entidades = new Map<string, Entidade>();
 for (const arq of lerArquivos()) {
+  // As contas de estados e municípios têm arquivos próprios (D94, scripts/paginas.ts).
+  if (arq.tipoPelaPasta === "contas") continue;
   const e = arq.conteudo as Entidade | null;
   if (e && typeof e.id === "string") entidades.set(e.id, e);
 }

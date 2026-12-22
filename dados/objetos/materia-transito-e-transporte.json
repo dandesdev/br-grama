@@ -1,8 +1,9 @@
 {
   "id": "obj:materia-transito-e-transporte",
   "tipo": "objeto",
-  "nome": "Trânsito e transporte",
-  "resumo": "Regras de trânsito, transporte de pessoas e cargas e vias de transporte.",
+  "nome": "Transporte (ônibus, trem, metrô, estradas)",
+  "resumo": "Transporte de passageiros e cargas e as vias por onde passam: ônibus, trem, metrô e estradas.",
+  "detalhes": "No metrô de São Paulo, quem manda é o estado. Na maioria dos outros lugares, também.\n\nA Constituição não cita o metrô. Ela dá ao município o transporte dentro da cidade e à União o que cruza a divisa dos estados. O transporte entre cidades do mesmo estado fica com o estado, por exclusão, e o STF confirmou isso (ADI 2.349). Na prática, os estados cuidam até de metrôs que só atendem a capital, como os de São Paulo e do Rio.\n\nQuem manda nem sempre opera: o estado pode usar uma empresa própria ou contratar uma concessionária, e o serviço continua sendo dele.\n\nAs exceções são o metrô do Distrito Federal, o VLT do Rio, que é da prefeitura, e cinco redes que a União ainda opera. Uma lei de 1993 autorizou a União a passar seus trens aos estados e municípios, e São Paulo, Rio, Ceará, Bahia e Minas já receberam os seus.\n\nEm 1º/10/2026, os sistemas com passageiros eram estes.\n\nDo estado: em São Paulo, o metrô (linhas 1, 2, 3, 15 e 17 pela empresa estadual Metrô; 4, 5 e 6 por concessionárias), os trens metropolitanos (linha 10 pela empresa estadual CPTM; 7, 8 e 9 por concessionárias; 11, 12 e 13 concedidas, mas operadas pela CPTM naquela data, após falhas da concessionária) e o VLT da Baixada Santista (concessionária); no Rio, o metrô (concessionária), os trens (consórcio com permissão do estado) e os bondes de Santa Teresa (empresa estadual Central); em Minas, o metrô de Belo Horizonte (concessionária); na Bahia, o metrô de Salvador e Lauro de Freitas (concessionária) e o VLT de Salvador (empresa estadual CTB, em fase inicial); no Ceará, os metrôs e VLTs de Fortaleza, Sobral e Cariri (empresa estadual Metrofor); no Piauí, o metrô de Teresina (empresa estadual CFLP).\n\nDo Distrito Federal: o metrô (empresa distrital Metrô-DF).\n\nDa União: Recife, Maceió, João Pessoa e Natal (empresa federal CBTU) e Porto Alegre (empresa federal Trensurb). O do Recife tem acordo para passar ao estado.\n\nDo município: o VLT do Rio de Janeiro (concessionária da prefeitura).\n\nFicam fora da lista os trens turísticos, os de longa distância e os internos de aeroporto.",
   "tipo_objeto": "materia",
   "vigencia": {
     "de": "1988-10-05",
@@ -27,18 +28,184 @@
     },
     {
       "ref": "norma:cf-1988",
-      "dispositivo": "art. 22, XI"
+      "dispositivo": "art. 22, XI",
+      "nota": "Trata também de trânsito, que tem matéria própria (obj:materia-transito)."
     },
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 30, V"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 25, §§ 1º e 3º"
+    },
+    {
+      "ref": "norma:lei-12587-2012",
+      "dispositivo": "arts. 16 a 19"
+    },
+    {
+      "ref": "norma:lei-12379-2011",
+      "dispositivo": "arts. 2º, 5º, 38 e 39"
+    },
+    {
+      "ref": "norma:lei-8693-1993",
+      "dispositivo": "arts. 1º, 3º e 4º"
+    },
+    {
+      "ref": "fonte:stf-noticia-adi-2349",
+      "dispositivo": "página inteira"
     }
   ],
+  "campos": {
+    "detalhes": {
+      "fontes": [
+        {
+          "ref": "fonte:stf-noticia-adi-2349",
+          "dispositivo": "página inteira"
+        },
+        {
+          "ref": "norma:lei-8693-1993",
+          "dispositivo": "arts. 1º, 3º e 4º"
+        },
+        {
+          "ref": "fonte:metro-sp-institucional",
+          "dispositivo": "seção Empresa",
+          "nota": "São Paulo, metrô."
+        },
+        {
+          "ref": "fonte:cptm-situacao-das-linhas",
+          "dispositivo": "quadro Situação das linhas",
+          "nota": "São Paulo, metrô e trens; a linha 6 aparece entre as concedidas."
+        },
+        {
+          "ref": "fonte:sp-cptm-retoma-linhas-11-12-13-2026",
+          "dispositivo": "página inteira",
+          "nota": "São Paulo, linhas 11 a 13."
+        },
+        {
+          "ref": "fonte:agencia-sp-trivia-reassume-linhas-2026",
+          "dispositivo": "página inteira",
+          "nota": "São Paulo, linhas 11 a 13."
+        },
+        {
+          "ref": "fonte:agencia-brasil-linha-6-sp-2026",
+          "dispositivo": "página inteira",
+          "nota": "São Paulo, linha 6."
+        },
+        {
+          "ref": "fonte:artesp-vlt-baixada-santista",
+          "dispositivo": "página inteira",
+          "nota": "Baixada Santista, VLT."
+        },
+        {
+          "ref": "fonte:smtr-rio-sistema-atual-de-transporte-2025",
+          "dispositivo": "seções 3.1, 3.2 e 3.4",
+          "nota": "Rio de Janeiro, metrô, trens e VLT."
+        },
+        {
+          "ref": "fonte:rj-transporte-nova-operacao-trens-2026",
+          "dispositivo": "página inteira",
+          "nota": "Rio de Janeiro, trens."
+        },
+        {
+          "ref": "fonte:agencia-minas-leilao-metro-bh-2022",
+          "dispositivo": "página inteira",
+          "nota": "Belo Horizonte; transferências da CBTU."
+        },
+        {
+          "ref": "fonte:agencia-minas-balanco-metro-bh-2026",
+          "dispositivo": "página inteira",
+          "nota": "Belo Horizonte."
+        },
+        {
+          "ref": "fonte:sedur-ba-metro",
+          "dispositivo": "página inteira",
+          "nota": "Salvador, metrô."
+        },
+        {
+          "ref": "fonte:ctb-ba-vlt-500-mil-passageiros-2026",
+          "dispositivo": "página inteira",
+          "nota": "Salvador, VLT."
+        },
+        {
+          "ref": "fonte:metrofor-a-empresa",
+          "dispositivo": "página inteira",
+          "nota": "Ceará."
+        },
+        {
+          "ref": "fonte:metrofor-sistema-metroviario",
+          "dispositivo": "página inteira",
+          "nota": "Ceará, cidades atendidas."
+        },
+        {
+          "ref": "fonte:fundacao-antares-metro-teresina-2026",
+          "dispositivo": "página inteira",
+          "nota": "Teresina."
+        },
+        {
+          "ref": "fonte:sinj-df-lei-513-1993",
+          "dispositivo": "arts. 1º e 2º",
+          "nota": "Distrito Federal."
+        },
+        {
+          "ref": "fonte:metro-df-site",
+          "dispositivo": "página inteira",
+          "nota": "Distrito Federal."
+        },
+        {
+          "ref": "fonte:cbtu-plano-de-negocios-2026",
+          "dispositivo": "p. 3",
+          "nota": "Recife, Maceió, João Pessoa e Natal."
+        },
+        {
+          "ref": "fonte:casa-civil-metro-do-recife-2025",
+          "dispositivo": "página inteira",
+          "nota": "Recife."
+        },
+        {
+          "ref": "fonte:trensurb-institucional",
+          "dispositivo": "página inteira",
+          "nota": "Porto Alegre."
+        },
+        {
+          "ref": "fonte:rs-parcerias-trensurb",
+          "dispositivo": "página inteira",
+          "nota": "Porto Alegre."
+        },
+        {
+          "ref": "fonte:agetransp-metrorio",
+          "dispositivo": "página inteira",
+          "nota": "Rio de Janeiro, metrô."
+        },
+        {
+          "ref": "fonte:central-rj-carta-de-servicos-2026",
+          "dispositivo": "seção Sobre a Central",
+          "nota": "Rio de Janeiro, bondes de Santa Teresa."
+        },
+        {
+          "ref": "fonte:ccpar-vlt-carioca",
+          "dispositivo": "página inteira",
+          "nota": "Rio de Janeiro, VLT."
+        },
+        {
+          "ref": "fonte:pi-gov-cflp",
+          "dispositivo": "página inteira",
+          "nota": "Teresina, operadora."
+        },
+        {
+          "ref": "fonte:anptrilhos-balanco-1-semestre-2026",
+          "dispositivo": "tabela de sistemas por UF",
+          "nota": "Conferência da lista completa; fonte não oficial."
+        }
+      ],
+      "nota": "A frase sobre os estados cuidarem até de metrôs que só atendem a capital é síntese nossa, a partir dos sistemas listados; nenhum dispositivo diz isso."
+    }
+  },
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; cada sistema conferido na fonte e a lista comparada com o balanço da ANPTrilhos de 30/6/2026; resposta direta no começo dos detalhes; incluídos os bondes de Santa Teresa e a operadora de Teresina"
   }
 }

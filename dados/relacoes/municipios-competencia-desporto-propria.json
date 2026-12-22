@@ -1,0 +1,35 @@
+{
+  "id": "rel:municipios-competencia-desporto-propria",
+  "tipo": "relacao",
+  "nome": "Municípios: Esporte (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-municipal",
+  "para": "obj:materia-desporto",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Executam as políticas locais de esporte, com prioridade para o esporte educacional, e oferecem locais e profissionais para a prática."
+  },
+  "vigencia": {
+    "de": "2023-06-15",
+    "ate": null,
+    "nota": "Data da publicação da Lei 14.597/2023, que reparte as tarefas."
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 217"
+    },
+    {
+      "ref": "norma:lei-14597-2023",
+      "dispositivo": "art. 18, II e III"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; Lei 14.597, art. 18, II e III, e CF, art. 217, conferidos"
+  }
+}

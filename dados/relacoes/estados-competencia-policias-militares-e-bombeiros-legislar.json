@@ -1,0 +1,34 @@
+{
+  "id": "rel:estados-competencia-policias-militares-e-bombeiros-legislar",
+  "tipo": "relacao",
+  "nome": "Estados: Polícias militares e bombeiros militares (própria, legislar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-policias-militares-e-bombeiros",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "legislativa",
+    "nota": "A lei de cada estado trata de ingresso, direitos, deveres e remuneração dos seus militares, respeitadas as normas gerais da União."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 42, § 1º; art. 142, § 3º, X"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 22, XXI"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: faltavam as fontes do conteúdo da lei estadual e das normas gerais"
+  }
+}

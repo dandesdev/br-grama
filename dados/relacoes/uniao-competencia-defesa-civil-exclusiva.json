@@ -8,7 +8,7 @@
   "competencia": {
     "tipo": "exclusiva",
     "natureza": "material",
-    "nota": "Planejar e promover a defesa permanente contra as calamidades públicas, especialmente as secas e as inundações."
+    "nota": "Planejar e promover a defesa permanente contra as calamidades públicas, especialmente as secas e as inundações. Estados e municípios também executam ações de defesa civil."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -18,13 +18,17 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 21, XVIII"
+    },
+    {
+      "ref": "norma:lei-12608-2012",
+      "dispositivo": "arts. 6º a 8º"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "verificado antes em verificacao-f0-competencias; nota completada nesta revisão"
   }
 }

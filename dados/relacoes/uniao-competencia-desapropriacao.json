@@ -8,7 +8,7 @@
   "competencia": {
     "tipo": "privativa",
     "natureza": "legislativa",
-    "nota": "Lei complementar pode autorizar os estados a legislar sobre questões específicas (art. 22, parágrafo único)."
+    "nota": "Só a União faz a lei; estados e municípios também podem desapropriar. Lei complementar pode autorizar os estados a legislar sobre questões específicas (art. 22, parágrafo único)."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -18,13 +18,17 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 22, II"
+    },
+    {
+      "ref": "norma:decreto-lei-3365-1941",
+      "dispositivo": "art. 2º"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
   }
 }

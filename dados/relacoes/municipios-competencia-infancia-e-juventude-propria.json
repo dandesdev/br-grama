@@ -1,0 +1,38 @@
+{
+  "id": "rel:municipios-competencia-infancia-e-juventude-propria",
+  "tipo": "relacao",
+  "nome": "Municípios: Infância e juventude (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-municipal",
+  "para": "obj:materia-infancia-e-juventude",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Executam os programas municipais de atendimento e mantêm ao menos um Conselho Tutelar. Também cuidam das medidas em meio aberto para adolescentes que praticaram ato infracional."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 227, § 7º; art. 204, I"
+    },
+    {
+      "ref": "norma:lei-8069-1990",
+      "dispositivo": "art. 132"
+    },
+    {
+      "ref": "norma:lei-12594-2012",
+      "dispositivo": "art. 5º, III"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: faltava o que o leitor conhece, o Conselho Tutelar, e as medidas em meio aberto"
+  }
+}

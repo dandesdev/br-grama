@@ -1,14 +1,14 @@
 {
   "id": "rel:uniao-competencia-transito-e-transporte-exclusiva",
   "tipo": "relacao",
-  "nome": "União: Trânsito e transporte (exclusiva, executar)",
+  "nome": "União: Transporte (exclusiva, executar)",
   "relacao": "tem-competencia",
   "de": "ente:uniao",
   "para": "obj:materia-transito-e-transporte",
   "competencia": {
     "tipo": "exclusiva",
     "natureza": "material",
-    "nota": "Explorar, diretamente ou por autorização, concessão ou permissão, o transporte ferroviário e aquaviário entre portos brasileiros e fronteiras ou que cruze limites de estado ou território e o transporte rodoviário interestadual e internacional de passageiros; estabelecer princípios e diretrizes do sistema nacional de viação."
+    "nota": "Cuidar do transporte que cruza a divisa dos estados ou a fronteira (ônibus, trens e barcos) e do que liga por trem ou barco os portos às fronteiras do país. Pode prestar o serviço ou passá-lo a empresas por concessão, permissão ou autorização. Também cuida das estradas federais e fixa as diretrizes do sistema nacional de viação."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -26,13 +26,21 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 21, XXI"
+    },
+    {
+      "ref": "norma:lei-12379-2011",
+      "dispositivo": "arts. 3º e 5º"
+    },
+    {
+      "ref": "norma:lei-12587-2012",
+      "dispositivo": "art. 16, VII"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias; nota: acrescentado \"ou território\" (art. 21, XII, d)"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; CF, art. 21, XII, d, e, e XXI, e leis conferidas"
   }
 }

@@ -1,3 +1,5 @@
+import { ContasPorNivel, type NivelDasContas } from "./contas.ts";
+import { ligarDicas } from "./dica.ts";
 import { Carga, numero, reais, GRUPOS_RELACAO, type Entidade, type Etapa, type Regime } from "./dados.ts";
 import type { Mapa } from "./mapa.ts";
 import type { Relacoes } from "./relacoes.ts";
@@ -90,7 +92,8 @@ function carregarFluxo(): Promise<void> {
   pedidoFluxo = Promise.all([import("./fluxo.ts"), carga.mapa()]).then(([m, arq]) => {
     espera.remove();
     fluxo = new m.Fluxo($("fluxo"), dados, arq, {
-      etapa: (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId, regime: estado.regime, raias: estado.raias }),
+      // Clicar na etapa já escolhida desfaz a escolha (D95).
+      etapa: (etapaId) => ir({ aba: "processos", processo: estado.processo, etapa: etapaId === estado.etapa && !estado.entidade ? undefined : etapaId, regime: estado.regime, raias: estado.raias }),
       // Um toque fora das etapas tira a seleção e volta à página do processo.
       fundo: () => {
         if (estado.processo && estado.etapa) ir({ aba: "processos", processo: estado.processo, regime: estado.regime, raias: estado.raias });
@@ -115,7 +118,13 @@ const painel = new Painel($("painel"), dados, {
   verRaias: () => ir({ ...estado, raias: true }),
 });
 const matriz = new Matriz($("matriz"), dados, (id) => ir({ aba: "matriz", entidade: id }));
-const dinheiro = new Dinheiro($("dinheiro"), dados, (id) => ir({ aba: "dinheiro", entidade: id }));
+// A aba Dinheiro por nível (D94): a União é a página de sempre, que lê o grafo inteiro; estados e municípios têm arquivos próprios.
+const contas = new ContasPorNivel($("dinheiro"), dados, carga, {
+  ir: ({ nivel, ente, area }) => ir({ aba: "dinheiro", andar: nivel === "uniao" ? undefined : nivel, ente, area }),
+  abrir: (id) => ir({ ...estado, entidade: id }),
+  uniao: (el) => comTudo(el, () => dinheiro.mostrar()),
+});
+const dinheiro = new Dinheiro($("dinheiro-uniao"), dados, (id) => ir({ aba: "dinheiro", entidade: id }));
 const listaProcessos = new ListaProcessos($("processos-lista"), dados);
 const calendario = new Calendario(
   $("calendario"),
@@ -123,12 +132,14 @@ const calendario = new Calendario(
   (processo, etapa) => ir({ aba: "processos", processo, etapa }),
   (id) => abrirEntidade(id, true),
 );
+ligarDicas();
 $("carregando").remove();
 
 // ---------- Endereços (D69 e) ----------
 // #/mapa · #/e/<id> (organograma com a entidade) · #/<aba> · #/<aba>/e/<id> · #/processos · #/p/<processo>[/<etapa>]
 // Parâmetros: ?p=<processo> (processo ativo fora da aba Processos), ?r=<regime>, ?n=<raiz da árvore>, ?ente=<estado ou município
-// escolhido no organograma>, ?nivel=<nível da federação filtrado no organograma> e ?m=rel (relações).
+// escolhido no organograma ou no Dinheiro>, ?nivel=<nível da federação filtrado neles>, ?area=<função de governo comparada no
+// Dinheiro> e ?m=rel (relações).
 type Aba = "inicio" | "mapa" | "processos" | "matriz" | "dinheiro" | "calendario" | "sobre";
 interface Rota {
   aba: Aba;
@@ -142,10 +153,12 @@ interface Rota {
   nivel?: string;
   /** No organograma, as relações da entidade em vez da estrutura (D75). */
   vista?: "relacoes";
-  /** No organograma, o estado ou município escolhido na barra dos níveis (D83). */
+  /** No organograma e no Dinheiro, o estado ou município escolhido na barra dos níveis (D83, D94). */
   ente?: string;
-  /** No organograma, o nível da federação filtrado: uniao, estados, municipios ou nacional (D86); sem ele, todos. */
+  /** No organograma, o nível da federação filtrado: uniao, estados, municipios ou nacional (D86); sem ele, todos. No Dinheiro, sem ele é a União. */
   andar?: string;
+  /** No Dinheiro, a função de governo em que os entes se comparam ("26", D94). */
+  area?: string;
 }
 const SLUG: Record<Aba, string> = { inicio: "inicio", mapa: "mapa", processos: "processos", matriz: "competencias", dinheiro: "dinheiro", calendario: "calendario", sobre: "sobre" };
 const ABA_DO_SLUG = Object.fromEntries(Object.entries(SLUG).map(([a, s]) => [s, a as Aba])) as Record<string, Aba>;
@@ -167,6 +180,11 @@ function formatar(r: Rota): string {
   if (r.vista && r.aba === "mapa") params.set("m", "rel");
   if (r.ente && r.aba === "mapa" && !r.vista) params.set("ente", r.ente);
   if (r.andar && r.aba === "mapa" && !r.vista) params.set("nivel", r.andar);
+  if (r.aba === "dinheiro" && r.andar) {
+    params.set("nivel", r.andar);
+    if (r.ente) params.set("ente", r.ente);
+    if (r.area) params.set("area", r.area);
+  }
   const q = params.toString().replace(/%3A/gi, ":");
   return `#/${caminho}${q ? `?${q}` : ""}`;
 }
@@ -198,6 +216,15 @@ function ler(hash: string): Rota {
     rota.nivel = params.get("n") ?? undefined;
     rota.ente = params.get("ente") ?? undefined;
     rota.andar = params.get("nivel") ?? undefined;
+  }
+  if (rota.aba === "dinheiro") {
+    const nivel = params.get("nivel");
+    if (nivel === "estados" || nivel === "municipios") {
+      rota.andar = nivel;
+      const ente = params.get("ente") ?? "";
+      if (nivel === "estados" ? /^ente:[a-z]{2}$/.test(ente) : /^ente:(?!df)[a-z]{2}(-[a-z0-9-]+)?$/.test(ente)) rota.ente = ente;
+      if (/^\d\d$/.test(params.get("area") ?? "")) rota.area = params.get("area")!;
+    }
   }
   // Uma entidade que não está no núcleo (aviso, relação, exceção) só se confere quando o arquivo dela chega (D70).
   if (rota.processo && dados.get(rota.processo)?.tipo !== "processo") rota.processo = rota.etapa = undefined;
@@ -234,21 +261,24 @@ const SECAO: Record<Aba, string> = { inicio: "inicio", mapa: "aba-mapa", process
 let sobreMontado = false;
 function mostrarAba(aba: Aba) {
   for (const [a, id] of Object.entries(SECAO)) $(id).hidden = a !== aba;
-  for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) b.setAttribute("aria-selected", String(b.dataset.aba === aba));
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".abas button")) {
+    b.setAttribute("aria-selected", String(b.dataset.aba === aba));
+    // No celular as abas rolam de lado: a escolhida fica à vista.
+    if (b.dataset.aba === aba) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
   document.body.dataset.aba = aba;
   if (aba === "inicio") inicio.mostrar();
-  else if (aba === "matriz") comTudo(aba, () => matriz.mostrar());
-  else if (aba === "calendario") comTudo(aba, () => calendario.mostrar());
-  else if (aba === "dinheiro") comTudo(aba, () => dinheiro.mostrar());
+  else if (aba === "matriz") comTudo($(SECAO[aba]), () => matriz.mostrar());
+  else if (aba === "calendario") comTudo($(SECAO[aba]), () => calendario.mostrar());
+  else if (aba === "dinheiro") contas.mostrar({ nivel: (estado.andar as NivelDasContas | undefined) ?? "uniao", ente: estado.ente, area: estado.area });
   else if (aba === "sobre" && !sobreMontado) {
     sobreMontado = true;
     mostrarSobre($("sobre"), dados);
   }
 }
 /** Abas que leem o grafo inteiro (Competências, Dinheiro, Calendário): mostram a espera até ele chegar (D70). */
-function comTudo(aba: Aba, mostrar: () => void) {
+function comTudo(el: HTMLElement, mostrar: () => void) {
   if (dados.completa) return mostrar();
-  const el = $(SECAO[aba]);
   if (!el.querySelector(".esperando")) el.innerHTML = `<div class="esperando" role="status"><span class="girador" aria-hidden="true"></span>${t("Carregando os dados…")}</div>`;
   carga.garantirTudo().then(
     () => {
@@ -257,7 +287,7 @@ function comTudo(aba: Aba, mostrar: () => void) {
     },
     () => {
       el.innerHTML = `<p>${t("Não foi possível carregar esta página. Confira a conexão.")}</p><button class="botao-texto">${t("Tentar de novo")}</button>`;
-      el.querySelector("button")!.addEventListener("click", () => comTudo(aba, mostrar));
+      el.querySelector("button")!.addEventListener("click", () => comTudo(el, mostrar));
     },
   );
 }

@@ -1,0 +1,35 @@
+{
+  "id": "rel:estados-competencia-direito-penitenciario-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Direito penitenciário (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-direito-penitenciario",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "O governo do estado cuida dos presídios estaduais. A segurança deles é da polícia penal, que obedece ao governador."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:lei-7210-1984",
+      "dispositivo": "art. 74"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, VI e §§ 5º-A e 6º",
+      "nota": "Polícias penais incluídas pela EC 104/2019. A EC 142/2026, posterior à data de referência, mudou a redação."
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: a nota só falava da polícia penal e a vigência começava em 2019, como se os estados não cuidassem dos presídios antes; base na Lei de Execução Penal"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "rel:estados-competencia-consorcios-e-sorteios",
+  "tipo": "relacao",
+  "nome": "Estados: Consórcios e sorteios (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-consorcios-e-sorteios",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Podem explorar loterias no próprio território, só nas modalidades previstas na lei federal. As apostas de quota fixa (bets) estão proibidas em todo o país desde setembro de 2026, por medida provisória."
+  },
+  "vigencia": {
+    "de": "2023-12-30",
+    "ate": null,
+    "nota": "Data da publicação da Lei 14.790/2023, que incluiu o art. 35-A."
+  },
+  "fontes": [
+    {
+      "ref": "norma:lei-13756-2018",
+      "dispositivo": "art. 35-A, caput e § 1º"
+    },
+    {
+      "ref": "norma:mpv-1394-2026",
+      "dispositivo": "arts. 1º e 2º"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: a MP 1.394/2026, em vigor na data de referência, proibiu as bets também nos estados"
+  }
+}

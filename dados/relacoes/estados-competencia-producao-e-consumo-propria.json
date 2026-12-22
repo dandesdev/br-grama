@@ -1,0 +1,31 @@
+{
+  "id": "rel:estados-competencia-producao-e-consumo-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Produção e consumo (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-producao-e-consumo",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Fiscalizam o mercado de consumo: produção, venda e publicidade de produtos e serviços. União, estados e municípios têm essa tarefa."
+  },
+  "vigencia": {
+    "de": "1991-03-11",
+    "ate": null,
+    "nota": "Início da vigência do Código de Defesa do Consumidor; data calculada por nós."
+  },
+  "fontes": [
+    {
+      "ref": "norma:lei-8078-1990",
+      "dispositivo": "art. 55, § 1º"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}

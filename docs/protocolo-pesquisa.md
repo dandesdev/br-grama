@@ -1,6 +1,6 @@
 # Protocolo de pesquisa
 
-Como os dados entram no br-grama, como são verificados e como retomar o trabalho depois de uma interrupção.
+Como os dados entram no Brgrama, como são verificados e como retomar o trabalho depois de uma interrupção.
 
 ## Hierarquia de fontes
 

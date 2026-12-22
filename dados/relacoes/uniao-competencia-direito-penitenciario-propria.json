@@ -1,0 +1,35 @@
+{
+  "id": "rel:uniao-competencia-direito-penitenciario-propria",
+  "tipo": "relacao",
+  "nome": "União: Direito penitenciário (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-direito-penitenciario",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "A União cuida dos presídios federais e acompanha a execução das penas em todo o país. A segurança dos presídios federais é da polícia penal federal."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:lei-7210-1984",
+      "dispositivo": "art. 72, I e § 1º"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, VI e § 5º-A",
+      "nota": "Polícias penais incluídas pela EC 104/2019. A EC 142/2026, posterior à data de referência, mudou a redação."
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: mesmo motivo da relação dos estados"
+  }
+}

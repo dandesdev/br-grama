@@ -1,0 +1,34 @@
+{
+  "id": "rel:estados-competencia-seguridade-social-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Seguridade social (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-seguridade-social",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Na assistência social, coordenam e executam os programas estaduais e apoiam os municípios."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 204, I"
+    },
+    {
+      "ref": "norma:lei-8742-1993",
+      "dispositivo": "art. 11; art. 13"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}

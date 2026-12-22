@@ -1,0 +1,34 @@
+{
+  "id": "rel:municipios-competencia-transito-e-transporte-legislar",
+  "tipo": "relacao",
+  "nome": "Municípios: Transporte (interesse local, legislar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-municipal",
+  "para": "obj:materia-transito-e-transporte",
+  "competencia": {
+    "tipo": "interesse-local",
+    "natureza": "legislativa",
+    "nota": "Fazer as regras do transporte dentro da cidade, como as dos ônibus urbanos, e as do transporte por aplicativo, que só o município e o Distrito Federal podem regulamentar, seguindo a lei federal."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 30, I e V"
+    },
+    {
+      "ref": "norma:lei-12587-2012",
+      "dispositivo": "arts. 11-A, 18, I, e 19"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; dispositivos conferidos; explicitado que a regra do transporte por aplicativo segue as diretrizes da lei federal (Lei 12.587, art. 11-A, parágrafo único)"
+  }
+}

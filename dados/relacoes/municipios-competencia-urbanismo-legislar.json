@@ -1,0 +1,34 @@
+{
+  "id": "rel:municipios-competencia-urbanismo-legislar",
+  "tipo": "relacao",
+  "nome": "Municípios: Urbanismo e desenvolvimento urbano (própria, legislar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-municipal",
+  "para": "obj:materia-urbanismo",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "legislativa",
+    "nota": "O plano diretor é lei municipal, aprovada pela Câmara Municipal."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 182, §§ 1º e 4º"
+    },
+    {
+      "ref": "norma:lei-10257-2001",
+      "dispositivo": "art. 40"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; CF, art. 182, §§ 1º e 4º, e Estatuto da Cidade, art. 40, conferidos; a obrigação para cidades com mais de vinte mil habitantes já está na relação de executar"
+  }
+}

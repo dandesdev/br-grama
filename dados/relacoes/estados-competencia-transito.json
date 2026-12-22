@@ -1,0 +1,35 @@
+{
+  "id": "rel:estados-competencia-transito",
+  "tipo": "relacao",
+  "nome": "Estados: Trânsito (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-transito",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "O Detran emite a carteira de motorista e registra e licencia os veículos, por delegação da União. O estado também fiscaliza e multa, e cuida do trânsito nas estradas estaduais. O Distrito Federal faz a parte do estado e a do município."
+  },
+  "vigencia": {
+    "de": "2014-07-17",
+    "ate": null,
+    "nota": "Art. 144, § 10, incluído pela EC 82, de 16/7/2014. Antes disso, a execução já era repartida pelo Código de Trânsito."
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, § 10, I e II"
+    },
+    {
+      "ref": "norma:lei-9503-1997",
+      "dispositivo": "arts. 21; 22, II, III, V, VI e § 2º; 24, § 1º; 24-A"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; CF, art. 144, § 10, e CTB conferidos; acrescentado o art. 22, § 2º (infrações só do estado); carteira e registro são delegação da União"
+  }
+}

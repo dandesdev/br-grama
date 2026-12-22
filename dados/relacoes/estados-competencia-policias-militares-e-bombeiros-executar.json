@@ -1,0 +1,35 @@
+{
+  "id": "rel:estados-competencia-policias-militares-e-bombeiros-executar",
+  "tipo": "relacao",
+  "nome": "Estados: Polícias militares e bombeiros militares (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-policias-militares-e-bombeiros",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "As polícias militares e os bombeiros militares são dos estados e obedecem ao governador. A PM faz o policiamento nas ruas; os bombeiros também atuam na defesa civil."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, §§ 5º e 6º",
+      "nota": "A EC 142/2026, posterior à data de referência, mudou a redação."
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 42"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: acrescentado o aviso de que a EC 142/2026 é posterior à data de referência"
+  }
+}

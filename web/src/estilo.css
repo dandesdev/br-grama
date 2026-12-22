@@ -3,8 +3,9 @@
    essenciais e entes), tiradas da bandeira e do que é daqui: verde, azul e amarelo para os três
    Poderes, vermelho de urucum, laranja de caju e verde de mata; o papel é cor de palha e a capa,
    verde-escura. As seis são as mesmas nos dois temas e passaram no validador de paleta em todos os
-   pares. Os níveis da federação têm três cores só deles (União azul, estados amarelo, municípios
-   cor de barro), na cena do Início e nas Competências. A cor nunca vai sozinha: o nome está sempre ao lado. Texto nunca usa a cor da parte; dentro de um bloco pintado,
+   pares. Os níveis da federação usam três dessas mesmas tintas (D92: União azul, estados amarelo,
+   municípios vermelho) só nas figuras em que nenhum Poder aparece; onde os dois aparecem, a cor é do
+   Poder e o nível leva o sinal dos três losangos (niveis.ts). A cor nunca vai sozinha: o nome está sempre ao lado. Texto nunca usa a cor da parte; dentro de um bloco pintado,
    usa a tinta "sobre" daquela cor.
    Forma: nada de cantos arredondados, sombras ou cartões. A página se organiza por réguas pretas,
    faixas de cor de lado a lado e letra de cartaz (a Archivo, estreita e pesada, em maiúsculas) nos
@@ -40,9 +41,12 @@
   --sobre-funcoes: #1a1712;
   --sobre-entes: #ffffff;
   --sobre-neutro: #ffffff;
-  --uniao: #4cc3f0;
-  --estados: #ffd60a;
-  --municipios: #ff8a73;
+  --uniao: var(--executivo);
+  --estados: var(--judiciario);
+  --municipios: var(--povo);
+  --sobre-uniao: #fff8e6;
+  --sobre-estados: #1a1712;
+  --sobre-municipios: #fff8e6;
   --alerta: #9a5200;
   --alerta-fundo: #ffe7c0;
   --destaque: #1a1712;
@@ -156,11 +160,10 @@ h1, h2 { text-wrap: balance; }
 .p-funcoes { --cor: var(--funcoes); --sobre: var(--sobre-funcoes); }
 .p-entes { --cor: var(--entes); --sobre: var(--sobre-entes); }
 .p-neutro { --cor: var(--neutro); --sobre: var(--sobre-neutro); }
-/* A marca do site: quatro ladrilhos, cada um com a cor de uma parte. */
-.d-legislativo { fill: var(--legislativo); }
-.d-executivo { fill: var(--executivo); }
-.d-judiciario { fill: var(--judiciario); }
-.d-funcoes { fill: var(--funcoes); }
+/* A marca do site: os três andares da federação, como na cena do Início (D92). */
+.d-uniao { fill: var(--uniao); }
+.d-estados { fill: var(--estados); }
+.d-municipios { fill: var(--municipios); }
 /* Quadrado de cor ao lado de um nome (linhas do calendário, legendas, quem age). */
 .quadrado { flex: none; display: inline-block; width: 12px; height: 12px; background: var(--cor, var(--neutro)); }
 
@@ -182,6 +185,11 @@ h1, h2 { text-wrap: balance; }
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
+
+/* A caixinha de dica do site (D95, dica.ts): papel de cartaz, sem canto redondo nem sombra. */
+.dica { position: fixed; top: 0; left: 0; z-index: 90; display: flex; flex-direction: column; gap: 4px; width: max-content; max-width: min(420px, calc(100vw - 24px)); padding: 10px 14px 11px; border: 2px solid var(--plano); background: var(--tinta); color: var(--plano); font-size: 17px; font-weight: 550; line-height: 1.35; overflow-wrap: anywhere; pointer-events: none; visibility: hidden; }
+.dica.aberta { visibility: visible; }
+.dica strong { font-size: 18px; font-weight: 800; line-height: 1.25; }
 
 /* ---------- Barra: marca, seções, busca, idioma e tema numa linha só (D76) ---------- */
 .barra {
@@ -341,7 +349,7 @@ main { flex: 1; display: flex; min-height: 0; }
 .cena-andares > li::before { content: ""; display: block; width: 28px; height: 8px; margin-bottom: 8px; background: var(--uniao); }
 .cena-andares > li:nth-child(2)::before { background: var(--estados); }
 .cena-andares > li:nth-child(3)::before { background: var(--municipios); }
-.cena-dica { position: absolute; z-index: 2; margin: 0; padding: 4px 10px; transform: translate(-50%, calc(-100% - 16px)); background: var(--capa-tinta); color: var(--capa); font-size: 14px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.cena-dica { position: absolute; z-index: 2; margin: 0; padding: 8px 14px 9px; transform: translate(-50%, calc(-100% - 16px)); background: var(--capa-tinta); color: var(--capa); font-size: 18px; font-weight: 800; line-height: 1.25; white-space: nowrap; pointer-events: none; }
 /* Os Poderes lado a lado (D84): quatro colunas de lado a lado da página; a altura é o valor e o texto
    vai dentro da coluna (ou em cima dela, quando ela é baixa demais). Os dois botões trocam o que se mede. */
 .poderes { border-bottom: var(--regua) solid var(--tinta); background: var(--plano); }
@@ -510,31 +518,26 @@ button.no-nome[data-sel]:hover { background: color-mix(in srgb, var(--cor) 16%, 
 .no-mais { width: var(--larg); min-height: 40px; padding: 0 12px; border: 2px dashed var(--tinta); background: none; color: var(--tinta); font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
 .no-mais:hover { background: var(--tinta); color: var(--plano); }
 /* A barra dos níveis (D86): filtra a árvore por nível da federação e escolhe um estado e um município (D83).
-   As cores dos níveis são as da cena do Início e de Competências; o nacional, acima dos três, fica sem cor. */
-.nv-uniao { --nivel: var(--uniao); }
-.nv-estados { --nivel: var(--estados); }
-.nv-municipios { --nivel: var(--municipios); }
-.nv-nacional { --nivel: var(--superficie); }
+   Aqui a cor é do Poder; o nível leva o sinal dos três losangos (D92, niveis.ts). */
+.sinal-nivel { flex: none; width: 24px; height: 22px; }
 .niveis { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2) var(--s4); padding: 10px var(--s4); border-bottom: 2px solid var(--tinta); background: var(--plano-2); }
 .niveis-botoes { display: inline-flex; flex-wrap: wrap; row-gap: 4px; }
 .niveis-botoes button { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-right: -2px; padding: 0 14px; border: 2px solid var(--tinta); background: var(--superficie); color: var(--tinta); cursor: pointer; }
 .niveis-botoes button:hover { background: var(--plano); }
 .niveis-botoes button[aria-pressed="true"] { background: var(--tinta); color: var(--plano); }
-.nv-cor { flex: none; width: 14px; height: 14px; background: var(--nivel); box-shadow: inset 0 0 0 2px var(--tinta); }
-.nv-tudo .nv-cor { width: 28px; background: linear-gradient(90deg, var(--uniao) 0 33.4%, var(--estados) 33.4% 66.7%, var(--municipios) 66.7%); }
 .niveis label { display: flex; flex-direction: column; gap: 2px; }
 .niveis select { height: 40px; min-width: 190px; max-width: 280px; padding: 0 8px; border: 2px solid var(--tinta); border-radius: 0; background: var(--superficie); color: var(--tinta); font: inherit; font-size: 15px; font-weight: 650; }
 .niveis select:disabled { opacity: 0.55; }
 .niveis-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s3); margin: 0; padding: 0 0 10px; list-style: none; font-size: 14px; line-height: 1.3; }
 .niveis-legenda li { display: flex; align-items: center; gap: 8px; }
 .niveis-legenda .forma { margin: 0; }
-/* Um nível dentro de uma parte: um bloco na cor do nível. Com um ente escolhido, leva o nome dele. */
-.no-andar { background: var(--nivel); color: #1a1712; }
+/* Um nível dentro de uma parte: um bloco na cor dela, clareada, com o sinal do nível. Com um ente escolhido, leva o nome dele. */
+.no-andar { background: color-mix(in srgb, var(--cor, var(--tinta-3)) 30%, var(--plano)); color: var(--tinta); }
+.no-andar .sinal-nivel { width: 34px; height: 31px; }
 .no-andar .nome { font-size: 22px; line-height: 0.95; }
 .no-andar .sub { margin-top: 3px; color: inherit; opacity: 0.85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .no-andar .n { font-size: 17px; }
 .no-andar :focus-visible { outline-color: currentColor; }
-.no-andar.nv-nacional { background: var(--plano-2); color: var(--tinta); }
 /* Uma parte sem nada no nível filtrado (o município não tem Judiciário): fica, só escrita, para a falta se ver sem parecer botão. */
 .no-regiao.vazio:not(.sel) { background: none; color: var(--tinta-2); }
 .no-regiao.vazio:not(.no-pagina) { border: 0; }
@@ -546,8 +549,7 @@ button.no-nome[data-sel]:hover { background: color-mix(in srgb, var(--cor) 16%, 
   .no.no-titulo:hover { background: var(--tinta); color: var(--plano); }
   .no.no-ligas:hover { background: var(--plano-2); color: var(--tinta); }
 }
-.par-cores { flex: none; display: inline-flex; gap: 2px; }
-.par-cores i { width: 12px; height: 22px; background: var(--nivel); box-shadow: inset 0 0 0 2px var(--tinta); }
+.par-niveis { flex: none; display: inline-flex; gap: 6px; }
 .no-liga { width: auto; border-left-width: 2px; }
 .no-liga .no-nome { flex: none; width: 236px; border-left: 8px solid var(--cor); }
 .no-liga .no-nome.sel { background: var(--cor); color: var(--sobre); }
@@ -863,14 +865,22 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .arvore .realce > :first-child, .arvore li.realce { background: var(--alerta-fundo); }
 
 /* ---------- Competências (D38, D82) ---------- */
-/* O desenho é uma folha impressa: papel claro e três tintas que se misturam onde se cruzam, também no tema escuro. */
+/* O desenho é uma folha impressa: papel claro, as três tintas dos níveis e, onde se cruzam, as outras tintas da
+   paleta (azul com amarelo dá verde; amarelo com vermelho, laranja), também no tema escuro. */
 .sobreposto { margin: 0 0 var(--s5); }
 .sobreposto-area { --papel: #f6efdd; --preto: #1a1712; position: relative; isolation: isolate; height: clamp(430px, 58vh, 580px); overflow: hidden; border: 2px solid var(--tinta); background: var(--papel); color: var(--preto); }
 /* A posição de cada plano e de cada região vem de matriz.ts (muda em tela estreita). */
-.plano { position: absolute; mix-blend-mode: multiply; }
-.plano-u { background: var(--uniao); }
-.plano-e { background: var(--estados); }
-.plano-m { background: var(--municipios); }
+.plano { position: absolute; }
+.plano-u { background: var(--uniao); color: var(--sobre-uniao); }
+.plano-e { background: var(--estados); color: var(--sobre-estados); }
+.plano-m { background: var(--municipios); color: var(--sobre-municipios); }
+/* Cada região tem a cor inteira, para o texto e as casas terem contraste certo. */
+.r-u { color: var(--sobre-uniao); }
+.r-m { color: var(--sobre-municipios); }
+.r-ue { background: var(--legislativo); }
+.r-em { background: var(--funcoes); }
+.r-um { background: #4b2a5a; color: var(--papel); }
+.r-uem { background: #2b2118; color: var(--papel); }
 .estreito .plano span { display: none; }
 .estreito .regiao-nome { font-stretch: 100%; letter-spacing: 0; }
 .plano span { position: absolute; bottom: 6px; font-size: clamp(24px, 3.6vw, 60px); line-height: 0.9; }
@@ -889,9 +899,7 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .regiao-nomes { margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 650; line-height: 1.25; }
 .regiao-nomes li { margin-bottom: 3px; }
 .regiao-nomes .link { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
-/* Onde a tinta fica escura (União com municípios, e os três), o texto vai claro. */
-.r-um, .r-uem { color: var(--papel); }
-.r-um .regiao-nome[aria-pressed="true"], .r-uem .regiao-nome[aria-pressed="true"] { background: var(--papel); color: var(--preto); }
+.r-u .regiao-nome[aria-pressed="true"], .r-m .regiao-nome[aria-pressed="true"], .r-um .regiao-nome[aria-pressed="true"], .r-uem .regiao-nome[aria-pressed="true"] { background: var(--papel); color: var(--preto); }
 .sobreposto figcaption { max-width: 100ch; margin-top: 10px; font-size: 14px; line-height: 1.45; color: var(--tinta-2); }
 .legenda-matriz { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--s3); margin: 0 0 var(--s3); padding: 0; list-style: none; color: var(--tinta-2); }
 .legenda-matriz li { display: flex; align-items: center; gap: 6px; }
@@ -902,15 +910,18 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .matriz thead .col-u { box-shadow: inset 0 -7px 0 var(--uniao); }
 .matriz thead .col-e { box-shadow: inset 0 -7px 0 var(--estados); }
 .matriz thead .col-m { box-shadow: inset 0 -7px 0 var(--municipios); }
+.legenda-matriz .sinal-natureza { margin: 0; width: 15px; height: 15px; }
 .matriz tbody th { text-align: left; font-weight: 700; padding: 9px 12px 9px 0; width: 32%; border-bottom: 1px solid var(--tinta-3); }
 .matriz td { padding: 6px 12px 6px 0; vertical-align: middle; border-bottom: 1px solid var(--tinta-3); }
 .matriz tbody tr { cursor: pointer; }
 .matriz tbody tr:hover > * { background: var(--superficie); }
 .matriz tbody tr:hover > th { box-shadow: inset 8px 0 0 var(--tinta); padding-left: 16px; }
-/* A cor diz a natureza (laranja: legislar; azul: executar); o preenchimento diz se a competência é só do ente. */
+/* A cor é a do ente da coluna (D92); a natureza vai no sinal e na palavra; o preenchimento diz se a competência é só do ente. */
 .competencia { --c: var(--tinta-3); --s: var(--tinta); display: inline-block; margin: 2px var(--s1) 2px 0; padding: 1px 8px; border: 2px solid var(--c); font-size: var(--fs-1); font-weight: 650; line-height: 1.4; white-space: nowrap; }
-.competencia.legislativa { --c: var(--legislativo); --s: var(--sobre-legislativo); }
-.competencia.material { --c: var(--executivo); --s: var(--sobre-executivo); }
+.col-u .competencia { --c: var(--uniao); --s: var(--sobre-uniao); }
+.col-e .competencia { --c: var(--estados); --s: var(--sobre-estados); }
+.col-m .competencia { --c: var(--municipios); --s: var(--sobre-municipios); }
+.sinal-natureza { flex: none; width: 13px; height: 13px; margin-right: 6px; vertical-align: -1.5px; }
 .competencia.so { background: var(--c); color: var(--s); }
 .competencia.dividida { border-color: transparent; background: color-mix(in srgb, var(--c) 26%, var(--plano)); }
 .competencia.amostra { width: 26px; height: 16px; margin: 0; padding: 0; }
@@ -971,6 +982,18 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .barras.serie th { width: 3.5em; }
 .barras.serie .barra-valor { height: 16px; background: var(--tinta); }
 
+/* Estados e municípios (D94): os blocos e as barras têm a cor do nível; a barra dos níveis é a do organograma. */
+.c-estados { --cor: var(--estados); --sobre: var(--sobre-estados); }
+.c-municipios { --cor: var(--municipios); --sobre: var(--sobre-municipios); }
+#dinheiro > .niveis { position: sticky; top: 0; z-index: 3; }
+.contas-corpo > .pagina { animation: chegar 0.3s ease-out both; }
+.contas-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.contas-links { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s5); }
+.contas-avisos { max-width: 75ch; margin: 0; padding: 0 0 0 1.1em; }
+.contas-avisos li { margin: 0 0 8px; }
+#contas-lista + .botao-texto, #contas-lista > .botao-texto { margin-top: var(--s3); }
+@media (prefers-reduced-motion: reduce) { .contas-corpo > .pagina { animation: none; } }
+
 /* ---------- Calendário (D55, D56) ---------- */
 .tempo-faixa { margin: 0 0 var(--s5); }
 .legenda-tempo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--s3); margin: 0 0 var(--s3); padding: 0; list-style: none; color: var(--tinta-2); }
@@ -978,8 +1001,10 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .legenda-tempo .sep { padding-left: var(--s3); border-left: 2px solid var(--tinta); }
 .amostra-ponto { width: 11px; height: 11px; margin: 0 2px; background: var(--tinta-2); transform: rotate(45deg); }
 .amostra-faixa { width: 26px; height: 10px; background: color-mix(in srgb, var(--tinta-2) 55%, transparent); }
-.amostra-hoje { width: 0; height: 16px; border-left: 4px solid var(--tinta); }
-.tempo { font-size: 14px; overflow-x: auto; }
+.amostra-hoje { width: 0; height: 18px; border-left: 4px solid var(--tinta); }
+.amostra-retrato { width: 0; height: 18px; border-left: 2px dashed var(--tinta-2); }
+/* A folga à direita é para o ponto do último dia não ser cortado. */
+.tempo { font-size: 14px; overflow-x: auto; padding-right: 20px; }
 .linha-tempo { display: flex; align-items: center; min-width: 760px; min-height: 42px; border-bottom: 1px solid var(--tinta-3); }
 .linha-tempo.cabeca { border-bottom: var(--regua) solid var(--tinta); min-height: 50px; align-items: flex-end; }
 .linha-tempo .rotulo { flex: 0 0 30%; max-width: 340px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); padding: 6px 12px 6px 0; line-height: 1.3; }
@@ -988,15 +1013,20 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
 .linha-tempo .rotulo .link:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .linha-tempo .rotulo .sub { flex-basis: 100%; font-size: var(--fs-1); color: var(--tinta-2); }
 .trilho-tempo, .regua { position: relative; flex: 1; align-self: stretch; min-height: 42px; }
-.regua { min-height: 50px; }
+.regua { min-height: 72px; }
 .regua .marca { position: absolute; bottom: 4px; font-size: var(--fs-1); color: var(--tinta-2); border-left: 1px solid var(--tinta-3); padding-left: 3px; white-space: nowrap; }
 .regua .marca.ano { color: var(--tinta); font-size: 30px; line-height: 0.8; border-left: var(--regua) solid var(--tinta); padding: 0 0 18px 4px; }
 .regua .hoje-rotulo { position: absolute; top: 0; transform: translateX(-50%); padding: 0 6px; background: var(--tinta); color: var(--plano); font-size: var(--fs-1); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.regua .retrato-rotulo { background: var(--plano-2); color: var(--tinta-2); }
 .faixa-ano { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--tinta-3) 13%, transparent); pointer-events: none; }
-.trilho-tempo .ponto { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 0; padding: 0; background: var(--cor, var(--neutro)); transform: rotate(45deg); box-shadow: 0 0 0 2px var(--plano); cursor: pointer; }
-.trilho-tempo .faixa { position: absolute; top: 50%; height: 14px; margin-top: -7px; border: none; padding: 0; background: color-mix(in srgb, var(--cor, var(--neutro)) 60%, transparent); cursor: pointer; }
-.trilho-tempo .ponto:hover, .trilho-tempo .faixa:hover, .trilho-tempo .ponto:focus-visible, .trilho-tempo .faixa:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; z-index: 1; }
-.trilho-tempo .hoje { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px solid var(--tinta); pointer-events: none; }
+/* Os pontos ficam por cima das faixas, também com o mouse numa faixa; o alvo do clique é maior que o desenho. */
+.trilho-tempo .ponto { z-index: 2; position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 0; padding: 0; background: var(--cor, var(--neutro)); transform: rotate(45deg); box-shadow: 0 0 0 2px var(--plano); cursor: pointer; }
+.trilho-tempo .ponto::after { content: ""; position: absolute; inset: -5px; }
+.trilho-tempo .faixa { z-index: 1; position: absolute; top: 50%; height: 14px; margin-top: -7px; border: none; padding: 0; background: color-mix(in srgb, var(--cor, var(--neutro)) 60%, transparent); cursor: pointer; }
+.trilho-tempo .ponto:hover, .trilho-tempo .faixa:hover, .trilho-tempo .ponto:focus-visible, .trilho-tempo .faixa:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.trilho-tempo .ponto:hover, .trilho-tempo .ponto:focus-visible { z-index: 3; }
+.trilho-tempo .hoje { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--tinta); pointer-events: none; }
+.trilho-tempo .retrato { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--tinta-2); pointer-events: none; }
 .trilho-tempo .mandato { position: absolute; top: 50%; height: 18px; margin-top: -9px; background: var(--cor, var(--neutro)); }
 .trilho-tempo .mandato.previsto { background: repeating-linear-gradient(90deg, var(--cor, var(--neutro)) 0 7px, transparent 7px 11px); }
 .trilho-tempo .sem-data { font-size: var(--fs-1); color: var(--tinta-2); line-height: 42px; }
@@ -1111,7 +1141,8 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   /* No celular a barra não pode tomar a tela: os botões ficam numa linha que rola de lado e as duas listas dividem a seguinte. */
   .niveis { padding: var(--s2) 12px; gap: 6px var(--s2); }
   .niveis-botoes { flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .niveis-botoes button { flex: none; height: 36px; padding: 0 10px; }
+  .niveis-botoes button { flex: none; height: 36px; padding: 0 8px; gap: 5px; letter-spacing: 0; }
+  .niveis-botoes .sinal-nivel { width: 20px; height: 18px; }
   .niveis label { flex: 1 1 0; min-width: 0; }
   .niveis select { min-width: 0; max-width: none; width: 100%; height: 36px; }
   .niveis-legenda { padding-bottom: 0; font-size: var(--fs-1); gap: 2px var(--s2); }
@@ -1135,7 +1166,9 @@ body[data-leitura="sim"] .resumo { font-size: 20px; max-width: 60ch; }
   .barras .valor { width: 5.6em; padding-left: 6px; }
   .barras .variacao { display: block; margin: 0; }
   .agenda { grid-template-columns: 1fr; }
-  .linha-tempo .rotulo { flex-basis: 34%; position: sticky; left: 0; z-index: 2; background: var(--plano); }
+  .linha-tempo { min-width: 1040px; }
+  /* Por cima dos pontos (que têm z-index até 3), que passam por baixo ao rolar. */
+  .linha-tempo .rotulo { flex: 0 0 148px; position: sticky; left: 0; z-index: 4; align-self: stretch; align-content: center; background: var(--plano); }
   .sobreposto-area { height: 640px; }
   .regiao { padding: 6px 6px 2px; gap: 6px; }
   .regiao-nome b { font-size: 26px; }

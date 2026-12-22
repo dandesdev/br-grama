@@ -8,7 +8,7 @@
   "competencia": {
     "tipo": "concorrente",
     "natureza": "legislativa",
-    "nota": "A União edita só as normas gerais (art. 24, § 1º)."
+    "nota": "A União edita só as normas gerais (art. 24, § 1º). Isso vale para as regras de como fazer orçamentos: cada ente aprova o seu."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -18,13 +18,17 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 24, II"
+    },
+    {
+      "ref": "norma:lei-4320-1964",
+      "dispositivo": "art. 1º"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
   }
 }

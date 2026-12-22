@@ -1,14 +1,14 @@
 {
   "id": "rel:uniao-competencia-transito-e-transporte-privativa",
   "tipo": "relacao",
-  "nome": "União: Trânsito e transporte (privativa, legislar)",
+  "nome": "União: Transporte (privativa, legislar)",
   "relacao": "tem-competencia",
   "de": "ente:uniao",
   "para": "obj:materia-transito-e-transporte",
   "competencia": {
     "tipo": "privativa",
     "natureza": "legislativa",
-    "nota": "Legislar sobre trânsito e transporte e sobre as diretrizes da política nacional de transportes. Lei complementar pode autorizar os estados a legislar sobre questões específicas (art. 22, parágrafo único)."
+    "nota": "Fazer as leis gerais de transporte e as diretrizes da política nacional de transportes. Lei complementar pode autorizar os estados a legislar sobre questões específicas (art. 22, parágrafo único)."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -22,13 +22,17 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 22, XI"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 22, parágrafo único"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; CF, art. 22, IX, XI e parágrafo único, conferido"
   }
 }

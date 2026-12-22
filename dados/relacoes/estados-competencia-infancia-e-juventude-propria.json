@@ -1,0 +1,34 @@
+{
+  "id": "rel:estados-competencia-infancia-e-juventude-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Infância e juventude (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-infancia-e-juventude",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Coordenam e executam os programas estaduais de atendimento. Também mantêm a internação e a semiliberdade de adolescentes que praticaram ato infracional."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 227, § 7º; art. 204, I"
+    },
+    {
+      "ref": "norma:lei-12594-2012",
+      "dispositivo": "art. 4º, III"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: faltavam as unidades de internação, que são do estado"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "rel:uniao-competencia-direito-tributario-propria",
+  "tipo": "relacao",
+  "nome": "União: Direito tributário (própria, legislar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-direito-tributario",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "legislativa",
+    "nota": "Cria por lei os próprios tributos, como o imposto de renda e as contribuições sociais."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 145; art. 149; art. 150, I; art. 153"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; corrigido: acrescentada a base de \"por lei\" (art. 150, I); o § 5º do art. 149, da EC 143/2026, é posterior à data de referência e não é usado"
+  }
+}

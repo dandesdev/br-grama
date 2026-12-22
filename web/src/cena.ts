@@ -42,12 +42,21 @@ const UNIAO = "ente:uniao";
 const X = (v: number) => ((v - CX) / ESCALA) * KX;
 const Y = (v: number) => (v - CY) / ESCALA;
 
+/** Um anel com o que as paredes precisam, por segmento (o que sai do ponto i). */
+interface Anel {
+  /** x0, y0, x1, y1… em unidades da cena. */
+  p: Float32Array;
+  /** Para fora: a direção exata do segmento, que diz se ele está de frente. */
+  nx: Float32Array;
+  ny: Float32Array;
+  /** Para fora: a direção média do contorno em volta do segmento, que dá a luz (ver alisar). */
+  lx: Float32Array;
+  ly: Float32Array;
+}
+
 interface Estado {
   uf: UF;
-  /** Anéis em unidades da cena: x0, y0, x1, y1… */
-  aneis: Float32Array[];
-  /** +1 ou −1: para que lado fica o lado de fora de cada anel. */
-  fora: number[];
+  aneis: Anel[];
   plano: Path2D;
   centro: [number, number];
   capital: [number, number];
@@ -65,6 +74,58 @@ const transparente = (cor: Cor, alfa: number) => `rgba(${cor.join(",")},${alfa})
 function rgb(texto: string): Cor {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(texto.trim());
   return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [128, 128, 128];
+}
+
+/** Tons das paredes, do mais escuro ao mais claro. */
+const TONS = 18;
+/** Até que distância, ao longo do contorno, a direção de uma parede se mistura com a das vizinhas. */
+const ALISA = 0.13;
+/** A luz vem da direita e da frente, presa à tela: quem gira é o mapa. */
+const LUZ = [0.6, 0.8];
+
+/**
+ * Prepara um anel para as paredes (D96). O contorno é cheio de reentrâncias miúdas; com a luz calculada pela
+ * direção exata de cada segmento, cada uma virava uma listra que piscava com o giro. Aqui a luz usa a
+ * direção média do contorno numa vizinhança (a ideia do sombreado de Gouraud e de Phong: a normal
+ * varia aos poucos de uma face à outra), e as reentrâncias ficam do tom da parede em que estão.
+ */
+function alisar(p: Float32Array): Anel {
+  const n = p.length / 2;
+  let area = 0;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    area += p[2 * i] * p[2 * j + 1] - p[2 * j] * p[2 * i + 1];
+  }
+  const fora = area > 0 ? 1 : -1;
+  const [nx, ny, lx, ly, tam] = Array.from({ length: 5 }, () => new Float32Array(n));
+  let volta = 0;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const [dx, dy] = [p[2 * j] - p[2 * i], p[2 * j + 1] - p[2 * i + 1]];
+    tam[i] = Math.hypot(dx, dy);
+    volta += tam[i];
+    // Sem dividir pelo tamanho: na média, um segmento comprido pesa mais.
+    nx[i] = dy * fora;
+    ny[i] = -dx * fora;
+  }
+  // Num contorno pequeno (o Distrito Federal), a vizinhança encolhe, para a forma não sumir.
+  const alcance = Math.min(ALISA, volta / 9);
+  for (let i = 0; i < n; i++) {
+    let [sx, sy] = [nx[i], ny[i]];
+    for (const passo of [1, -1]) {
+      let d = tam[i] / 2;
+      for (let k = 1, j = (i + passo + n) % n; k < n && d < alcance; k++, j = (j + passo + n) % n) {
+        const peso = 1 - d / alcance;
+        sx += nx[j] * peso;
+        sy += ny[j] * peso;
+        d += tam[j];
+      }
+    }
+    const m = Math.hypot(sx, sy) || 1;
+    lx[i] = sx / m;
+    ly[i] = sy / m;
+  }
+  return { p, nx, ny, lx, ly };
 }
 
 /** Anéis fechados (x0, y0, x1, y1…) num caminho, no plano do mapa. */
@@ -103,7 +164,7 @@ export class Cena {
   private andares: HTMLElement[];
   private dica: HTMLElement;
   private estados: Estado[];
-  private pais: { aneis: Float32Array[]; fora: number[]; plano: Path2D };
+  private pais: { aneis: Anel[]; plano: Path2D };
   /** As divisas municipais chegam depois da cena, em lotes; cada lote vira um caminho quando é pintado. */
   private divisas: { linhas: number[][]; caminho?: Path2D }[] = [];
   /** Quantos lotes de divisas já estão na imagem do chão. */
@@ -137,7 +198,9 @@ export class Cena {
   private vista = { S: 0, ox: 0, oy: 0, cos: 1, sen: 0 };
   private ponteiro: { x: number; y: number } | null = null;
   private arrasto: { x: number; giro: number; andou: boolean } | null = null;
-  private cores = { fundo: [21, 20, 15] as Cor, tinta: [255, 255, 255] as Cor, uniao: [76, 195, 240] as Cor, estados: [255, 214, 10] as Cor, municipios: [255, 138, 115] as Cor };
+  private cores = { fundo: [21, 20, 15] as Cor, tinta: [255, 255, 255] as Cor, uniao: [42, 95, 224] as Cor, estados: [212, 177, 6] as Cor, municipios: [184, 50, 31] as Cor };
+  /** Os tons das paredes de cada cor, já misturados. */
+  private tons = new Map<string, string[]>();
 
   constructor(
     private el: HTMLElement,
@@ -150,14 +213,6 @@ export class Cena {
     this.andares = [...el.querySelectorAll<HTMLElement>(".cena-andares > li")];
     this.dica = el.querySelector<HTMLElement>(".cena-dica")!;
     const emCena = (a: number[]) => Float32Array.from(a, (v, i) => (i % 2 ? Y(v) : X(v)));
-    const ladoDeFora = (a: Float32Array) => {
-      let area = 0;
-      for (let i = 0; i < a.length; i += 2) {
-        const j = (i + 2) % a.length;
-        area += a[i] * a[j + 1] - a[j] * a[i + 1];
-      }
-      return area > 0 ? 1 : -1;
-    };
     this.estados = geo.ufs.map((uf) => {
       const aneis = uf.aneis.map(emCena);
       const maior = aneis[0];
@@ -166,10 +221,10 @@ export class Cena {
         sx += maior[i];
         sy += maior[i + 1];
       }
-      return { uf, aneis, fora: aneis.map(ladoDeFora), plano: caminhoDeAneis(aneis), centro: [sx / (maior.length / 2), sy / (maior.length / 2)] as [number, number], capital: [X(uf.capital.x), Y(uf.capital.y)] as [number, number], fundo: 0 };
+      return { uf, aneis: aneis.map(alisar), plano: caminhoDeAneis(aneis), centro: [sx / (maior.length / 2), sy / (maior.length / 2)] as [number, number], capital: [X(uf.capital.x), Y(uf.capital.y)] as [number, number], fundo: 0 };
     });
     const aneisDoPais = geo.pais.map(emCena);
-    this.pais = { aneis: aneisDoPais, fora: aneisDoPais.map(ladoDeFora), plano: caminhoDeAneis(aneisDoPais) };
+    this.pais = { aneis: aneisDoPais.map(alisar), plano: caminhoDeAneis(aneisDoPais) };
     this.limites = caminhoDeLinhas(geo.limites);
     this.brasilia = this.estados.find((e) => e.uf.uf === "DF")?.capital ?? [0, 0];
     this.maxMunicipios = Math.max(1, ...geo.ufs.map((u) => u.n));
@@ -241,6 +296,7 @@ export class Cena {
     const estilo = getComputedStyle(this.el);
     const v = (nome: string) => rgb(estilo.getPropertyValue(nome));
     this.cores = { fundo: v("--capa"), tinta: v("--capa-tinta"), uniao: v("--uniao"), estados: v("--estados"), municipios: v("--municipios") };
+    this.tons.clear();
     this.pedir();
   }
 
@@ -322,45 +378,53 @@ export class Cena {
     });
 
     /**
-     * As paredes de um bloco que olham para o leitor: [as viradas para a esquerda, as viradas para a direita].
-     * Os segmentos seguidos do mesmo lado viram uma faixa só (vai por baixo, volta por cima): um polígono
-     * por segmento custava milhares de caminhos fechados a cada quadro.
+     * As paredes de um bloco que olham para o leitor, cada uma no tom que a luz lhe dá. Os segmentos
+     * seguidos do mesmo tom viram uma faixa só (vai por baixo, volta por cima), e as faixas são
+     * pintadas da mais distante à mais próxima: num contorno com baías, uma cobre a outra.
      */
-    const paredes = (aneis: Float32Array[], fora: number[], base: number, altura: number) => {
-      const lados = [new Path2D(), new Path2D()];
+    const paredes = (aneis: Anel[], base: number, altura: number, cor: Cor) => {
       const sobe = S * altura * ALTO * dpr;
-      aneis.forEach((a, k) => {
-        const n = a.length / 2;
+      const tons = this.tonsDe(cor);
+      const faixas: { xs: Float32Array; ys: Float32Array; de: number; ate: number; tom: number; fundo: number }[] = [];
+      for (const { p, nx, ny, lx, ly } of aneis) {
+        const n = p.length / 2;
         const xs = new Float32Array(n);
         const ys = new Float32Array(n);
         for (let i = 0; i < n; i++) {
-          xs[i] = px(a[2 * i], a[2 * i + 1]) * dpr;
-          ys[i] = py(a[2 * i], a[2 * i + 1], base) * dpr;
+          xs[i] = px(p[2 * i], p[2 * i + 1]) * dpr;
+          ys[i] = py(p[2 * i], p[2 * i + 1], base) * dpr;
         }
-        /** O lado do segmento que sai do ponto i: 0 esquerda, 1 direita, -1 de costas. */
-        const lado = (i: number) => {
-          const j = (i + 1) % n;
-          const [dx, dy] = [a[2 * j] - a[2 * i], a[2 * j + 1] - a[2 * i + 1]];
-          const [nx, ny] = [dy * fora[k], -dx * fora[k]];
-          if (nx * sen + ny * cos <= 0) return -1;
-          return nx * cos - ny * sen < 0 ? 0 : 1;
+        /** O tom do segmento que sai do ponto i; -1 se ele está de costas. */
+        const tomDe = (i: number) => {
+          if (nx[i] * sen + ny[i] * cos <= 0) return -1;
+          const luz = (lx[i] * cos - ly[i] * sen) * LUZ[0] + (lx[i] * sen + ly[i] * cos) * LUZ[1];
+          return Math.round(Math.max(0, Math.min(1, (luz + 0.4) / 1.4)) * (TONS - 1));
         };
         let i = 0;
+        let tom = tomDe(0);
         while (i < n) {
-          const qual = lado(i);
           let fim = i + 1;
-          while (fim < n && lado(fim) === qual) fim++;
-          if (qual >= 0) {
-            const c = lados[qual];
-            c.moveTo(xs[i], ys[i]);
-            for (let v = i + 1; v <= fim; v++) c.lineTo(xs[v % n], ys[v % n]);
-            for (let v = fim; v >= i; v--) c.lineTo(xs[v % n], ys[v % n] - sobe);
-            c.closePath();
+          let seguinte = -1;
+          while (fim < n && (seguinte = tomDe(fim)) === tom) fim++;
+          if (tom >= 0) {
+            const meio = (i + fim) >> 1;
+            // Um segmento a mais quando a parede continua: não fica fresta entre dois tons.
+            faixas.push({ xs, ys, de: i, ate: fim < n && seguinte >= 0 ? fim + 1 : fim, tom, fundo: p[2 * (meio % n)] * sen + p[2 * (meio % n) + 1] * cos });
           }
           i = fim;
+          tom = seguinte;
         }
-      });
-      return lados;
+      }
+      faixas.sort((a, b) => a.fundo - b.fundo);
+      for (const { xs, ys, de, ate, tom } of faixas) {
+        const n = xs.length;
+        ctx.fillStyle = tons[tom];
+        ctx.beginPath();
+        ctx.moveTo(xs[de], ys[de]);
+        for (let v = de + 1; v <= ate; v++) ctx.lineTo(xs[v % n], ys[v % n]);
+        for (let v = ate; v >= de; v--) ctx.lineTo(xs[v % n], ys[v % n] - sobe);
+        ctx.fill();
+      }
     };
 
     // ---- Andar de baixo: os municípios, com as divisas, e as capitais ----
@@ -376,8 +440,8 @@ export class Cena {
     // O contorno de cada estado no chão só serve para saber onde o ponteiro está.
     if (this.ponteiro) for (const estado of this.estados) estado.chao = naTela(estado.plano, 0);
     if (alvoEstado?.chao) {
-      ctx.globalAlpha = 0.35;
-      ctx.fillStyle = misturar(municipios, fundo, 0);
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = misturar(tinta, tinta, 0);
       ctx.fill(alvoEstado.chao);
       ctx.globalAlpha = 1;
     }
@@ -400,11 +464,7 @@ export class Cena {
       const altura = (0.012 + BLOCO_MAX * (estado.uf.n / this.maxMunicipios)) * e;
       const vivo = this.alvo?.tipo === "estado" && this.alvo.estado === estado;
       const base = vivo ? tinta : estados;
-      const [esquerda, direita] = paredes(estado.aneis, estado.fora, z1, altura);
-      ctx.fillStyle = misturar(base, fundo, 0.6);
-      ctx.fill(esquerda);
-      ctx.fillStyle = misturar(base, fundo, 0.38);
-      ctx.fill(direita);
+      paredes(estado.aneis, z1, altura, base);
       estado.topo = naTela(estado.plano, z1 + altura);
       ctx.fillStyle = misturar(base, fundo, 0);
       ctx.fill(estado.topo);
@@ -426,16 +486,20 @@ export class Cena {
     // ---- Andar de cima: a União, o país inteiro numa chapa só ----
     const espessura = CHAPA * e;
     const corUniao = this.alvo?.tipo === "uniao" ? tinta : uniao;
-    const [esquerda, direita] = paredes(this.pais.aneis, this.pais.fora, z2, espessura);
-    ctx.fillStyle = misturar(corUniao, fundo, 0.6);
-    ctx.fill(esquerda);
-    ctx.fillStyle = misturar(corUniao, fundo, 0.38);
-    ctx.fill(direita);
+    paredes(this.pais.aneis, z2, espessura, corUniao);
     this.chapa = naTela(this.pais.plano, z2 + espessura);
     ctx.fillStyle = misturar(corUniao, fundo, 0);
     ctx.fill(this.chapa);
 
     this.apontar();
+  }
+
+  /** Os tons das paredes de um bloco, do lado da sombra ao da luz: a cor dele, escurecida. */
+  private tonsDe(cor: Cor): string[] {
+    const chave = cor.join();
+    let tons = this.tons.get(chave);
+    if (!tons) this.tons.set(chave, (tons = Array.from({ length: TONS }, (_, i) => misturar(cor, this.cores.fundo, 0.7 - (0.46 * i) / (TONS - 1)))));
+    return tons;
   }
 
   /** A imagem do andar dos municípios na escala S; refeita só quando a escala ou as cores mudam. */
@@ -455,11 +519,11 @@ export class Cena {
       caminho.addPath(plano, m);
       return caminho;
     };
-    c.fillStyle = misturar(municipios, fundo, 0.86);
+    c.fillStyle = misturar(municipios, fundo, 0);
     c.fill(posto(this.pais.plano));
     c.lineJoin = "round";
     c.lineWidth = 1.8 * dpr;
-    c.strokeStyle = misturar(municipios, tinta, 0.25);
+    c.strokeStyle = misturar(municipios, tinta, 0.8);
     c.stroke(posto(this.limites));
     // As divisas entram depois, aos poucos (pintarDivisas).
     this.pintadas = 0;
@@ -495,13 +559,13 @@ export class Cena {
     c.lineJoin = "round";
     // A imagem é deitada depois (a altura cai a menos da metade): o traço sai um pouco mais grosso aqui.
     c.lineWidth = (S > 260 ? 1 : 0.8) * dpr;
-    c.strokeStyle = misturar(municipios, fundo, 0.3);
+    c.strokeStyle = misturar(municipios, fundo, 0.36);
     for (let n = 0; n < 2 && this.pintadas < this.divisas.length; n++) {
       const lote = this.divisas[this.pintadas++];
       c.stroke(posto((lote.caminho ??= caminhoDeLinhas(lote.linhas))));
     }
     c.lineWidth = 1.8 * dpr;
-    c.strokeStyle = misturar(municipios, tinta, 0.25);
+    c.strokeStyle = misturar(municipios, tinta, 0.8);
     c.stroke(posto(this.limites));
   }
 

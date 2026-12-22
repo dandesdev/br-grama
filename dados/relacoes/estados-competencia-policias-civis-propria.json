@@ -1,0 +1,31 @@
+{
+  "id": "rel:estados-competencia-policias-civis-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Polícias civis (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-policias-civis",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "A polícia civil é do estado e obedece ao governador. Ela investiga os crimes, menos os militares e os que cabem à Polícia Federal."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, §§ 4º e 6º",
+      "nota": "A EC 142/2026, posterior à data de referência, mudou a redação."
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: acrescentado o aviso de que a EC 142/2026 é posterior à data de referência"
+  }
+}

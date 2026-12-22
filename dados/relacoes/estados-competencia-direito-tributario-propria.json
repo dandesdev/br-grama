@@ -1,0 +1,30 @@
+{
+  "id": "rel:estados-competencia-direito-tributario-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Direito tributário (própria, legislar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-direito-tributario",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "legislativa",
+    "nota": "Criam por lei os próprios tributos, como o ICMS, o IPVA e o imposto sobre heranças e doações."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 145; art. 150, I; art. 155"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; corrigido: acrescentada a base de \"por lei\" (art. 150, I)"
+  }
+}

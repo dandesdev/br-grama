@@ -8,7 +8,7 @@
   "competencia": {
     "tipo": "privativa",
     "natureza": "legislativa",
-    "nota": "A União legisla sobre as normas gerais. Lei complementar pode autorizar os estados a legislar sobre questões específicas (art. 22, parágrafo único)."
+    "nota": "A União legisla sobre as normas gerais. Lei complementar pode autorizar os estados a legislar sobre questões específicas (art. 22, parágrafo único). As corporações são dos estados."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -19,13 +19,18 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 22, XXI"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, § 6º",
+      "nota": "A EC 142/2026, posterior à data de referência, mudou a redação."
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: acrescentado o aviso de que a EC 142/2026 é posterior à data de referência"
   }
 }

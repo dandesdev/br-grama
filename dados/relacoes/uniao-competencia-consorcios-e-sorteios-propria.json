@@ -1,0 +1,34 @@
+{
+  "id": "rel:uniao-competencia-consorcios-e-sorteios-propria",
+  "tipo": "relacao",
+  "nome": "União: Consórcios e sorteios (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-consorcios-e-sorteios",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Por meio da Caixa, explora a Loteria Federal e a loteria esportiva."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:decreto-lei-759-1969",
+      "dispositivo": "art. 2º, d"
+    },
+    {
+      "ref": "norma:lei-13756-2018",
+      "dispositivo": "art. 14, § 1º, I e IV"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; corrigido: a nota dizia \"as loterias federais\", mas o Decreto-Lei 759 só dá à Caixa a Loteria Federal e a loteria esportiva; na Lei 13.756, só os incisos dessas duas modalidades"
+  }
+}

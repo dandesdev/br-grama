@@ -8,7 +8,7 @@
   "competencia": {
     "tipo": "exclusiva",
     "natureza": "material",
-    "nota": "Explorar, diretamente ou por autorização, concessão ou permissão, a navegação aérea e aeroespacial, a infraestrutura aeroportuária e os portos marítimos, fluviais e lacustres."
+    "nota": "Explorar, diretamente ou por autorização, concessão ou permissão, a navegação aérea e aeroespacial, a infraestrutura aeroportuária e os portos marítimos, fluviais e lacustres. Por convênio, estados e municípios podem administrar portos e aeroportos."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -22,13 +22,21 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 21, XII, f"
+    },
+    {
+      "ref": "norma:lei-9277-1996",
+      "dispositivo": "arts. 2º e 3º"
+    },
+    {
+      "ref": "norma:lei-7565-1986",
+      "dispositivo": "art. 36, III"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: faltavam os aeroportos, que estados e municípios também administram por convênio"
   }
 }

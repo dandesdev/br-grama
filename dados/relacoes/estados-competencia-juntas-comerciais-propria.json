@@ -1,0 +1,31 @@
+{
+  "id": "rel:estados-competencia-juntas-comerciais-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Juntas comerciais (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-juntas-comerciais",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Cada estado tem a sua junta comercial, ligada ao governo estadual, que registra as empresas. Na parte técnica, ela segue um órgão federal."
+  },
+  "vigencia": {
+    "de": "1994-11-21",
+    "ate": null,
+    "nota": "Data da publicação da Lei 8.934/1994."
+  },
+  "fontes": [
+    {
+      "ref": "norma:lei-8934-1994",
+      "dispositivo": "art. 3º, II; arts. 5º e 6º"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}

@@ -47,7 +47,7 @@ export function mostrarSobre(el: HTMLElement, dados: Dados) {
     </ul>
     ${secao(
       t("O que o site cobre"),
-      t("Orçamento executado da União de 2023 a 2025, pela base \"Despesas e Transferências Totais da União\" do Tesouro Nacional."),
+      `${t("Orçamento executado da União de 2023 a 2025, pela base \"Despesas e Transferências Totais da União\" do Tesouro Nacional.")} ${t("Contas de 2025 dos estados, do Distrito Federal e dos municípios, pela Declaração de Contas Anuais que cada um envia ao Tesouro Nacional (Siconfi).")}`,
       `<div class="coberturas">
         ${cob?.cf ? medida(t("Constituição"), pctTexto(cob.cf), t("dos artigos que tratam da estrutura do Estado aparecem no site; a conta deixa de fora as regras transitórias já esgotadas")) : ""}
         ${cob?.adct ? medida(t("ADCT"), pctTexto(cob.adct), t("dos artigos que tratam da estrutura do Estado aparecem no site; a conta deixa de fora as regras transitórias já esgotadas")) : ""}

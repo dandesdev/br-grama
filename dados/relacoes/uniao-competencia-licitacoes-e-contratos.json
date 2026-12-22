@@ -8,7 +8,7 @@
   "competencia": {
     "tipo": "privativa",
     "natureza": "legislativa",
-    "nota": "Só as normas gerais, para a administração direta, autárquica e fundacional de todos os entes e para as empresas públicas e sociedades de economia mista. Lei complementar pode autorizar os estados a legislar sobre questões específicas (art. 22, parágrafo único)."
+    "nota": "Só as normas gerais, para a administração direta, autárquica e fundacional de todos os entes e para as empresas públicas e sociedades de economia mista. Lei complementar pode autorizar os estados a legislar sobre questões específicas (art. 22, parágrafo único). Cada ente segue essa lei nas suas próprias compras e contratos."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -19,13 +19,21 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 22, XXVII"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 37, XXI"
+    },
+    {
+      "ref": "norma:lei-14133-2021",
+      "dispositivo": "art. 1º"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
   }
 }

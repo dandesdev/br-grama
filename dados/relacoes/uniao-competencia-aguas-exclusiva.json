@@ -8,7 +8,7 @@
   "competencia": {
     "tipo": "exclusiva",
     "natureza": "material",
-    "nota": "Instituir o sistema nacional de gerenciamento de recursos hídricos e definir critérios de outorga de direitos de uso."
+    "nota": "Instituir o sistema nacional de gerenciamento de recursos hídricos e definir critérios de outorga de direitos de uso. A União autoriza o uso só das águas dela, como os rios que passam por mais de um estado; as outras são dos estados."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -18,13 +18,21 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 21, XIX"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 20, III; art. 26, I"
+    },
+    {
+      "ref": "norma:lei-9433-1997",
+      "dispositivo": "art. 29, II"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
   }
 }

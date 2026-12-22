@@ -1,0 +1,34 @@
+{
+  "id": "rel:uniao-competencia-assistencia-juridica-e-defensoria-propria",
+  "tipo": "relacao",
+  "nome": "União: Assistência jurídica e Defensoria Pública (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-assistencia-juridica-e-defensoria",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Mantém a Defensoria Pública da União."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 134, §§ 1º e 3º"
+    },
+    {
+      "ref": "norma:lc-80-1994",
+      "dispositivo": "art. 2º, I"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "rel:uniao-competencia-requisicoes-civis-e-militares-propria",
+  "tipo": "relacao",
+  "nome": "União: Requisições civis e militares (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-requisicoes-civis-e-militares",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Na saúde, em perigo iminente, calamidade pública ou epidemia, pode requisitar bens e serviços de pessoas e empresas, com indenização."
+  },
+  "vigencia": {
+    "de": "1990-09-20",
+    "ate": null,
+    "nota": "Início da vigência da Lei 8.080/1990."
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 5º, XXV"
+    },
+    {
+      "ref": "norma:lei-8080-1990",
+      "dispositivo": "art. 15, XIII"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; CF, art. 5º, XXV, e Lei 8.080, art. 15, XIII, dão o poder a cada esfera, com justa indenização; o Planalto anota a ADI 3454 no inciso, sem mudar o texto"
+  }
+}

@@ -10,6 +10,7 @@
 import { classeDoPoder } from "./cores.ts";
 import { Dados, numero, type ArquivoMapa, type Entidade, type Etapa, type Municipios, type NoMapa } from "./dados.ts";
 import { t } from "./i18n.ts";
+import { sinalDoNivel } from "./niveis.ts";
 
 /** A raiz de costume; as outras são "regiao:<parte>", "andar:<parte>:<nível>" ou o id de um nó que contém outros. */
 export const TOPO = "topo";
@@ -369,7 +370,7 @@ export class Mapa {
   private desenharBarra() {
     const ativo = document.activeElement instanceof HTMLElement && this.barra.contains(document.activeElement) ? document.activeElement : null;
     const foco = ativo?.dataset.andar ? `[data-andar="${ativo.dataset.andar}"]` : ativo?.dataset.escolha ? `[data-escolha="${ativo.dataset.escolha}"]` : null;
-    const botao = (f: Filtro, nome: string) => `<button type="button" class="nv-${f}" data-andar="${f}" aria-pressed="${f === this.filtro}"><span class="nv-cor" aria-hidden="true"></span>${esc(nome)}</button>`;
+    const botao = (f: Filtro, nome: string) => `<button type="button" data-andar="${f}" aria-pressed="${f === this.filtro}">${sinalDoNivel(f)}${esc(nome)}</button>`;
     const botoes = `<div class="niveis-botoes" role="group" aria-label="${esc(t("Nível da federação"))}">${botao("tudo", t("Tudo"))}${ANDARES.map((a) => botao(a, NOME_ANDAR[a]())).join("")}</div>`;
     let listas = "";
     let legenda = "";
@@ -676,13 +677,13 @@ export class Mapa {
     const curto = (id: string) => this.arq.nos[id].s ?? this.arq.nos[id].n;
     const ponta = (id: string) => {
       const no = this.arq.nos[id];
-      return `<button type="button" class="no-nome ${classeDoPoder(no.p)}${id === this.selecionado ? " sel" : ""}" data-sel="${esc(id)}" aria-current="${id === this.selecionado}" title="${esc(t("Abrir a página"))}"><span class="forma ${formaDoNo(no)}" aria-hidden="true"></span><span class="txt"><span class="nome">${esc(no.n)}</span></span>${PAGINA}</button>`;
+      return `<button type="button" class="no-nome ${classeDoPoder(no.p)}${id === this.selecionado ? " sel" : ""}" data-sel="${esc(id)}" aria-current="${id === this.selecionado}"><span class="forma ${formaDoNo(no)}" aria-hidden="true"></span><span class="txt"><span class="nome">${esc(no.n)}</span></span>${PAGINA}</button>`;
     };
     const grupo = ([par, ligas]: [string, Liga[]]) => {
       const id = `liga:${par}`;
       const [a, b] = par.split(">");
       const abertoAqui = this.abertos.has(id);
-      const caixa = `<div class="no no-par no-titulo"><button type="button" class="no-nome" data-abrir="${esc(id)}" aria-expanded="${abertoAqui}" title="${esc(this.rotuloAbrir(id, abertoAqui))}"><span class="par-cores" aria-hidden="true"><i class="nv-${a}"></i><i class="nv-${b}"></i></span><span class="txt"><span class="nome">${esc(this.nomeDe(id))}</span></span><span class="n">${numero(ligas.length)}</span><span class="sinal" aria-hidden="true"></span></button></div>`;
+      const caixa = `<div class="no no-par no-titulo"><button type="button" class="no-nome" data-abrir="${esc(id)}" aria-expanded="${abertoAqui}"><span class="par-niveis">${sinalDoNivel(a as Andar)}${sinalDoNivel(b as Andar)}</span><span class="txt"><span class="nome">${esc(this.nomeDe(id))}</span></span><span class="n">${numero(ligas.length)}</span><span class="sinal" aria-hidden="true"></span></button></div>`;
       if (!abertoAqui) return `<li class="ramo" data-no="${esc(id)}">${caixa}</li>`;
       const inteiro = this.completos.has(id) || ligas.length <= LIMITE + 1;
       const linhas = (inteiro ? ligas : ligas.slice(0, LIMITE))
@@ -697,7 +698,7 @@ export class Mapa {
       .slice(0, 2)
       .map((l) => `${curto(l.de)} ${l.verbo.toLowerCase()} ${curto(l.para)}`)
       .join(" · ");
-    const caixa = `<div class="no no-regiao no-ligas no-titulo"><button type="button" class="no-nome" data-abrir="${LIGAS}" aria-expanded="${aberto}" title="${esc(this.rotuloAbrir(LIGAS, aberto))}"><span class="txt"><span class="nome">${esc(this.nomeDe(LIGAS))}</span>${amostra ? `<span class="sub">${esc(amostra)}</span>` : ""}</span><span class="n">${numero(total)}</span><span class="sinal" aria-hidden="true"></span></button></div>`;
+    const caixa = `<div class="no no-regiao no-ligas no-titulo"><button type="button" class="no-nome" data-abrir="${LIGAS}" aria-expanded="${aberto}"><span class="txt"><span class="nome">${esc(this.nomeDe(LIGAS))}</span>${amostra ? `<span class="sub">${esc(amostra)}</span>` : ""}</span><span class="n">${numero(total)}</span><span class="sinal" aria-hidden="true"></span></button></div>`;
     if (!aberto) return `<li class="ramo p-ligas" data-no="${LIGAS}">${caixa}</li>`;
     return `<li class="ramo aberto p-ligas" data-no="${LIGAS}">${caixa}<ul class="filhos">${pares.map(grupo).join("")}</ul></li>`;
   }
@@ -729,7 +730,7 @@ export class Mapa {
     const classes = ["no", cor];
     if (id === TOPO) classes.push("no-topo");
     else if (ehParte) classes.push("no-regiao");
-    else if (andar) classes.push("no-andar", `nv-${andar}`);
+    else if (andar) classes.push("no-andar");
     else if (grupo) classes.push("no-grupo");
     // Uma parte sem nada no nível filtrado fica, vazada: a falta também informa (o município não tem Judiciário).
     const vazio = ehParte && !lista.length;
@@ -771,17 +772,17 @@ export class Mapa {
       etapas.length ? `<span class="no-etapas">${esc(listaDeEtapas(etapas))}</span>` : ""
     }${entidade && this.comExcecao.has(entidade) ? `<span class="no-excecao">${t("exceção")}</span>` : ""}`;
     const texto = `<span class="txt"><span class="nome">${esc(this.nomeDe(id))}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${marcas ? `<span class="marcas">${marcas}</span>` : ""}</span>`;
-    const marca = id === TOPO || ehParte || andar || grupo ? "" : `<span class="forma ${no ? formaDoNo(no) : "m-orgao"}${tipico ? " tipica" : ""}" aria-hidden="true"></span>`;
+    const marca = andar ? sinalDoNivel(andar) : id === TOPO || ehParte || grupo ? "" : `<span class="forma ${no ? formaDoNo(no) : "m-orgao"}${tipico ? " tipica" : ""}" aria-hidden="true"></span>`;
 
     const n = ehParte || andar || id === TOPO ? this.quantosDentro(id) : this.reais(id).length;
     const rotuloAbrir = this.rotuloAbrir(id, aberto);
-    const abrir = lista.length && id !== TOPO ? `<button type="button" class="no-abrir" data-abrir="${esc(id)}" aria-expanded="${aberto}" aria-label="${esc(rotuloAbrir)}" title="${esc(rotuloAbrir)}"><span class="n">${numero(n)}</span><span class="sinal" aria-hidden="true"></span></button>` : "";
+    const abrir = lista.length && id !== TOPO ? `<button type="button" class="no-abrir" data-abrir="${esc(id)}" aria-expanded="${aberto}" aria-label="${esc(rotuloAbrir)}"><span class="n">${numero(n)}</span><span class="sinal" aria-hidden="true"></span></button>` : "";
     // Com entidade, o nome abre a página dela e o botão ao lado abre o ramo; sem entidade (parte, nível, grupo), a caixa inteira abre o ramo.
     const caixa = entidade
-      ? `<div class="${classes.join(" ")}"><button type="button" class="no-nome" data-sel="${esc(entidade)}" aria-current="${entidade === this.selecionado}" title="${esc(t("Abrir a página"))}">${marca}${texto}${PAGINA}</button>${abrir}</div>`
+      ? `<div class="${classes.join(" ")}"><button type="button" class="no-nome" data-sel="${esc(entidade)}" aria-current="${entidade === this.selecionado}">${marca}${texto}${PAGINA}</button>${abrir}</div>`
       : id === TOPO || !lista.length
         ? `<div class="${classes.join(" ")}"><span class="no-nome">${marca}${texto}</span></div>`
-        : `<div class="${classes.join(" ")}"><button type="button" class="no-nome" data-abrir="${esc(id)}" aria-expanded="${aberto}" title="${esc(rotuloAbrir)}">${marca}${texto}<span class="n">${numero(n)}</span><span class="sinal" aria-hidden="true"></span></button></div>`;
+        : `<div class="${classes.join(" ")}"><button type="button" class="no-nome" data-abrir="${esc(id)}" aria-expanded="${aberto}">${marca}${texto}<span class="n">${numero(n)}</span><span class="sinal" aria-hidden="true"></span></button></div>`;
     // A cor vai também no ramo: os fios que chegam à caixa são desenhados nele.
     if (!aberto) return `<li class="ramo ${cor}" data-no="${esc(id)}">${caixa}</li>`;
 
@@ -935,7 +936,8 @@ export class Mapa {
       // O foco vai para o primeiro dos que entraram.
       this.el.querySelectorAll<HTMLElement>(`[data-no="${CSS.escape(pai)}"] > .filhos > .ramo`)[LIMITE]?.querySelector<HTMLElement>("button")?.focus();
     } else if (d.abrir) this.alternar(d.abrir);
-    else if (d.sel) this.eventos.ir(d.sel, this.raiz === TOPO ? null : this.raiz, this.ente, this.filtro);
+    // Clicar no que já está selecionado desfaz a seleção (D95).
+    else if (d.sel) this.eventos.ir(d.sel === this.selecionado ? null : d.sel, this.raiz === TOPO ? null : this.raiz, this.ente, this.filtro);
   }
 
   /** Setas: para baixo e para cima andam pelos nós à vista; para a direita abre o ramo; para a esquerda fecha ou sobe ao pai. */

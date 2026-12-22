@@ -1,6 +1,6 @@
 // Competências (D38, D82). No alto, um desenho de três planos de cor sobrepostos (União, estados e
 // municípios): cada matéria é uma casa posta na região de quem a tem, e onde dois planos se cruzam
-// a cor é a mistura das duas. Abaixo, a matriz: matérias nas linhas, os três entes nas colunas e,
+// a cor é outra tinta da paleta. Abaixo, a matriz: matérias nas linhas, os três entes nas colunas e,
 // em cada célula, o tipo de competência e se ela é para legislar ou para executar.
 // É HTML, não um grafo: assim continua legível com centenas de matérias.
 import { Dados, normalizar, type Entidade } from "./dados.ts";
@@ -50,6 +50,12 @@ const posicao = ([x, y, w, h]: Caixa) => `left:${x}%;top:${y}%;width:${w}%;heigh
 /** Com até este número de matérias, a região escreve os nomes em vez de pôr casas. */
 const NOMES_ATE = 5;
 
+/** Legislar são linhas escritas; executar, uma seta. */
+const SINAL_NATUREZA: Record<string, string> = {
+  legislativa: '<svg class="sinal-natureza" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 1h12v2.2H0zM0 5h12v2.2H0zM0 9h7v2.2H0z" fill="currentColor"/></svg>',
+  material: '<svg class="sinal-natureza" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 0l10 6-10 6z" fill="currentColor"/></svg>',
+};
+
 interface Competencia { tipo: string; natureza: string; nota?: string }
 
 /**
@@ -82,6 +88,8 @@ function chaveDispositivo(rels: Entidade[]): [number, number] {
   let melhor: [number, number] = [999, 999];
   for (const r of rels) {
     for (const f of r.fontes ?? []) {
+      // Só a Constituição dá a ordem: o art. 2º de uma lei não passa na frente do art. 21 dela.
+      if (f.ref !== "norma:cf-1988") continue;
       // Depois do artigo: inciso romano ("XI"), parágrafo ("§ 2º") ou "parágrafo único".
       // Parágrafos vêm depois de todos os incisos, como na CF.
       const m = String(f.dispositivo ?? "").match(/art\.\s*(\d+)[^,]*(?:,\s*(?:([IVXLC]+)\b|§\s*(\d+)|(par[aá]grafo [uú]nico)))?/i);
@@ -99,7 +107,7 @@ const VISTAS = {
   materia: {
     rotulo: t("Matérias"),
     singular: t("Matéria"),
-    intro: t("Competências que a Constituição dá à União, aos estados e aos municípios. O Distrito Federal legisla sobre o que cabe a estados e municípios (art. 32, § 1º) e aparece ao lado dos estados nas competências comuns e concorrentes (arts. 23 e 24)."),
+    intro: t("O que cabe à União, aos estados e aos municípios. A Constituição lista o que é da União e dos municípios; aos estados cabe também tudo o que ela não deu a outro (art. 25, § 1º), como o transporte entre cidades. O Distrito Federal legisla sobre o que cabe a estados e municípios (art. 32, § 1º) e aparece ao lado dos estados nas competências comuns e concorrentes (arts. 23 e 24)."),
   },
   tributo: {
     rotulo: t("Tributos"),
@@ -157,8 +165,8 @@ export class Matriz {
         <figcaption>${t("Cada casa é uma linha da matriz abaixo, na região de quem tem a competência; onde os planos se cruzam, a matéria é de mais de um ente. Toque numa casa para abrir a matéria ou no nome de uma região para ver só as dela na matriz.")}</figcaption>
       </figure>
       <ul class="legenda-matriz" aria-label="${t("Legenda")}">
-        <li><span class="competencia legislativa so">${t("legislar")}</span></li>
-        <li><span class="competencia material so">${t("executar")}</span></li>
+        <li>${SINAL_NATUREZA.legislativa}${t("legislar")}</li>
+        <li>${SINAL_NATUREZA.material}${t("executar")}</li>
         <li class="sep"><span class="competencia amostra so"></span>${t("só deste ente")}</li>
         <li><span class="competencia amostra dividida"></span>${t("dividida com outros entes")}</li>
         <li><span class="competencia amostra"></span>${t("dada ao ente, sem dizer se é só dele")}</li>
@@ -189,7 +197,9 @@ export class Matriz {
         const rels = this.dados.relacoesChegando(m.id).filter((r) => r.relacao === "tem-competencia");
         // Quem tem a matéria, com o filtro de natureza: as letras dos entes, na ordem das colunas.
         const quem = COLUNAS.filter(({ ente }) => rels.some((r) => r.de === ente && (!this.filtroNatureza || (r.competencia as Competencia).natureza === this.filtroNatureza))).map((c) => c.letra).join("");
-        return { m, rels, quem, chave: chaveDispositivo(rels) };
+        // A ordem vem das fontes da própria matéria; se nenhuma é da Constituição, das relações.
+        const daMateria = chaveDispositivo([m]);
+        return { m, rels, quem, chave: daMateria[0] < 999 ? daMateria : chaveDispositivo(rels) };
       })
       .filter(({ m, quem }) => {
         if (this.filtroTexto && !normalizar(`${m.nome} ${m.resumo ?? ""}${m.nome_pt ? ` ${m.nome_pt}` : ""}`).includes(this.filtroTexto)) return false;
@@ -224,13 +234,13 @@ export class Matriz {
 
     corpo.innerHTML = linhas
       .map(({ m, rels }) => {
-        const celulas = COLUNAS.map(({ ente, nome }) => {
+        const celulas = COLUNAS.map(({ ente, nome, letra }) => {
           const doEnte = rels.filter((r) => r.de === ente && (!this.filtroNatureza || (r.competencia as Competencia).natureza === this.filtroNatureza));
-          return `<td data-rotulo="${esc(nome)}"${doEnte.length ? "" : ' class="vazia"'}>${doEnte
+          return `<td data-rotulo="${esc(nome)}" class="col-${letra}${doEnte.length ? "" : " vazia"}">${doEnte
             .map((r) => {
               const c = r.competencia as Competencia;
               const dispositivo = (r.fontes ?? []).map((f) => f.dispositivo).filter(Boolean).join("; ");
-              return `<span class="competencia ${esc(c.natureza)} ${PARTILHA[c.tipo] ?? ""}" title="${esc(this.dados.definicao("tipo_competencia", c.tipo))} ${esc(dispositivo)}">${esc(this.dados.nomeDe("tipo_competencia", c.tipo))} · ${esc(this.dados.nomeDe("natureza_competencia", c.natureza).toLowerCase())}</span>`;
+              return `<span class="competencia ${esc(c.natureza)} ${PARTILHA[c.tipo] ?? ""}" title="${esc([this.dados.definicao("tipo_competencia", c.tipo), dispositivo].filter(Boolean).join("\n"))}">${SINAL_NATUREZA[c.natureza] ?? ""}${esc(this.dados.nomeDe("tipo_competencia", c.tipo))} · ${esc(this.dados.nomeDe("natureza_competencia", c.natureza).toLowerCase())}</span>`;
             })
             .join("")}</td>`;
         }).join("");

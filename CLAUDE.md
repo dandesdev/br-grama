@@ -1,4 +1,4 @@
-# br-grama: instruções para agentes
+# Brgrama: instruções para agentes
 
 Infográfico web interativo que mostra como funciona o Estado brasileiro: órgãos, cargos, relações e processos, cada um com base legal. Projeto em português.
 

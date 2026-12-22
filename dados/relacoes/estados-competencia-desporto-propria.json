@@ -1,0 +1,35 @@
+{
+  "id": "rel:estados-competencia-desporto-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Esporte (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-desporto",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Mantêm centros regionais de treinamento, constroem e reformam instalações esportivas públicas e apoiam os municípios."
+  },
+  "vigencia": {
+    "de": "2023-06-15",
+    "ate": null,
+    "nota": "Data da publicação da Lei 14.597/2023, que reparte as tarefas."
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 217"
+    },
+    {
+      "ref": "norma:lei-14597-2023",
+      "dispositivo": "art. 17, I, VI, IX e X"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; corrigido: acrescentado o inciso VI, que fala do apoio técnico aos municípios"
+  }
+}

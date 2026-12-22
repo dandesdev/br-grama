@@ -44,6 +44,11 @@ const semHora = (s: string) => s.replace(/"gerado_em":"[^"]*"/, "");
 const hashBuild = createHash("sha1").update(semHora(textoGrafo)).update(semHora(textoEn));
 for (const arq of [...readdirSync(join(RAIZ, "web", "src")).filter((a) => a.endsWith(".ts")).sort().map((a) => join(RAIZ, "web", "src", a)), fileURLToPath(import.meta.url)])
   hashBuild.update(readFileSync(arq));
+// As contas de estados e municípios (D94) não passam pelo grafo: vão direto dos dados para arquivos próprios.
+const DIR_CONTAS = join(RAIZ, "dados", "contas");
+const arquivosContas = existsSync(DIR_CONTAS) ? readdirSync(DIR_CONTAS).filter((a) => a.endsWith(".json")).sort() : [];
+const FUNCOES_DE_GOVERNO = join(RAIZ, "esquema", "vocabularios", "funcoes-de-governo.json");
+for (const arq of [FUNCOES_DE_GOVERNO, ...arquivosContas.map((a) => join(DIR_CONTAS, a))]) hashBuild.update(readFileSync(arq));
 const build = "b" + hashBuild.digest("hex").slice(0, 10);
 const DIR_BUILD = join(DIR, build);
 
@@ -395,6 +400,51 @@ const textoMapa = JSON.stringify({ nos: nosMapa, rel: relMapa, avisos: [...aviso
 const municipiosPorUf = (grafo as unknown as { municipios?: Record<string, [string, string][]> }).municipios;
 if (!municipiosPorUf) throw new Error("grafo.json sem a lista de municípios: rode scripts/build-dados.ts.");
 writeFileSync(join(DIR_BUILD, "municipios.json"), JSON.stringify(municipiosPorUf));
+
+// ---------- Contas de estados e municípios (D94) ----------
+// Um arquivo com os estados (e a soma dos municípios de cada um) e um por estado com os municípios dele.
+if (arquivosContas.length) {
+  type Conta = import("../web/src/dados.ts").Conta;
+  type ContasEstados = import("../web/src/dados.ts").ContasEstados;
+  interface ContasUf { exercicio: number; de: string; contas: Record<string, Conta>; sem_declaracao?: string[]; nao_confere?: string[] }
+  const { funcoes: oficiais, nomes_no_site, subfuncoes } = JSON.parse(readFileSync(FUNCOES_DE_GOVERNO, "utf8")) as Record<"funcoes" | "nomes_no_site" | "subfuncoes", Record<string, string>>;
+  const funcoes = { ...oficiais, ...nomes_no_site };
+  const lidas = arquivosContas.map((a) => JSON.parse(readFileSync(join(DIR_CONTAS, a), "utf8")) as ContasUf);
+  const ano = Math.max(...lidas.map((c) => c.exercicio));
+  const geralContas: ContasEstados = { ano, funcoes, subfuncoes, estados: {}, municipios: {} };
+  const dirContas = join(DIR_BUILD, "contas");
+  mkdirSync(dirContas, { recursive: true });
+  const somar = (a: Record<string, number>, b: Record<string, number>) => {
+    for (const [k, v] of Object.entries(b)) a[k] = (a[k] ?? 0) + v;
+  };
+  let maiorContas = 0;
+  for (const c of lidas.filter((x) => x.exercicio === ano)) {
+    const uf = c.de.slice(5);
+    const { [c.de]: doEstado, ...dosMunicipios } = c.contas;
+    if (doEstado) geralContas.estados[uf] = doEstado;
+    if (uf === "df") continue;
+    const soma = { populacao: 0, pago: 0, funcoes: {}, receita: 0, receitas: {} } as Conta;
+    // Em milhares de reais e só com o fim do id: o arquivo de Minas Gerais tem 853 municípios.
+    const mil = (o: Record<string, number>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v / 1000)]).filter(([, v]) => v));
+    const compactas: Record<string, unknown> = {};
+    for (const [id, m] of Object.entries(dosMunicipios)) {
+      soma.populacao += m.populacao;
+      soma.pago += m.pago;
+      soma.receita += m.receita;
+      somar(soma.funcoes, m.funcoes);
+      somar(soma.receitas, m.receitas);
+      compactas[id.slice(c.de.length + 1)] = [m.populacao, Math.round(m.pago / 1000), Math.round(m.receita / 1000), mil(m.funcoes), mil(m.receitas)];
+    }
+    geralContas.municipios[uf] = { ...soma, n: Object.keys(dosMunicipios).length };
+    const resto = (ids?: string[]) => (ids ?? []).filter((x) => x !== c.de).map((x) => x.slice(c.de.length + 1));
+    const texto = JSON.stringify({ contas: compactas, sem: resto(c.sem_declaracao), naoConfere: resto(c.nao_confere) });
+    writeFileSync(join(dirContas, `${uf}.json`), texto);
+    maiorContas = Math.max(maiorContas, gzipSync(texto).length);
+  }
+  const texto = JSON.stringify(geralContas);
+  writeFileSync(join(dirContas, "estados.json"), texto);
+  console.log(`contas de ${ano}: ${Object.keys(geralContas.estados).length} estados, ${Object.values(geralContas.municipios).reduce((s, m) => s + m.n, 0)} municípios; estados.json ${(gzipSync(texto).length / 1024).toFixed(1)} KB, maior ${(maiorContas / 1024).toFixed(1)} KB comprimido`);
+}
 writeFileSync(join(DIR_BUILD, idioma, "mapa.json"), textoMapa);
 const gzMapa = gzipSync(textoMapa).length;
 

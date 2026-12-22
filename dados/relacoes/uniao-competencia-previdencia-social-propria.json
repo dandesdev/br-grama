@@ -1,0 +1,38 @@
+{
+  "id": "rel:uniao-competencia-previdencia-social-propria",
+  "tipo": "relacao",
+  "nome": "União: Previdência social (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-previdencia-social",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Paga, pelo INSS, os benefícios do Regime Geral e cuida da previdência dos seus próprios servidores."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 40; art. 201"
+    },
+    {
+      "ref": "norma:decreto-10995-2022",
+      "dispositivo": "Anexo I, arts. 1º e 2º"
+    },
+    {
+      "ref": "norma:lei-8029-1990",
+      "dispositivo": "art. 17"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: a Lei 8.029/1990 só autoriza criar o INSS; quem diz que ele paga os benefícios é o regimento"
+  }
+}

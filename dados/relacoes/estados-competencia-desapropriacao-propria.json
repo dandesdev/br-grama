@@ -1,0 +1,31 @@
+{
+  "id": "rel:estados-competencia-desapropriacao-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Desapropriação (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-desapropriacao",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Podem desapropriar por utilidade pública, por decreto do governador, seguindo a lei federal."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:decreto-lei-3365-1941",
+      "dispositivo": "art. 2º; art. 6º"
+    }
+  ],
+  "confianca": "oficial",
+  "notas": "O DL 3.365/1941 é anterior à Constituição e continua em uso; a vigência aqui começa na CF de 1988, como nas outras competências.",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}

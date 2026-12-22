@@ -2,7 +2,7 @@
   "id": "obj:materia-policias-militares-e-bombeiros",
   "tipo": "objeto",
   "nome": "Polícias militares e bombeiros militares",
-  "resumo": "Normas gerais de organização, efetivos, material bélico, garantias, convocação, mobilização, inatividade e pensões das PMs e dos bombeiros militares.",
+  "resumo": "Policiamento nas ruas e bombeiros militares: quem mantém e comanda as corporações e quem faz as regras de organização, efetivos, material bélico, inatividade e pensões.",
   "tipo_objeto": "materia",
   "vigencia": {
     "de": "1988-10-05",
@@ -12,13 +12,17 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 22, XXI"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, §§ 5º e 6º"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias; resumo: \"armamento\" → \"material bélico\", termo do art. 22, XXI"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
   }
 }

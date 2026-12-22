@@ -1,0 +1,31 @@
+{
+  "id": "rel:uniao-competencia-policias-federais-propria",
+  "tipo": "relacao",
+  "nome": "União: Polícias federais (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-policias-federais",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "A União organiza e mantém a Polícia Federal, a Polícia Rodoviária Federal e a Polícia Ferroviária Federal."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, §§ 1º a 3º",
+      "nota": "A EC 142/2026, posterior à data de referência, mudou a redação e extinguiu a Polícia Ferroviária Federal."
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: acrescentado o aviso de que a EC 142/2026 é posterior à data de referência"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "rel:municipios-competencia-guardas-municipais",
+  "tipo": "relacao",
+  "nome": "Municípios: Guardas municipais (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-municipal",
+  "para": "obj:materia-guardas-municipais",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "O município pode criar a sua guarda, por lei municipal, mas não é obrigado. Uma lei nacional dá as regras gerais."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, § 8º",
+      "nota": "A EC 142/2026, posterior à data de referência, passou a permitir também polícias municipais (§ 8º-A)."
+    },
+    {
+      "ref": "norma:lei-13022-2014",
+      "dispositivo": "arts. 1º e 6º"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: \"na forma da lei\" não dizia qual lei; o art. 6º exige lei municipal e o art. 1º traz as normas gerais"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "rel:municipios-competencia-orcamento",
+  "tipo": "relacao",
+  "nome": "Municípios: Orçamento (própria, legislar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-municipal",
+  "para": "obj:materia-orcamento",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "legislativa",
+    "nota": "A Câmara Municipal aprova as leis do orçamento do município, seguindo as normas gerais da União."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 165, I a III"
+    },
+    {
+      "ref": "norma:lei-10257-2001",
+      "dispositivo": "art. 40, § 1º; art. 44"
+    },
+    {
+      "ref": "norma:lei-4320-1964",
+      "dispositivo": "art. 1º"
+    },
+    {
+      "ref": "norma:lc-101-2000",
+      "dispositivo": "art. 1º, § 2º; art. 63, III"
+    }
+  ],
+  "confianca": "oficial",
+  "notas": "O art. 165 da CF não cita os municípios. A Lei 10.257/2001, art. 44, exige debate público das propostas de plano plurianual, diretrizes e orçamento anual para que a Câmara Municipal as aprove.",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: a leitura nossa ganhou base expressa: o Estatuto da Cidade fala do plano plurianual, da lei de diretrizes e do orçamento anual aprovados pela Câmara Municipal, e a LRF cita os anexos dessas leis nos municípios"
+  }
+}

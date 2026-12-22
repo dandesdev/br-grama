@@ -1,0 +1,31 @@
+{
+  "id": "rel:uniao-competencia-juntas-comerciais-propria",
+  "tipo": "relacao",
+  "nome": "União: Juntas comerciais (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-juntas-comerciais",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Um órgão federal coordena e supervisiona as juntas comerciais na parte técnica, dá as normas gerais do registro e fiscaliza se elas cumprem a lei."
+  },
+  "vigencia": {
+    "de": "1994-11-21",
+    "ate": null,
+    "nota": "Data da publicação da Lei 8.934/1994."
+  },
+  "fontes": [
+    {
+      "ref": "norma:lei-8934-1994",
+      "dispositivo": "art. 3º, I; art. 4º, I, II e V"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-acrescimos",
+    "notas": "coletado em verificacao-e2-competencias-estados; corrigido: a supervisão é técnica e a fiscalização é jurídica (art. 4º, I e V)"
+  }
+}

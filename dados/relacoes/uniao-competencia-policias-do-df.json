@@ -8,7 +8,7 @@
   "competencia": {
     "tipo": "exclusiva",
     "natureza": "material",
-    "nota": "Organizar e manter essas corporações e prestar assistência financeira ao DF para a execução de serviços públicos, por meio de fundo próprio."
+    "nota": "Organizar e manter essas corporações e prestar assistência financeira ao DF para a execução de serviços públicos, por meio de fundo próprio. Quem comanda essas polícias e os bombeiros é o governador do DF."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -19,13 +19,18 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 21, XIV"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, § 6º",
+      "nota": "A EC 142/2026, posterior à data de referência, mudou a redação."
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; corrigido: acrescentado o aviso de que a EC 142/2026 é posterior à data de referência"
   }
 }

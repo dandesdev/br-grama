@@ -1,0 +1,30 @@
+{
+  "id": "rel:uniao-competencia-populacoes-indigenas-propria",
+  "tipo": "relacao",
+  "nome": "União: Populações indígenas (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-populacoes-indigenas",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Cabe à União demarcar as terras indígenas, protegê-las e fazer respeitar os bens dos povos indígenas."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 231, caput"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}

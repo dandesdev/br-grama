@@ -382,6 +382,39 @@
       "unevaluatedProperties": false
     },
 
+    "contas": {
+      "description": "Contas anuais que um estado e os municípios dele declararam ao Tesouro Nacional (D94), um arquivo por estado e exercício. Gerado por scripts/importar/siconfi-dca.ts.",
+      "allOf": [{ "$ref": "comum.schema.json#/$defs/base" }],
+      "required": ["de", "exercicio", "moeda", "contas", "fontes"],
+      "properties": {
+        "tipo": { "const": "contas" },
+        "de": { "$ref": "comum.schema.json#/$defs/id", "description": "O estado (ou o Distrito Federal)." },
+        "exercicio": { "type": "integer", "minimum": 1988 },
+        "moeda": { "enum": ["BRL"] },
+        "contas": {
+          "description": "Uma entrada por ente que declarou: o estado e cada município. Valores em reais, sem centavos.",
+          "type": "object",
+          "propertyNames": { "$ref": "comum.schema.json#/$defs/id" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["populacao", "pago", "funcoes", "receita", "receitas"],
+            "properties": {
+              "populacao": { "type": "integer", "minimum": 0 },
+              "pago": { "type": "integer", "description": "Despesas pagas no exercício, sem as intraorçamentárias e sem restos a pagar." },
+              "funcoes": { "type": "object", "propertyNames": { "pattern": "^\\d{2}$" }, "additionalProperties": { "type": "integer" } },
+              "subfuncoes": { "type": "object", "propertyNames": { "pattern": "^\\d{2}\\.\\d{3}$" }, "additionalProperties": { "type": "integer" } },
+              "receita": { "type": "integer", "description": "Receitas realizadas no exercício, sem as intraorçamentárias e já sem as deduções." },
+              "receitas": { "type": "object", "additionalProperties": { "type": "integer" } }
+            },
+            "additionalProperties": false
+          }
+        },
+        "sem_declaracao": { "$ref": "comum.schema.json#/$defs/ids", "description": "Entes que não enviaram a declaração do exercício." },
+        "nao_confere": { "$ref": "comum.schema.json#/$defs/ids", "description": "Entes cuja despesa por função não soma o total que declararam: ficam de fora." }
+      },
+      "unevaluatedProperties": false
+    },
+
     "estrutura": {
       "description": "Árvore das unidades internas de um órgão do Executivo federal no SIORG, até o nível de lei ou decreto (D62). Gerada por script de importação.",
       "allOf": [{ "$ref": "comum.schema.json#/$defs/base" }],

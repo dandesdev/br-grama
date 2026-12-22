@@ -1,0 +1,30 @@
+{
+  "id": "rel:estados-competencia-educacao-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Educação (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-educacao",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Organizam o sistema estadual de ensino e atuam com prioridade no ensino fundamental e no médio."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 211, caput e § 3º"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}

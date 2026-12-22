@@ -1,0 +1,30 @@
+{
+  "id": "rel:uniao-competencia-infancia-e-juventude-propria",
+  "tipo": "relacao",
+  "nome": "União: Infância e juventude (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-infancia-e-juventude",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "No atendimento a crianças e adolescentes, a esfera federal coordena e faz as normas gerais."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 227, § 7º; art. 204, I"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}

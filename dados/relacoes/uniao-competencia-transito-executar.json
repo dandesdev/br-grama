@@ -1,0 +1,35 @@
+{
+  "id": "rel:uniao-competencia-transito-executar",
+  "tipo": "relacao",
+  "nome": "União: Trânsito (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:uniao",
+  "para": "obj:materia-transito",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Patrulhar as rodovias federais, pela Polícia Rodoviária Federal, e cuidar do trânsito nelas. Pelo Código de Trânsito, também coordena o sistema: o Contran detalha as regras e o órgão nacional de trânsito mantém os cadastros de motoristas e veículos."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 144, § 2º",
+      "nota": "A EC 142, de 3/12/2026, posterior à data de referência, mudou a redação."
+    },
+    {
+      "ref": "norma:lei-9503-1997",
+      "dispositivo": "arts. 7º, I; 12; 19, VII a IX; 20; 21"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-transporte",
+    "notas": "coletado em e2-transporte; CTB e CF, art. 144, § 2º, conferidos na redação anterior à EC 142, de 3/12/2026; a coordenação do sistema vem do CTB, e a definição de própria aceita lei nacional (D93)"
+  }
+}

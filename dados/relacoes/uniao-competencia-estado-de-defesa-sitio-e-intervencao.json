@@ -7,7 +7,8 @@
   "para": "obj:materia-estado-de-defesa-sitio-e-intervencao",
   "competencia": {
     "tipo": "exclusiva",
-    "natureza": "material"
+    "natureza": "material",
+    "nota": "Só a União decreta essas medidas. A intervenção de um estado nos seus municípios é outra coisa e cabe ao estado."
   },
   "vigencia": {
     "de": "1988-10-05",
@@ -17,13 +18,17 @@
     {
       "ref": "norma:cf-1988",
       "dispositivo": "art. 21, V"
+    },
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 35"
     }
   ],
   "confianca": "oficial",
   "verificacao": {
     "status": "verificado",
-    "em": "2026-10-22",
-    "tarefa": "verificacao-f0-competencias",
-    "notas": "coletado em f0-competencias"
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
   }
 }

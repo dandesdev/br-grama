@@ -1,0 +1,30 @@
+{
+  "id": "rel:estados-competencia-juizados-de-pequenas-causas-propria",
+  "tipo": "relacao",
+  "nome": "Estados: Juizados de pequenas causas (própria, executar)",
+  "relacao": "tem-competencia",
+  "de": "ente:arquetipo-estadual",
+  "para": "obj:materia-juizados-de-pequenas-causas",
+  "competencia": {
+    "tipo": "propria",
+    "natureza": "material",
+    "nota": "Criam os juizados especiais da Justiça estadual, para causas cíveis mais simples e crimes de menor gravidade."
+  },
+  "vigencia": {
+    "de": "1988-10-05",
+    "ate": null
+  },
+  "fontes": [
+    {
+      "ref": "norma:cf-1988",
+      "dispositivo": "art. 98, I"
+    }
+  ],
+  "confianca": "oficial",
+  "verificacao": {
+    "status": "verificado",
+    "em": "2026-12-22",
+    "tarefa": "verificacao-e2-competencias-estados",
+    "notas": "coletado em e2-competencias-estados; conferido na fonte, sem mudança"
+  }
+}
